@@ -6,7 +6,7 @@ import {
   type OperationResult,
   success,
 } from './command-internal.js';
-import type { BrandDocument } from './schema.js';
+import type { BrandDocument, ColorToken } from './schema.js';
 
 type BrandCommand = Extract<
   Command,
@@ -20,10 +20,15 @@ export function applyBrandCommand(document: BrandDocument, command: BrandCommand
       if (expectationFails(command.expect, previous.hex)) {
         return expectationFailed();
       }
-      const colors = {
-        ...document.tokens.colors,
-        [command.token]: { hex: command.hex, source: command.source },
+      // ADR-048: an edit by the user makes the colour the user's; a share is kept only when given.
+      const origin = command.origin ?? (command.source === 'user' ? 'user' : undefined);
+      const written: ColorToken = {
+        hex: command.hex,
+        source: command.source,
+        ...(command.share === undefined ? {} : { share: command.share }),
+        ...(origin === undefined ? {} : { origin }),
       };
+      const colors = { ...document.tokens.colors, [command.token]: written };
       return success(
         { ...document, tokens: { ...document.tokens, colors } },
         {
@@ -31,21 +36,28 @@ export function applyBrandCommand(document: BrandDocument, command: BrandCommand
           token: command.token,
           hex: previous.hex,
           source: previous.source,
+          ...(previous.share === undefined ? {} : { share: previous.share }),
+          ...(previous.origin === undefined ? {} : { origin: previous.origin }),
           expect: command.hex,
         },
       );
     }
     case 'SetTypographyPairing': {
-      const previous = document.tokens.typography.pairingId;
-      if (expectationFails(command.expect, previous)) {
+      const previous = document.tokens.typography;
+      if (expectationFails(command.expect, previous.pairingId)) {
         return expectationFailed();
       }
+      const written = { pairingId: command.pairingId };
+      // Replacing open families by a pairing is undone by restoring the families whole (ADR-047).
       return success(
-        {
-          ...document,
-          tokens: { ...document.tokens, typography: { pairingId: command.pairingId } },
-        },
-        { type: 'SetTypographyPairing', pairingId: previous, expect: command.pairingId },
+        { ...document, tokens: { ...document.tokens, typography: written } },
+        'heading' in previous
+          ? { type: 'SetTypography', typography: previous, expect: written }
+          : {
+              type: 'SetTypographyPairing',
+              pairingId: previous.pairingId,
+              expect: command.pairingId,
+            },
       );
     }
     case 'SetBrandField':

@@ -9,6 +9,37 @@ export {
 export { STANDARD_PAGE_COUNT, standardChartPlan } from './plans.js';
 export { migrate, type MigrationError } from './migrate.js';
 export {
+  DEFAULT_PAGE_FORMAT,
+  PAGE_FORMATS,
+  PAGE_FORMAT_SIZES,
+  PageFormatSchema,
+  pageFormat,
+  type PageFormat,
+} from './formats.js';
+export {
+  BLOCK_SCALE,
+  BlockOverrideSchema,
+  GRID_COLUMNS,
+  isPageSlot,
+  MAX_BLOCK_ORDER,
+  PAGE_SLOTS,
+  type BlockOverride,
+  type BlockOverrides,
+  type PageSlot,
+} from './slots.js';
+export {
+  resolveTypography,
+  TypographySchema,
+  type ResolvedTypography,
+  type Typography,
+} from './typography.js';
+export {
+  COLOR_ORIGINS,
+  ColorOriginSchema,
+  ColorTokenSchema,
+  colorOrigin,
+  type ColorOrigin,
+  type ColorToken,
   BrandDocumentSchema,
   CURRENT_SCHEMA_VERSION,
   MAX_DOCUMENT_BYTES,

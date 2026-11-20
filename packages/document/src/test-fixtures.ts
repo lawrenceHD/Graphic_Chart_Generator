@@ -26,10 +26,10 @@ export function makeDocument(): BrandDocument {
     },
     tokens: {
       colors: {
-        primary: { hex: '#1F4BFF', source: 'extracted' },
-        accent: { hex: '#FFD60A', source: 'derived' },
-        neutralLight: { hex: '#FFFFFF', source: 'user' },
-        neutralDark: { hex: '#202124', source: 'user' },
+        primary: { hex: '#1F4BFF', source: 'extracted', origin: 'measured' },
+        accent: { hex: '#FFD60A', source: 'derived', origin: 'proposed' },
+        neutralLight: { hex: '#FFFFFF', source: 'user', origin: 'user' },
+        neutralDark: { hex: '#202124', source: 'user', origin: 'user' },
         extra: [],
       },
       typography: { pairingId: 'modern-geometric' },

@@ -35,12 +35,17 @@ describe('expect precondition (ADR-018)', () => {
       expect: '#1f4bff',
     });
 
-    expect(next.doc.tokens.colors.primary).toEqual({ hex: '#000000', source: 'user' });
+    expect(next.doc.tokens.colors.primary).toEqual({
+      hex: '#000000',
+      source: 'user',
+      origin: 'user',
+    });
     expect(next.inverse).toEqual({
       type: 'SetColorToken',
       token: 'primary',
       hex: '#1F4BFF',
       source: 'extracted',
+      origin: 'measured',
       expect: '#000000',
     });
   });

@@ -3,6 +3,7 @@ import { ApplyInputSchema, CommandSchema, type ApplyInput } from './command-sche
 import { applyBrandCommand } from './command-brand.js';
 import { isTooLarge, type OperationResult } from './command-internal.js';
 import { applyPageFieldCommand } from './command-page-fields.js';
+import { applyLayoutCommand } from './command-layout.js';
 import { applyPageOrderCommand } from './command-page-order.js';
 import { BrandDocumentSchema, type BrandDocument } from './schema.js';
 
@@ -71,5 +72,9 @@ function applyParsedCommand(document: BrandDocument, command: ApplyInput): Opera
     case 'SelectScene':
     case 'RestoreMockup':
       return applyPageFieldCommand(document, command);
+    case 'SetBlockOverride':
+    case 'SetPageFormat':
+    case 'SetTypography':
+      return applyLayoutCommand(document, command);
   }
 }

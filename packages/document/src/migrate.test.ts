@@ -1,24 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { migrate } from './migrate.js';
-import { BrandDocumentSchema, CURRENT_SCHEMA_VERSION } from './schema.js';
+import {
+  BrandDocumentSchema,
+  CURRENT_SCHEMA_VERSION,
+  type BrandDocument,
+  type ColorToken,
+} from './schema.js';
 import { deepFreeze, makeDocument } from './test-fixtures.js';
 
 describe('migrate', () => {
   it('reports a future schema version without inspecting its body', () => {
-    expect(migrate({ schemaVersion: 3, value: 'private' })).toEqual({
+    expect(migrate({ schemaVersion: 4, value: 'private' })).toEqual({
       ok: false,
-      error: { code: 'UNKNOWN_SCHEMA_VERSION', version: 3 },
+      error: { code: 'UNKNOWN_SCHEMA_VERSION', version: 4 },
     });
   });
 
-  it('is at version 2 since ADR-036 (brand.tagline and brand.contact)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(2);
-    expect(makeDocument().schemaVersion).toBe(2);
+  it('is at version 3 since ADR-048 (origins, slots, formats, open typography)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(3);
+    expect(makeDocument().schemaVersion).toBe(3);
   });
 
-  it('migrates a version 1 document to version 2, changing only the number', () => {
+  it('migrates a version 1 document to version 3 through version 2', () => {
     const current = makeDocument();
-    const version1 = deepFreeze({ ...current, schemaVersion: 1 });
+    const version1 = deepFreeze({ ...version2Of(current), schemaVersion: 1 });
 
     const result = migrate(version1);
 
@@ -26,8 +31,75 @@ describe('migrate', () => {
     expect(version1.schemaVersion).toBe(1);
   });
 
-  it('refuses a version 1 document that carries fields version 1 never had', () => {
+  it('migrates a version 2 document, deducing each colour origin from its source', () => {
     const current = makeDocument();
+    const version2 = deepFreeze(version2Of(current));
+    const withExtra = deepFreeze({
+      ...version2,
+      tokens: {
+        ...version2.tokens,
+        colors: {
+          ...version2.tokens.colors,
+          extra: [{ hex: '#00FF00', source: 'extracted', share: 0.1 }],
+        },
+      },
+    });
+
+    expect(migrate(version2)).toEqual({ ok: true, value: current });
+    const migrated = migrate(withExtra);
+    if (!migrated.ok) throw new Error(migrated.error.code);
+    expect(migrated.value.tokens.colors.extra).toEqual([
+      { hex: '#00FF00', source: 'extracted', share: 0.1, origin: 'measured' },
+    ]);
+    expect(migrated.value.tokens.colors.accent.origin).toBe('proposed');
+    expect(migrated.value.tokens.colors.neutralDark.origin).toBe('user');
+    expect(version2.schemaVersion).toBe(2);
+  });
+
+  it.each<[string, (doc: Version2) => unknown]>([
+    ['a document format', (doc) => ({ ...doc, format: 'landscape' })],
+    [
+      'open families',
+      (doc) => ({
+        ...doc,
+        tokens: {
+          ...doc.tokens,
+          typography: {
+            pairingId: 'warm-serif',
+            heading: { family: 'Lora', weights: [600], origin: 'catalogue' },
+            body: { family: 'Inter', weights: [400], origin: 'catalogue' },
+          },
+        },
+      }),
+    ],
+    ['blocks', (doc) => withCoverOverrides(doc, { blocks: { logo: { order: 1 } } })],
+    ['an A3 format', (doc) => withCoverOverrides(doc, { format: 'a3-landscape' })],
+  ])('refuses a version 2 document that carries %s, a field of version 3', (_label, add) => {
+    const result = migrate(add(version2Of(makeDocument())));
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.code).toBe('INVALID_DOCUMENT');
+  });
+
+  it('keeps an origin a version 2 colour already states instead of deducing another', () => {
+    const version2 = version2Of(makeDocument());
+    const relabelled = {
+      ...version2,
+      tokens: {
+        ...version2.tokens,
+        colors: {
+          ...version2.tokens.colors,
+          accent: { hex: '#FFD60A', source: 'derived', origin: 'user' },
+        },
+      },
+    };
+    const result = migrate(relabelled);
+    if (!result.ok) throw new Error(result.error.code);
+    expect(result.value.tokens.colors.accent.origin).toBe('user');
+    expect(migrate({ ...makeDocument(), schemaVersion: 1 }).ok).toBe(true);
+  });
+
+  it('refuses a version 1 document that carries fields version 1 never had', () => {
+    const current = version2Of(makeDocument());
     const version1 = {
       ...current,
       schemaVersion: 1,
@@ -90,3 +162,37 @@ describe('migrate', () => {
     }
   });
 });
+
+// A version 2 body: the same document without the colour origins of version 3.
+function version2Of(document: BrandDocument) {
+  const strip = (token: ColorToken) => ({
+    hex: token.hex,
+    source: token.source,
+    ...(token.share === undefined ? {} : { share: token.share }),
+  });
+  const colors = document.tokens.colors;
+  return {
+    ...document,
+    schemaVersion: 2,
+    tokens: {
+      ...document.tokens,
+      colors: {
+        primary: strip(colors.primary),
+        accent: strip(colors.accent),
+        neutralLight: strip(colors.neutralLight),
+        neutralDark: strip(colors.neutralDark),
+        extra: colors.extra.map(strip),
+      },
+    },
+  };
+}
+type Version2 = ReturnType<typeof version2Of>;
+
+function withCoverOverrides(document: Version2, overrides: Record<string, unknown>): unknown {
+  return {
+    ...document,
+    pages: document.pages.map((page) =>
+      page.id === 'page-cover' ? { ...page, overrides: { ...page.overrides, ...overrides } } : page,
+    ),
+  };
+}

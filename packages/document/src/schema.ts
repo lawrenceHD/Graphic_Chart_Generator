@@ -3,15 +3,18 @@ import {
   BrandContactSchema,
   BrandValueSchema,
   PageTypeSchema,
-  PairingIdSchema,
   TaglineSchema,
   ToneSchema,
   VariantRefSchema,
 } from '@app/contracts';
 import { z } from 'zod';
+import { PageFormatSchema } from './formats.js';
+import { BlockOverridesSchema, isPageSlot, PAGE_SLOTS } from './slots.js';
+import { TypographySchema } from './typography.js';
 
 // 2 since ADR-036 (brand.tagline, brand.contact): a reader of version 1 must refuse them, not drop them.
-export const CURRENT_SCHEMA_VERSION = 2;
+// 3 since ADR-048 (colour origin, block overrides, page formats, open typography).
+export const CURRENT_SCHEMA_VERSION = 3;
 export const MAX_DOCUMENT_BYTES = 512 * 1024;
 
 export const DocumentTextSchema = z
@@ -141,11 +144,18 @@ export const PageOverridesSchema = z
       .regex(/^#[0-9A-F]{6}$/u)
       .optional(),
     layout: z.enum(['split', 'grid', 'full-bleed', 'minimal']).optional(),
-    // ADR-027 §4: absent means landscape 16:9, the default of every page.
-    format: z.enum(['landscape', 'portrait']).optional(),
+    // ADR-046 (corrects ADR-027 §4): absent means the document's format, else A4 landscape (297 × 210 mm),
+    // the size the sheet is drawn at; 'landscape' and 'portrait' are A4.
+    format: PageFormatSchema.optional(),
+    // ADR-045: placement of named slots of the page archetype; keys checked by PageSchema.
+    blocks: BlockOverridesSchema.optional(),
   })
   .strict();
 export type PageOverrides = z.infer<typeof PageOverridesSchema>;
+
+export const COLOR_ORIGINS = ['measured', 'proposed', 'user'] as const;
+export const ColorOriginSchema = z.enum(COLOR_ORIGINS);
+export type ColorOrigin = z.infer<typeof ColorOriginSchema>;
 
 export const ColorTokenSchema = z
   .object({
@@ -154,9 +164,24 @@ export const ColorTokenSchema = z
     // Share of the logo's surface in this colour, measured at extraction (ADR-035); absent when the colour
     // is derived or was edited, never guessed.
     share: z.number().min(0).max(1).optional(),
+    // ADR-048: what the charter says about the colour — measured on the logo, proposed by Charta (an accent
+    // for a monochrome logo, a derived neutral) or chosen by the user. Written by compose and migrate;
+    // optional in the type so that older literals still compile, read through colorOrigin().
+    origin: ColorOriginSchema.optional(),
   })
   .strict();
 export type ColorToken = z.infer<typeof ColorTokenSchema>;
+
+const ORIGIN_OF_SOURCE: Readonly<Record<ColorToken['source'], ColorOrigin>> = {
+  extracted: 'measured',
+  derived: 'proposed',
+  user: 'user',
+};
+
+/** Origin of a colour, deduced from its source when it does not state one (ADR-048). */
+export function colorOrigin(token: ColorToken): ColorOrigin {
+  return token.origin ?? ORIGIN_OF_SOURCE[token.source];
+}
 
 export const PageSchema = z
   .object({
@@ -167,7 +192,32 @@ export const PageSchema = z
     data: PageDataSchema,
     overrides: PageOverridesSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((page, context) => {
+    const blocks = page.overrides.blocks;
+    if (blocks === undefined) {
+      return;
+    }
+    const slots = Reflect.ownKeys(blocks);
+    if (slots.some((slot) => typeof slot !== 'string' || !isPageSlot(page.type, slot))) {
+      context.addIssue({
+        code: 'custom',
+        path: ['overrides', 'blocks'],
+        message: 'Unknown slot for this page type.',
+      });
+    }
+    const hidden = Object.values(blocks).filter((block) => block.hidden === true).length;
+    if (
+      Reflect.getPrototypeOf(blocks) !== Object.prototype ||
+      hidden >= PAGE_SLOTS[page.type].length
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['overrides', 'blocks'],
+        message: 'A page keeps at least one visible slot.',
+      });
+    }
+  });
 export type Page = z.infer<typeof PageSchema>;
 
 // Minimum size of one version of the logo (R7), in px for the screen and mm for print.
@@ -236,11 +286,13 @@ export const BrandDocumentSchema = z
             extra: z.array(ColorTokenSchema).max(4),
           })
           .strict(),
-        typography: z.object({ pairingId: PairingIdSchema }).strict(),
+        typography: TypographySchema,
         logo: LogoRulesSchema,
       })
       .strict(),
     assets: AssetsSchema,
+    // ADR-046: format of every page without its own; absent means A4 landscape.
+    format: PageFormatSchema.optional(),
     pages: z.array(PageSchema),
   })
   .strict()

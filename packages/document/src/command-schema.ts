@@ -9,13 +9,16 @@ import {
 } from '@app/contracts';
 import { z } from 'zod';
 import {
+  ColorOriginSchema,
   DocumentTextSchema,
   JsonDataValueSchema,
   PageDataSchema,
   PageOverridesSchema,
   PageSchema,
 } from './schema.js';
+import { PageFormatSchema } from './formats.js';
 import { normalizeNfcDeep } from './text.js';
+import { TypographySchema } from './typography.js';
 
 const CommandTextSchema = z
   .string()
@@ -26,7 +29,7 @@ const CommandTextSchema = z
 const PageIdSchema = CommandTextSchema.refine((value) => value.length > 0);
 const PositionSchema = DocumentTextSchema.min(1);
 const LayoutSchema = z.enum(['split', 'grid', 'full-bleed', 'minimal']);
-const FormatSchema = z.enum(['landscape', 'portrait']);
+const FormatSchema = PageFormatSchema;
 const BrandValuesSchema = z.preprocess(
   (value) => normalizeNfcDeep(value),
   z.tuple([BrandValueSchema, BrandValueSchema, BrandValueSchema, BrandValueSchema]),
@@ -45,6 +48,10 @@ const SetColorTokenSchema = z
     token: z.enum(['primary', 'accent', 'neutralLight', 'neutralDark']),
     hex: HexColor,
     source: z.enum(['extracted', 'derived', 'user']).default('user'),
+    // ADR-048: absent, a user edit writes origin 'user' and any other source writes none (read from the
+    // source); the inverse carries the previous origin and share so that undo is exact.
+    origin: ColorOriginSchema.optional(),
+    share: z.number().optional(),
     expect: HexColor.optional(),
   })
   .strict();
@@ -54,6 +61,47 @@ const SetTypographyPairingSchema = z
     type: z.literal('SetTypographyPairing'),
     pairingId: z.enum(PAIRING_IDS),
     expect: z.enum(PAIRING_IDS).optional(),
+  })
+  .strict();
+
+// ADR-047: writes either form of the typography whole; expect is the whole previous value.
+const SetTypographySchema = z
+  .object({
+    type: z.literal('SetTypography'),
+    typography: TypographySchema,
+    expect: TypographySchema.optional(),
+  })
+  .strict();
+
+// ADR-045: shapes only; bounds and the slot of the page type are checked by apply() so that they yield
+// VALUE_OUT_OF_RANGE and FIELD_NOT_ALLOWED. null removes the block override.
+const BlockShapeSchema = z
+  .object({
+    column: z.number().optional(),
+    span: z.number().optional(),
+    order: z.number().optional(),
+    hidden: z.boolean().optional(),
+    scale: z.number().optional(),
+  })
+  .strict();
+
+const SetBlockOverrideSchema = z
+  .object({
+    type: z.literal('SetBlockOverride'),
+    pageId: PageIdSchema,
+    slot: CommandTextSchema,
+    value: BlockShapeSchema.nullable(),
+    expect: BlockShapeSchema.nullable().optional(),
+  })
+  .strict();
+
+// ADR-046: pageId null sets the document's format; format null removes it (back to the default).
+const SetPageFormatSchema = z
+  .object({
+    type: z.literal('SetPageFormat'),
+    pageId: PageIdSchema.nullable(),
+    format: PageFormatSchema.nullable(),
+    expect: PageFormatSchema.nullable().optional(),
   })
   .strict();
 
@@ -185,6 +233,9 @@ const SelectSceneSchema = z
 const COMMAND_SCHEMAS = [
   SetColorTokenSchema,
   SetTypographyPairingSchema,
+  SetTypographySchema,
+  SetBlockOverrideSchema,
+  SetPageFormatSchema,
   SetBrandFieldSchema,
   SetPageFieldSchema,
   SetPageOverrideInverseSchema,

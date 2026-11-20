@@ -16,8 +16,12 @@ import {
   BrandDocumentSchema,
   CURRENT_SCHEMA_VERSION,
   type BrandDocument,
+  colorOrigin,
+  type ColorOrigin,
+  type ColorToken,
   type MinimumSize,
 } from './schema.js';
+import type { Typography } from './typography.js';
 
 // Initial document of a project, composed at step 4 of project.analyze (02_ARCHITECTURE.md §5.2) from the
 // palette (step 1), the variants (step 2) and the brand analysis (step 3). Until the AI exists (T-030), the
@@ -29,6 +33,8 @@ export interface ComposeColor {
   readonly source: 'extracted' | 'derived' | 'user';
   /** Share of the logo's surface in this colour (extraction); absent for a derived colour. */
   readonly share?: number;
+  /** ADR-048: 'proposed' for an accent Charta proposes to a monochrome logo; deduced from source when absent. */
+  readonly origin?: ColorOrigin;
 }
 
 export interface ComposeInput {
@@ -53,6 +59,8 @@ export interface ComposeInput {
     readonly tone: Tone;
     readonly pairingId: PairingId;
   };
+  /** ADR-047: open families (lot S3); absent, the pairing of the brand analysis. */
+  readonly typography?: Typography;
   /** Clear space and minimum size measured on the logo (logo-kit measureLogo); defaults when absent. */
   readonly logoRules?: {
     readonly clearSpaceRatio: number;
@@ -142,10 +150,12 @@ const WORDING = {
   { brand: string; value: string; titles: Record<PageType, string> }
 >;
 
-const color = ({ hex, source, share }: ComposeColor): ComposeColor => ({
+// Every composed colour states its origin (ADR-048).
+const color = ({ hex, source, share, origin }: ComposeColor): ColorToken => ({
   hex: hex.toUpperCase(),
   source,
   ...(share === undefined ? {} : { share }),
+  origin: origin ?? colorOrigin({ hex, source }),
 });
 
 interface PageBlueprint {
@@ -226,7 +236,7 @@ export function composeInitialDocument(
         extra: input.colors.extra.slice(0, MAX_EXTRA_COLORS).map(color),
       },
       // "Modern, versatile" in the closed catalogue (09_DESIGN_SYSTEM.md §8).
-      typography: { pairingId: input.brand?.pairingId ?? 'modern-geometric' },
+      typography: input.typography ?? { pairingId: input.brand?.pairingId ?? 'modern-geometric' },
       // 05_ENGINES.md §5.5: clear space 0.25 × H, minimum height 24 px and 12 mm, said to be defaults.
       // Bounds of LogoRulesSchema: a measure outside them is brought back, never refused.
       logo:

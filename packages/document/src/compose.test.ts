@@ -35,7 +35,11 @@ describe('composeInitialDocument (T-019 step 4, 07_AI_COPILOT.md §3.3)', () => 
 
     expect(BrandDocumentSchema.safeParse(document).success).toBe(true);
     expect(document.brand.name).toBe('Ombre & Grain');
-    expect(document.tokens.colors.primary).toEqual({ hex: '#1F4BFF', source: 'extracted' });
+    expect(document.tokens.colors.primary).toEqual({
+      hex: '#1F4BFF',
+      source: 'extracted',
+      origin: 'measured',
+    });
     expect(document.tokens.colors.extra).toHaveLength(4);
     expect(document.assets).toEqual({ logoSanitizedId: 'logo-1', variants: input.variants });
   });
@@ -179,8 +183,13 @@ describe('composeInitialDocument (T-019 step 4, 07_AI_COPILOT.md §3.3)', () => 
       hex: '#1F4BFF',
       source: 'extracted',
       share: 0.62,
+      origin: 'measured',
     });
-    expect(result.value.tokens.colors.accent).toEqual({ hex: '#FF6B35', source: 'derived' });
+    expect(result.value.tokens.colors.accent).toEqual({
+      hex: '#FF6B35',
+      source: 'derived',
+      origin: 'proposed',
+    });
   });
 
   it('copies the brand analysis as written: texts, archetype, tone and type pairing (ADR-020)', () => {

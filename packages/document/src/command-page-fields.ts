@@ -9,6 +9,7 @@ import {
   replacePage,
   success,
 } from './command-internal.js';
+import { PAGE_FORMATS } from './formats.js';
 import { PageOverridesSchema, type BrandDocument, type Page } from './schema.js';
 
 type PageFieldCommand = Extract<
@@ -18,7 +19,7 @@ type PageFieldCommand = Extract<
       'SetPageField' | 'SetPageOverride' | 'ClearPageOverride' | 'SelectScene' | 'RestoreMockup';
   }
 >;
-type OverrideKey = keyof Page['overrides'];
+type OverrideKey = Exclude<keyof Page['overrides'], 'blocks'>;
 
 export function applyPageFieldCommand(
   document: BrandDocument,
@@ -130,7 +131,7 @@ function overrideCommand(
 
 const OVERRIDE_VALUES: Readonly<Record<Exclude<OverrideKey, 'background'>, readonly string[]>> = {
   layout: ['split', 'grid', 'full-bleed', 'minimal'],
-  format: ['landscape', 'portrait'],
+  format: PAGE_FORMATS,
 };
 
 function isOverrideValue(key: OverrideKey, value: string): boolean {
