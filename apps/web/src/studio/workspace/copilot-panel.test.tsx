@@ -59,7 +59,9 @@ afterEach(cleanup);
 describe('copilot panel talking to the server copilot', () => {
   it('keeps a simple request local and never calls the server', async () => {
     const fetcher = vi.fn(() => Promise.resolve(json(200, { reply: 'x', commands: [] })));
-    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() => Promise.resolve(true));
+    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() =>
+      Promise.resolve(true),
+    );
     show(fetcher, onRun);
     await ask('accent #1f6f5c');
     await waitFor(() => {
@@ -73,7 +75,9 @@ describe('copilot panel talking to the server copilot', () => {
     const fetcher = vi.fn(() =>
       Promise.resolve(json(200, { reply: 'Un vert plus profond.', commands: [PRIMARY, second] })),
     );
-    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() => Promise.resolve(true));
+    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() =>
+      Promise.resolve(true),
+    );
     show(fetcher, onRun);
     await ask('donne-lui un côté plus premium');
     expect(await screen.findByText('Un vert plus profond.')).toBeTruthy();
@@ -134,7 +138,9 @@ describe('copilot panel talking to the server copilot', () => {
   });
 
   it('shows a reply without commands as a plain answer', async () => {
-    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() => Promise.resolve(true));
+    const onRun = vi.fn<(commands: readonly Command[]) => Promise<boolean>>(() =>
+      Promise.resolve(true),
+    );
     show(
       () => Promise.resolve(json(200, { reply: 'Votre accent est le doré.', commands: [] })),
       onRun,
