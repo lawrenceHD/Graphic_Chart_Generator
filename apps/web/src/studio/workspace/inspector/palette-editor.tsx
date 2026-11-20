@@ -1,0 +1,157 @@
+'use client';
+
+import type { BrandDocument, Command } from '@app/document';
+import { Check, ChevronDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { contrastRatio, hexToOklch, inkOn, withHue, withLightness } from '../../../brand/color';
+import { COLOR_ROLES, type ColorRole } from '../brand-view';
+import { CommitRange, HexField } from './fields';
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+export function PaletteEditor({
+  document,
+  onPreview,
+  onRun,
+}: {
+  readonly document: BrandDocument;
+  readonly onPreview: (command: Command | null) => void;
+  readonly onRun: (command: Command) => void;
+}) {
+  const t = useTranslations('workspace');
+  const [open, setOpen] = useState<ColorRole | null>('primary');
+  const colors = document.tokens.colors;
+  const found = [
+    ...new Set([
+      ...COLOR_ROLES.map((role) => colors[role].hex),
+      ...colors.extra.map((entry) => entry.hex),
+    ]),
+  ];
+  const command = (role: ColorRole, hex: string): Command => ({
+    type: 'SetColorToken',
+    token: role,
+    hex,
+    source: 'user',
+  });
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      {COLOR_ROLES.map((role) => {
+        const hex = colors[role].hex;
+        const { L, C, h } = hexToOklch(hex);
+        const expanded = open === role;
+        const onLight = contrastRatio(hex, colors.neutralLight.hex);
+        return (
+          <li key={role} className="overflow-hidden rounded-lg border border-line bg-canvas">
+            <button
+              type="button"
+              aria-expanded={expanded}
+              onClick={() => {
+                setOpen(expanded ? null : role);
+              }}
+              className="flex w-full items-center gap-3 p-2 text-left"
+            >
+              <motion.span
+                className="size-9 shrink-0 rounded-md border border-line"
+                initial={false}
+                animate={{ backgroundColor: hex }}
+                transition={{ duration: 0.25 }}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm text-ink">{t(`roles.${role}`)}</span>
+                <span className="tabular block font-mono text-xs text-ink-3">
+                  {hex}
+                  {role === 'neutralLight' ? null : ` · ${onLight.toFixed(1)}:1`}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden="true"
+                className={`size-4 text-ink-3 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
+              />
+            </button>
+            <AnimatePresence initial={false}>
+              {expanded ? (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.32, ease: EASE }}
+                >
+                  <div className="flex flex-col gap-3 px-3 pt-1 pb-3">
+                    <HexField
+                      value={hex}
+                      label={role}
+                      onCommit={(next) => {
+                        onRun(command(role, next));
+                      }}
+                    />
+                    <CommitRange
+                      label={t('inspector.hue')}
+                      value={Math.round(h ?? 0)}
+                      min={0}
+                      max={359}
+                      disabled={C < 0.02}
+                      format={(value) => `${String(value)}°`}
+                      onPreview={(value) => {
+                        onPreview(command(role, withHue(hex, value)));
+                      }}
+                      onCancel={() => {
+                        onPreview(null);
+                      }}
+                      onCommit={(value) => {
+                        onRun(command(role, withHue(hex, value)));
+                      }}
+                    />
+                    <CommitRange
+                      label={t('inspector.lightness')}
+                      value={Math.round(L * 100)}
+                      min={5}
+                      max={98}
+                      format={(value) => `${String(value)} %`}
+                      onPreview={(value) => {
+                        onPreview(command(role, withLightness(hex, value / 100)));
+                      }}
+                      onCancel={() => {
+                        onPreview(null);
+                      }}
+                      onCommit={(value) => {
+                        onRun(command(role, withLightness(hex, value / 100)));
+                      }}
+                    />
+                    <div>
+                      <p className="m-0 mb-1.5 text-xs text-ink-2">{t('inspector.found')}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {found.map((candidate) => (
+                          <button
+                            key={candidate}
+                            type="button"
+                            aria-label={t('inspector.use', { hex: candidate })}
+                            title={candidate}
+                            onClick={() => {
+                              if (candidate !== hex) onRun(command(role, candidate));
+                            }}
+                            className="grid size-8 place-items-center rounded-md border border-line"
+                            style={{ background: candidate }}
+                          >
+                            {candidate === hex ? (
+                              <Check
+                                aria-hidden="true"
+                                className="size-4"
+                                style={{ color: inkOn(candidate) }}
+                              />
+                            ) : null}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
