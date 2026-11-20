@@ -3,11 +3,13 @@ import { z } from 'zod';
 import type { RateLimiter } from './rate-limiter';
 import {
   isCloudflareTestSecret,
+  isProductionRuntime,
+  type SignupGuardEvent,
   signupVerifier,
   TURNSTILE_HEADER,
   turnstileSignup,
 } from './signup-guard';
-import type { TurnstileVerifier } from './turnstile';
+import type { TurnstileCheck, TurnstileVerifier } from './turnstile';
 
 const codeOf = async (response: Response): Promise<string> =>
   z.object({ code: z.string() }).parse(await response.json()).code;
@@ -84,7 +86,105 @@ describe('Turnstile on sign-up (SEC-25)', () => {
   });
 });
 
+describe('sign-up guard failures are explicit and logged', () => {
+  const passing: TurnstileCheck = () => Promise.resolve('passed');
+  function failing(options: {
+    readonly limiter?: RateLimiter;
+    readonly verify?: TurnstileCheck;
+    readonly production: boolean;
+    readonly hops?: number;
+  }) {
+    const calls: string[] = [];
+    const logged: SignupGuardEvent[] = [];
+    const hits: string[] = [];
+    const handler = turnstileSignup(upstream(calls), {
+      verify: options.verify ?? passing,
+      limiter: options.limiter ?? {
+        hit: (keys) => {
+          hits.push(...keys.map((entry) => entry.key));
+          return Promise.resolve(0);
+        },
+      },
+      trustedProxyHops: options.hops ?? 0,
+      production: options.production,
+      log: (entry) => {
+        logged.push(entry);
+      },
+    });
+    return { handler, calls, logged, hits };
+  }
+  const behindProxy = { [TURNSTILE_HEADER]: 'good', 'x-forwarded-for': '203.0.113.9' };
+
+  it('refuses with 503 and logs when the rate limiter fails, never reaching Better Auth', async () => {
+    const broken: RateLimiter = { hit: () => Promise.reject(new Error('database down')) };
+    const { handler, calls, logged } = failing({ limiter: broken, production: true, hops: 1 });
+    const response = await handler(signUp(behindProxy));
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe('SIGNUP_GUARD_UNAVAILABLE');
+    expect(calls).toHaveLength(0);
+    expect(logged.map((entry) => entry.event)).toEqual(['signup_rate_limiter_failed']);
+    expect(logged[0]?.reason).toContain('database down');
+  });
+
+  it('in production, an unresolvable client address is a configuration error, not a shared bucket', async () => {
+    const { handler, calls, logged, hits } = failing({ production: true, hops: 0 });
+    const response = await handler(signUp({ [TURNSTILE_HEADER]: 'good' }));
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe('CLIENT_IP_UNRESOLVED');
+    expect(hits).toEqual([]);
+    expect(calls).toHaveLength(0);
+    expect(logged.map((entry) => entry.event)).toEqual(['signup_client_ip_unresolved']);
+  });
+
+  it('outside production, the unknown address keeps its local bucket', async () => {
+    const { handler, calls, hits } = failing({ production: false, hops: 0 });
+    expect((await handler(signUp({ [TURNSTILE_HEADER]: 'good' }))).status).toBe(200);
+    expect(hits).toEqual(['sign-up:unknown']);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('a Cloudflare outage is a 503 TURNSTILE_UNAVAILABLE, logged, not a 403 bot verdict', async () => {
+    const { handler, calls, logged } = failing({
+      verify: () => Promise.resolve('unavailable'),
+      production: true,
+      hops: 1,
+    });
+    const response = await handler(signUp(behindProxy));
+    expect(response.status).toBe(503);
+    expect(await codeOf(response)).toBe('TURNSTILE_UNAVAILABLE');
+    expect(calls).toHaveLength(0);
+    expect(logged.map((entry) => entry.event)).toEqual(['signup_turnstile_unavailable']);
+  });
+
+  it('a rejected token stays a 403 TURNSTILE_FAILED', async () => {
+    const { handler } = failing({
+      verify: () => Promise.resolve('rejected'),
+      production: true,
+      hops: 1,
+    });
+    const response = await handler(signUp(behindProxy));
+    expect(response.status).toBe(403);
+    expect(await codeOf(response)).toBe('TURNSTILE_FAILED');
+  });
+});
+
 describe('signupVerifier (no silent bypass)', () => {
+  it('refuses the dummy secret as soon as NODE_ENV is production, even on http', () => {
+    const create = () => accept;
+    const dummy = '1x0000000000000000000000000000000AA';
+    expect(signupVerifier(dummy, 'http://10.0.0.5:3000', create, true)).toBeNull();
+    expect(signupVerifier(dummy, 'http://localhost:3000', create, false)).toBe(accept);
+    expect(signupVerifier('0x4AAAAreal', 'http://10.0.0.5:3000', create, true)).toBe(accept);
+  });
+
+  it('reads NODE_ENV through a schema and treats an unknown value as production', () => {
+    expect(isProductionRuntime({ NODE_ENV: 'production' })).toBe(true);
+    expect(isProductionRuntime({ NODE_ENV: 'staging' })).toBe(true);
+    expect(isProductionRuntime({ NODE_ENV: 'development' })).toBe(false);
+    expect(isProductionRuntime({ NODE_ENV: 'test' })).toBe(false);
+    expect(isProductionRuntime({})).toBe(true);
+  });
+
   const create = () => accept;
   it('is null without a secret, and for a Cloudflare dummy secret on https', () => {
     expect(signupVerifier(undefined, 'https://charta.example', create)).toBeNull();

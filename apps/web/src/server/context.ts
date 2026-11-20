@@ -18,7 +18,7 @@ import { createLoginThrottle, type LoginThrottle } from './login-throttle';
 import { guestCookieOf, guestHandlers } from './guest-routes';
 import { parseTrustedProxyHops } from './client-ip';
 import { signupVerifier, type SignupGuardDeps } from './signup-guard';
-import { createTurnstileVerifier } from './turnstile';
+import { createTurnstileCheck, createTurnstileVerifier } from './turnstile';
 import { projectHandlers } from './project-routes';
 import { searchArena } from './inspiration/arena';
 import { inspirationHandlers } from './inspiration-routes';
@@ -111,7 +111,11 @@ function getRateLimiter(): RateLimiter {
 export function getSignupGuardDeps(): SignupGuardDeps {
   const env = getRuntimeEnv();
   return {
-    verify: signupVerifier(env.TURNSTILE_SECRET, env.APP_URL, createTurnstileVerifier),
+    verify: signupVerifier(env.TURNSTILE_SECRET, env.APP_URL, (secret) =>
+      createTurnstileCheck(secret, fetch, (reason) => {
+        appLogger().error({ event: 'turnstile_unavailable', reason });
+      }),
+    ),
     limiter: getRateLimiter(),
     trustedProxyHops: getTrustedProxyHops(),
   };
