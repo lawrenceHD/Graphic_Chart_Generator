@@ -469,6 +469,18 @@
       },
       "keys": "Flèches : changer d’objet. Entrée : choisir. Échap : désélectionner. Ctrl+Z : annuler.",
       "pickGroup": "Objets de la scène {scene}"
+    },
+    "colorOrigin": {
+      "measured": "Mesurée",
+      "measuredShare": "Mesurée · {share} % du logo",
+      "proposed": "Proposée",
+      "user": "Modifiée",
+      "proposedHelp": "Proposée : calculée par Charta, absente de votre logo.",
+      "keep": "Garder cette couleur",
+      "locked": {
+        "neutral": "Elle ne peut pas être retirée : elle fixe les fonds et sert de référence aux contrastes de la charte.",
+        "role": "Elle ne peut pas être retirée : chaque page de la charte attend une couleur dans ce rôle. Remplacez-la avec les réglages ci-dessous."
+      }
     }
   },
   "brandInputs": {
