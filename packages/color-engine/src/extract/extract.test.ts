@@ -33,8 +33,8 @@ describe('extractPalette (05_ENGINES.md §2.4)', () => {
     const clusters = clustersOf(makeImage(100, 50, (x) => (x < 60 ? RED : BLUE)));
     const roles = assignRoles(clusters);
 
-    expect(roles.primary).toEqual({ hex: '#FF0000', source: 'extracted' });
-    expect(roles.accent).toEqual({ hex: '#0000FF', source: 'extracted' });
+    expect(roles.primary).toMatchObject({ hex: '#FF0000', source: 'extracted' });
+    expect(roles.accent).toMatchObject({ hex: '#0000FF', source: 'extracted' });
   });
 
   it('1 bis. keeps close but distinct colours apart (ΔE_OK ≈ 0.17 > mergeThreshold)', () => {
@@ -160,7 +160,7 @@ describe('extractPalette (05_ENGINES.md §2.4)', () => {
     const golden = vectors.derivedColors.find((entry) => entry.primary === '#000000');
     if (!golden) throw new Error('golden #000000 missing');
 
-    expect(roles.primary).toEqual({ hex: '#000000', source: 'extracted' });
+    expect(roles.primary).toMatchObject({ hex: '#000000', source: 'extracted' });
     expect([roles.accent.source, roles.neutralLight.source, roles.neutralDark.source]).toEqual([
       'derived',
       'derived',
@@ -289,7 +289,7 @@ describe('removed background proposed as a brand colour (decision B)', () => {
   it('a vivid background leads the brand clusters, so it becomes the primary', () => {
     const roles = assignRoles(brandClusters(paletteOf(tile(RED))));
 
-    expect(roles.primary).toEqual({ hex: '#FF0000', source: 'extracted' });
+    expect(roles.primary).toMatchObject({ hex: '#FF0000', source: 'extracted' });
   });
 
   it('a white or pastel background is not proposed', () => {

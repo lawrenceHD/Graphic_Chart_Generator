@@ -1,6 +1,12 @@
 import { oklchToHexMapped } from '../gamut.js';
 import { distanceOk } from './lab-cache.js';
-import type { PaletteCluster, PaletteRoles, RoleOptions, RoleToken } from './types.js';
+import type {
+  AnalyzedRoles,
+  MeasuredRoleToken,
+  PaletteCluster,
+  ProposedRoleToken,
+  RoleOptions,
+} from './types.js';
 
 // 05_ENGINES.md §2.5 and §2.6.
 export const DEFAULT_ROLE_OPTIONS: RoleOptions = { chromaticThreshold: 0.04, fallbackHue: 265 };
@@ -13,13 +19,17 @@ const MAX_EXTRA = 4;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
-const extracted = (cluster: PaletteCluster): RoleToken => ({
+const extracted = (cluster: PaletteCluster): MeasuredRoleToken => ({
   hex: cluster.hex,
   source: 'extracted',
+  provenance: 'measured',
+  share: clamp(cluster.share, 0, 1),
 });
-const derived = (L: number, C: number, h: number): RoleToken => ({
+const derived = (L: number, C: number, h: number): ProposedRoleToken => ({
   hex: oklchToHexMapped(L, C, h),
   source: 'derived',
+  provenance: 'proposed',
+  share: null,
 });
 const byHex = (first: PaletteCluster, second: PaletteCluster): number =>
   first.hex < second.hex ? -1 : first.hex > second.hex ? 1 : 0;
@@ -38,7 +48,7 @@ function pick(
 export function assignRoles(
   clusters: readonly PaletteCluster[],
   options: Partial<RoleOptions> = {},
-): PaletteRoles {
+): AnalyzedRoles {
   const { chromaticThreshold, fallbackHue } = { ...DEFAULT_ROLE_OPTIONS, ...options };
   const chromatic = (cluster: PaletteCluster): boolean => cluster.oklch.C >= chromaticThreshold;
   const taken = new Set<PaletteCluster>();
@@ -58,7 +68,17 @@ export function assignRoles(
       distanceOk(cluster.oklab, primary.oklab) >= ACCENT_MIN_DISTANCE,
     (a, b) => b.oklch.C - a.oklch.C || b.share - a.share,
   );
-  if (accent) taken.add(accent);
+  // Two chromatic colours or more in the logo: the accent is always one of them, measured, never derived.
+  const measuredAccent =
+    accent ??
+    pick(
+      clusters,
+      (cluster) => free(cluster) && chromatic(cluster),
+      (a, b) =>
+        distanceOk(b.oklab, primary.oklab) - distanceOk(a.oklab, primary.oklab) ||
+        b.share - a.share,
+    );
+  if (measuredAccent) taken.add(measuredAccent);
   const neutralDark = pick(
     clusters,
     (cluster) => free(cluster) && !chromatic(cluster) && cluster.oklch.L <= NEUTRAL_DARK_MAX_L,
@@ -81,8 +101,8 @@ export function assignRoles(
   const hp = primaryChromatic && h !== null ? h : fallbackHue;
   return {
     primary: extracted(primary),
-    accent: accent
-      ? extracted(accent)
+    accent: measuredAccent
+      ? extracted(measuredAccent)
       : derived(
           Lp < 0.6 ? 0.75 : 0.55,
           clamp(Cp, 0.1, 0.2),

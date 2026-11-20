@@ -43,3 +43,28 @@ export interface PaletteRoles {
   readonly neutralLight: RoleToken;
   readonly extra: readonly RoleToken[];
 }
+
+/** Colour read in the logo: a real pixel or a real SVG fill. `share` is its surface share, 0..1. */
+export interface MeasuredRoleToken extends RoleToken {
+  readonly source: 'extracted';
+  readonly provenance: 'measured';
+  readonly share: number;
+}
+
+/** Colour derived by the engine (not present in the logo); to be shown as a suggestion. */
+export interface ProposedRoleToken extends RoleToken {
+  readonly source: 'derived';
+  readonly provenance: 'proposed';
+  readonly share: null;
+}
+
+export type AnalyzedRoleToken = MeasuredRoleToken | ProposedRoleToken;
+
+/** What assignRoles returns: PaletteRoles plus provenance and surface share on every role. */
+export interface AnalyzedRoles extends PaletteRoles {
+  readonly primary: AnalyzedRoleToken;
+  readonly accent: AnalyzedRoleToken;
+  readonly neutralDark: AnalyzedRoleToken;
+  readonly neutralLight: AnalyzedRoleToken;
+  readonly extra: readonly MeasuredRoleToken[];
+}

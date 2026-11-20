@@ -7,6 +7,7 @@ import { reduceClusters } from './reduce.js';
 import type { DecodedImage, ExtractedPalette, ExtractOptions } from './types.js';
 
 export { assignRoles, DEFAULT_ROLE_OPTIONS } from './roles.js';
+export { snapClustersToPaints, svgPaintHexes, SVG_SNAP_DISTANCE } from './svg-paints.js';
 export { brandClusters, VIVID_BACKGROUND_CHROMA } from './brand.js';
 export type * from './types.js';
 
