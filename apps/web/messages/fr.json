@@ -481,6 +481,22 @@
         "neutral": "Elle ne peut pas être retirée : elle fixe les fonds et sert de référence aux contrastes de la charte.",
         "role": "Elle ne peut pas être retirée : chaque page de la charte attend une couleur dans ce rôle. Remplacez-la avec les réglages ci-dessous."
       }
+    },
+    "fonts": {
+      "heading": "Titres",
+      "body": "Texte",
+      "presets": "Préréglages",
+      "origin": {
+        "catalogue": "Catalogue",
+        "logo-detected": "Détectée dans le logo"
+      },
+      "changeHeading": "Changer la police des titres",
+      "changeBody": "Changer la police du texte",
+      "search": "Chercher une police",
+      "listLabel": "Polices disponibles",
+      "none": "Aucune police ne correspond.",
+      "approx": "Aperçu approché : cette police n’est pas encore chargée dans l’éditeur, la charte exportée l’utilisera.",
+      "count": "{count, plural, one {# police} other {# polices}}"
     }
   },
   "brandInputs": {

@@ -481,6 +481,22 @@
         "neutral": "It cannot be removed: it sets the backgrounds and the contrast reference of the guideline.",
         "role": "It cannot be removed: every page of the guideline expects a colour in this role. Replace it with the controls below."
       }
+    },
+    "fonts": {
+      "heading": "Headings",
+      "body": "Body text",
+      "presets": "Presets",
+      "origin": {
+        "catalogue": "Catalogue",
+        "logo-detected": "Detected in the logo"
+      },
+      "changeHeading": "Change the heading font",
+      "changeBody": "Change the body font",
+      "search": "Search for a font",
+      "listLabel": "Available fonts",
+      "none": "No font matches.",
+      "approx": "Approximate preview: this font is not loaded in the editor yet, the exported guideline will use it.",
+      "count": "{count, plural, one {# font} other {# fonts}}"
     }
   },
   "brandInputs": {

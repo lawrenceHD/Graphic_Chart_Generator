@@ -76,6 +76,14 @@ export function PaletteEditor({
       ...colors.extra.map((entry) => entry.hex),
     ]),
   ];
+  // Keeping a proposed colour rewrites it as the user's own: same value, origin 'user'.
+  const keep = (role: ColorRole, hex: string): Command => ({
+    type: 'SetColorToken',
+    token: role,
+    hex,
+    source: 'user',
+    expect: hex,
+  });
   const command = (role: ColorRole, hex: string): Command => ({
     type: 'SetColorToken',
     token: role,
@@ -131,7 +139,7 @@ export function PaletteEditor({
                       <ProposedNotice
                         role={role}
                         onKeep={() => {
-                          onRun({ ...command(role, hex), expect: hex });
+                          onRun(keep(role, hex));
                         }}
                       />
                     ) : null}
