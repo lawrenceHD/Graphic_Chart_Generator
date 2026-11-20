@@ -183,6 +183,7 @@
     "retry": "Relancer",
     "dismiss": "Fermer le message",
     "streamLost": "Suivi en direct interrompu : reconnexion…",
+    "stalled": "L’analyse ne progresse plus depuis deux minutes : le service d’analyse est peut-être arrêté. La charte reprendra dès qu’il redémarre ; vous pouvez laisser cette page ouverte.",
     "panels": "Panneaux du studio",
     "progress": {
       "ready": "Charte prête",

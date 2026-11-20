@@ -228,6 +228,14 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
               {t('streamLost')}
             </p>
           ) : null}
+          {studio.stalled && studio.stream !== 'reconnecting' ? (
+            <p
+              role="status"
+              className="absolute right-3 bottom-3 m-0 max-w-[min(420px,calc(100%-24px))] rounded-xl bg-elevated px-3 py-2 text-xs text-warning"
+            >
+              {t('stalled')}
+            </p>
+          ) : null}
         </main>
         <nav
           aria-label={t('panels')}

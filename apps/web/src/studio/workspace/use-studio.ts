@@ -74,6 +74,8 @@ export interface StudioState {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly busy: boolean;
+  /** A send, scan or analysis has had no event for `stallAfterMs`: the analysis service may be stopped. */
+  readonly stalled: boolean;
 }
 
 export interface StudioActions {
@@ -95,6 +97,10 @@ const browserFetch: Fetcher = (input, init) => fetch(input, init);
 const randomKey = (): string => crypto.randomUUID();
 const clock = (): number => performance.now();
 const UNEXPECTED: StudioFailure = { kind: 'unexpected' };
+// Steps send an event every few seconds; the longest gap measured (the AI writing step) is under a minute.
+const STALL_AFTER_MS = 120_000;
+// Phases that only move on the worker's events. 'sending' is excluded: an upload moves on its own answers.
+const WAITING: ReadonlySet<Phase> = new Set(['scanning', 'starting', 'analysing']);
 
 type Loaded = 'ready' | 'empty' | 'failed';
 
@@ -114,12 +120,15 @@ export function useStudio({
   openEvents,
   newKey = randomKey,
   now = clock,
+  stallAfterMs = STALL_AFTER_MS,
 }: {
   readonly projectId: string;
   readonly fetcher?: Fetcher;
   readonly openEvents?: (url: string) => EventSourceLike;
   readonly newKey?: () => string;
   readonly now?: () => number;
+  /** Silence after which a running step counts as stalled. */
+  readonly stallAfterMs?: number;
 }): StudioState & StudioActions {
   const [phase, setPhase] = useState<Phase>('loading');
   const [project, setProject] = useState<ProjectSummary | null>(null);
@@ -133,6 +142,8 @@ export function useStudio({
   const [failure, setFailure] = useState<StudioFailure | null>(null);
   const [canRetry, setCanRetry] = useState(false);
   const [fileName, setFileName] = useState('');
+  const [stalled, setStalled] = useState(false);
+  const lastEvent = useRef(0);
   const [undoable, setUndoable] = useState(0);
   const [redoable, setRedoable] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
@@ -270,6 +281,8 @@ export function useStudio({
         {
           event: (event) => {
             dispatch(event);
+            lastEvent.current = latestNow.current();
+            setStalled(false);
             counter.current += 1;
             const entry = {
               id: counter.current,
@@ -301,6 +314,26 @@ export function useStudio({
       ),
     [projectId, onAnalysisDone],
   );
+
+  // Without the worker (not started, crashed) a scan or an analysis waits forever in silence: after
+  // `stallAfterMs` without an event the studio says so. The queued jobs stay, so the next event clears it.
+  const waiting = WAITING.has(phase);
+  useEffect(() => {
+    if (!waiting) {
+      setStalled(false);
+      return;
+    }
+    lastEvent.current = latestNow.current();
+    const timer = setInterval(
+      () => {
+        if (latestNow.current() - lastEvent.current >= stallAfterMs) setStalled(true);
+      },
+      Math.min(5000, stallAfterMs / 4),
+    );
+    return () => {
+      clearInterval(timer);
+    };
+  }, [waiting, stallAfterMs]);
 
   const send = useCallback(
     async (inputs: BrandInputs): Promise<void> => {
@@ -538,6 +571,7 @@ export function useStudio({
     partial,
     failure,
     canRetry,
+    stalled,
     fileName,
     canUndo: phase === 'ready' && (undoable > 0 || (seq > 0 && !exhausted)),
     canRedo: phase === 'ready' && redoable > 0,

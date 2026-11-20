@@ -183,6 +183,7 @@
     "retry": "Retry",
     "dismiss": "Close the message",
     "streamLost": "Live updates interrupted: reconnecting…",
+    "stalled": "The analysis has not moved for two minutes: the analysis service may be stopped. The guideline resumes as soon as it restarts; you can keep this page open.",
     "panels": "Studio panels",
     "progress": {
       "ready": "Guideline ready",

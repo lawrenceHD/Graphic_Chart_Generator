@@ -64,6 +64,42 @@ function setup(fetcher: Fetcher) {
 }
 
 describe('studio state', () => {
+  it('says the analysis is stalled when no event comes for a while, and clears it on the next event', async () => {
+    const { fetcher } = api({ load: () => json({ project: summary, document: null }) });
+    const sources: FakeEventSource[] = [];
+    const hook = renderHook(() =>
+      useStudio({
+        projectId: PROJECT,
+        fetcher,
+        stallAfterMs: 60,
+        openEvents: (url) => {
+          const source = new FakeEventSource(url);
+          sources.push(source);
+          return source;
+        },
+      }),
+    );
+    await waitFor(() => {
+      expect(hook.result.current.phase).toBe('empty');
+    });
+    // Nothing is running on an empty project: silence there is not a stall.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    });
+    expect(hook.result.current.stalled).toBe(false);
+    act(() => {
+      sources[0]?.emit('analysis.step', { step: 1, state: 'running' });
+    });
+    expect(hook.result.current.phase).toBe('analysing');
+    await waitFor(() => {
+      expect(hook.result.current.stalled).toBe(true);
+    });
+    act(() => {
+      sources[0]?.emit('analysis.step', { step: 1, state: 'done' });
+    });
+    expect(hook.result.current.stalled).toBe(false);
+  });
+
   it('opens a stored guideline ready', async () => {
     const { fetcher } = api({ load: () => json(stored(3)) });
     const { hook } = setup(fetcher);
