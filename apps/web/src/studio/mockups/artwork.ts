@@ -1,4 +1,5 @@
 import { contrastRatio } from '../../brand/color';
+import { fallbackOn } from '../soft-failure';
 import type { BrandView } from '../workspace/brand-view';
 
 // The brand's artwork for each printed object of a mockup, drawn the way a designer lays out collateral:
@@ -103,7 +104,7 @@ async function fontsReady(view: BrandView): Promise<void> {
     document.fonts.load(font(700, 40, view.pairing.display.css)),
     document.fonts.load(font(400, 40, view.pairing.text.css)),
     document.fonts.load(font(600, 40, view.pairing.text.css)),
-  ]).catch(() => undefined);
+  ]).catch(fallbackOn('artwork font load (system fonts used instead)', undefined));
 }
 
 function cardFront(ctx: Ctx, w: number, h: number, view: BrandView, logos: Logos) {

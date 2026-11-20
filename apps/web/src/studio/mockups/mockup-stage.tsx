@@ -25,6 +25,7 @@ import { availableLogos } from './objects';
 import { registerCanvas, unregisterCanvas } from './scene-export';
 import { SceneOverlay } from './scene-overlay';
 import { maskOf, photoHits, psdHits, rememberObjects, type SceneHits } from './scene-hits';
+import { fallbackOn } from '../soft-failure';
 import { brandInks, loadImage, logoSource, logoTexture, renderKey } from './stage-assets';
 
 export { brandInks, logoSource, renderKey };
@@ -191,6 +192,8 @@ async function renderPsd(
     node.height = scene.size.height;
     node.getContext('2d')?.drawImage(gl, 0, 0);
   });
+  // The queue only needs to stay alive for the next render: this render's own failure is not swallowed,
+  // `await run` below rethrows it to the caller.
   queue = run.catch(() => undefined);
   await run;
   return [];
@@ -251,6 +254,7 @@ async function renderScene(
     node.height = scene.size.height;
     node.getContext('2d')?.drawImage(gl.canvas, 0, 0);
   });
+  // Same as the PSD path: the chain survives, this render's failure is rethrown by `await run`.
   queue = run.catch(() => undefined);
   await run;
   return directions;
@@ -287,7 +291,7 @@ function hitsOf(id: SceneId): Promise<SceneHits | null> {
   const loadMask = (file: string) =>
     loadImage(`/scenes/${id}/${file}`)
       .then(maskOf)
-      .catch(() => null);
+      .catch(fallbackOn(`scene ${id} mask load`, null));
   const loading = loadScene(id)
     .then((any) => {
       if (any === null) return null;
@@ -295,7 +299,7 @@ function hitsOf(id: SceneId): Promise<SceneHits | null> {
         ? psdHits(any.scene, loadMask)
         : photoHits(any.loaded.scene, loadMask);
     })
-    .catch(() => null)
+    .catch(fallbackOn(`scene ${id} hit-test data`, null))
     .then((found) => {
       if (found === null) hitsCache.delete(id);
       else rememberObjects(id, found.objects);

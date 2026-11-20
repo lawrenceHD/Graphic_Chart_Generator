@@ -4,6 +4,7 @@ import type { GuidelineSection } from '@app/contracts';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { contrastRatio, inkOn, isDark } from '../../brand/color';
 import { svgDataUrl, tintSvg } from '../../brand/logo-tint';
+import { fallbackOn } from '../soft-failure';
 import type { BrandView } from '../workspace/brand-view';
 import type { SheetWords } from './sheet-words';
 import { SINGLE, evidenceLine, type Occurrence } from './variant';
@@ -232,12 +233,15 @@ export function useTintedLogo(mono: string | null, hex: string): string | null {
     if (mono === null) return;
     let alive = true;
     void fetch(mono)
-      .then((response) => (response.ok ? response.text() : null))
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${String(response.status)} for ${mono}`);
+        return response.text();
+      })
       .then((svg) => {
-        const painted = svg === null ? null : tintSvg(svg, hex);
+        const painted = tintSvg(svg, hex);
         if (alive && painted !== null) setTinted({ key, url: svgDataUrl(painted) });
       })
-      .catch(() => undefined);
+      .catch(fallbackOn('tinted logo load (the untinted logo is kept)', undefined));
     return () => {
       alive = false;
     };
