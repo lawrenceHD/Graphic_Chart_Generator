@@ -73,6 +73,35 @@ describe('secureResponse', () => {
   });
 });
 
+describe('development host redirect', () => {
+  const dev = { ...options, development: true, appUrl: 'http://localhost:3000' };
+  // A browser always sends Host; NextRequest built from a URL does not.
+  const visit = (url: string, method = 'GET'): NextRequest =>
+    new NextRequest(url, { method, headers: { host: new URL(url).host } });
+
+  const refresh = (response: Response): string | null => response.headers.get('refresh');
+
+  it('sends a page opened on another host to APP_URL, path and query kept, without a Location', async () => {
+    const response = secureResponse(visit('http://127.0.0.1:3000/start?from="x"'), dev);
+    expect(refresh(response)).toBe('0; url=http://localhost:3000/start?from=%22x%22');
+    // Next would turn a Location to "localhost" into a relative path seen from 127.0.0.1: a loop.
+    expect(response.headers.get('location')).toBeNull();
+    const body = await response.text();
+    expect(body).toContain('href="http://localhost:3000/start?from=%22x%22"');
+    expect(body).not.toContain('"x"');
+  });
+
+  it('leaves APP_URL itself, non-GET requests and production untouched', () => {
+    expect(refresh(secureResponse(visit('http://localhost:3000/start'), dev))).toBeNull();
+    expect(
+      refresh(secureResponse(visit('http://127.0.0.1:3000/api/v1/projects', 'POST'), dev)),
+    ).toBeNull();
+    expect(
+      refresh(secureResponse(visit('http://127.0.0.1:3000/start'), { ...dev, development: false })),
+    ).toBeNull();
+  });
+});
+
 describe('crawler files and JSON-LD nonce', () => {
   it('lets /robots.txt and /sitemap.xml through: the proxy only adds headers, it never rewrites or blocks', () => {
     for (const path of ['/robots.txt', '/sitemap.xml']) {

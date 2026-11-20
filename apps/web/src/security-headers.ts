@@ -5,7 +5,43 @@ export type SecurityOptions = {
   /** Validated origin of a local S3-compatible storage; R2 when absent. */
   readonly storageEndpoint?: string | undefined;
   readonly development: boolean;
+  /** APP_URL: in development, a page opened on another host is sent there (see secureResponse). */
+  readonly appUrl?: string | undefined;
 };
+
+// In development a page opened on another host than APP_URL (127.0.0.1 for localhost) never works: Next serves
+// its client chunks to localhost only, and SEC-06 refuses every mutation from a foreign Origin. The page is
+// sent to APP_URL instead of failing silently. Production never redirects: there APP_URL is the only host.
+// Not a 307: Next turns a Location it believes same-origin (127.0.0.1 counts as localhost) into a relative
+// path, which loops. A Refresh header and a link are left as they are.
+const escapeHtml = (text: string): string =>
+  text.replace(/[&<>"']/gu, (char) => `&#${String(char.codePointAt(0))};`);
+
+function developmentHostRedirect(
+  request: NextRequest,
+  options: SecurityOptions,
+): NextResponse | null {
+  if (!options.development || options.appUrl === undefined) return null;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const target = new URL(options.appUrl);
+  // The Host header, not nextUrl: NextURL rewrites 127.0.0.1 and [::1] to "localhost".
+  const host = request.headers.get('host');
+  if (host === null || host === target.host) return null;
+  const destination = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, target.origin)
+    .href;
+  const link = escapeHtml(destination);
+  return new NextResponse(
+    `<!doctype html><meta charset="utf-8"><title>Charta</title><p>Charta runs on <a href="${link}">${link}</a> in development.</p>`,
+    {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        refresh: `0; url=${destination}`,
+        'cache-control': 'no-store',
+      },
+    },
+  );
+}
 
 const STATIC_HEADERS = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
@@ -42,6 +78,8 @@ export function buildContentSecurityPolicy(nonce: string, options: SecurityOptio
 }
 
 export function secureResponse(request: NextRequest, options: SecurityOptions): NextResponse {
+  const redirect = developmentHostRedirect(request, options);
+  if (redirect !== null) return redirect;
   const nonce = btoa(crypto.randomUUID());
   const requestId = crypto.randomUUID();
   const policy = buildContentSecurityPolicy(nonce, options);
