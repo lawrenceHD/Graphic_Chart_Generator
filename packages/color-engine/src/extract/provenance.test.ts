@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { inflateSync } from 'node:zlib';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { deltaE2000 } from '../delta-e-2000.js';
@@ -14,14 +12,38 @@ import {
   type AnalyzedRoles,
   type DecodedImage,
 } from './index.js';
-import { makeImage, rgba, TRANSPARENT, type Rgba } from './test-images.js';
+import { makeImage, rgba, TRANSPARENT } from './test-images.js';
 
-const CORPUS = new URL('../../../svg-engine/fixtures/corpus/', import.meta.url);
-const read = (name: string): Uint8Array => readFileSync(new URL(name, CORPUS));
-const text = (name: string): string => new TextDecoder().decode(read(name));
+// The pure-package rules forbid node:fs even in tests: fixtures come through Vite (fixtures.d.ts), and the
+// PNG is inflated with the web-standard DecompressionStream.
+const svgs = import.meta.glob<string>('../../../svg-engine/fixtures/corpus/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const pngs = import.meta.glob<string>('../../../svg-engine/fixtures/corpus/*.png', {
+  query: '?inline',
+  import: 'default',
+  eager: true,
+});
+const fixture = <T>(files: Record<string, T>, name: string): T => {
+  const entry = Object.entries(files).find(([path]) => path.endsWith('/' + name));
+  if (entry === undefined) throw new Error('missing fixture ' + name);
+  return entry[1];
+};
+const text = (name: string): string => fixture(svgs, name);
+const read = (name: string): Uint8Array =>
+  Uint8Array.from(atob(fixture(pngs, name).split(',')[1] ?? ''), (char) => char.charCodeAt(0));
+
+async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([new Uint8Array(bytes)])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
 
 /** Minimal decoder for the corpus PNGs: 8-bit RGBA, non-interlaced. */
-function decodePng(file: Uint8Array): DecodedImage {
+async function decodePng(file: Uint8Array): Promise<DecodedImage> {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
   let offset = 8;
   let width = 0;
@@ -43,7 +65,7 @@ function decodePng(file: Uint8Array): DecodedImage {
     joined.set(part, at);
     at += part.length;
   }
-  const raw = inflateSync(joined);
+  const raw = await inflate(joined);
   const stride = width * 4;
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y += 1) {
@@ -87,7 +109,11 @@ describe('provenance of the roles', () => {
     expect(svgPaintHexes(svg)).toEqual(['#2E7D32']);
     // The rasteriser renders the flat fill over a transparent frame.
     const roles = rolesOf(bands(['#2E7D32']));
-    expect(roles.primary).toMatchObject({ hex: '#2E7D32', provenance: 'measured', source: 'extracted' });
+    expect(roles.primary).toMatchObject({
+      hex: '#2E7D32',
+      provenance: 'measured',
+      source: 'extracted',
+    });
     expect(roles.primary.share).toBeCloseTo(1, 6);
     expect(roles.accent).toMatchObject({ provenance: 'proposed', source: 'derived', share: null });
     expect(roles.neutralDark.provenance).toBe('proposed');
@@ -111,21 +137,30 @@ describe('provenance of the roles', () => {
     expect(['#2E7D32', '#3A9A40']).toContain(roles.accent.hex);
   });
 
-  it('p01-hexa-transparent.png: every colour is read from the pixels', () => {
-    const roles = rolesOf(decodePng(read('p01-hexa-transparent.png')));
+  it('p01-hexa-transparent.png: every colour is read from the pixels', async () => {
+    const roles = rolesOf(await decodePng(read('p01-hexa-transparent.png')));
     const expected = ['#F94144', '#F9C74F', '#43AA8B'];
     expect(expected).toContain(roles.primary.hex);
     expect(roles.primary.provenance).toBe('measured');
     expect(roles.accent.provenance).toBe('measured');
     expect(expected).toContain(roles.accent.hex);
-    const total = [roles.primary, roles.accent, ...roles.extra].reduce((sum, token) => sum + (token.share ?? 0), 0);
+    const total = [roles.primary, roles.accent, ...roles.extra].reduce(
+      (sum, token) => sum + (token.share ?? 0),
+      0,
+    );
     expect(total).toBeGreaterThan(0.95);
     expect(total).toBeLessThanOrEqual(1 + 1e-9);
   });
 
   it('shares are within 0..1', () => {
     const roles = rolesOf(bands(['#F94144', '#F9C74F', '#43AA8B']));
-    for (const token of [roles.primary, roles.accent, roles.neutralDark, roles.neutralLight, ...roles.extra]) {
+    for (const token of [
+      roles.primary,
+      roles.accent,
+      roles.neutralDark,
+      roles.neutralLight,
+      ...roles.extra,
+    ]) {
       if (token.share !== null) {
         expect(token.share).toBeGreaterThanOrEqual(0);
         expect(token.share).toBeLessThanOrEqual(1);
@@ -139,7 +174,13 @@ describe('provenance of the roles', () => {
     fc.assert(
       fc.property(fc.array(color, { minLength: 1, maxLength: 5 }), (input) => {
         const roles = rolesOf(bands(input));
-        const measured = [roles.primary, roles.accent, roles.neutralDark, roles.neutralLight, ...roles.extra]
+        const measured = [
+          roles.primary,
+          roles.accent,
+          roles.neutralDark,
+          roles.neutralLight,
+          ...roles.extra,
+        ]
           .filter((token) => token.provenance === 'measured')
           .map((token) => token.hex);
         const inputLabs = input.map(hexToLab);
