@@ -48,6 +48,7 @@ export function accountHandlers(deps: AccountRouteDeps) {
       }
 
       // Files first, rows second: a storage failure leaves everything in place and the call can be repeated.
+      // `ObjectStorage.delete` must tolerate a missing object (R2 adapter: 404 accepted), so a replay is safe.
       let files: string[];
       try {
         files = await storageKeysOf(deps.orm, userId);
@@ -56,7 +57,14 @@ export function accountHandlers(deps: AccountRouteDeps) {
         deps.onError(error);
         return problemResponse(request, 503, 'STORAGE_UNAVAILABLE', 'try again later');
       }
-      await eraseAccountRows(deps.orm, userId);
+      // The transaction rolls back as a whole: the account stays intact. The files are already gone, which is
+      // fine: the storage delete is idempotent (an absent object is not an error), so the call can be repeated.
+      try {
+        await eraseAccountRows(deps.orm, userId);
+      } catch (error) {
+        deps.onError(error);
+        return problemResponse(request, 503, 'ERASE_FAILED', 'try again later');
+      }
       try {
         deps.onErased({ files: files.length });
       } catch (error) {

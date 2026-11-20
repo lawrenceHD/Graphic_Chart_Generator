@@ -13,6 +13,7 @@ import {
   revisions,
   session,
   shareLinks,
+  sql,
   usageEvents,
   user,
   workspaceMembers,
@@ -254,5 +255,40 @@ describe.runIf(adminUrl !== '')('DELETE /account (AC-13.3, 08_SECURITY_PRIVACY.m
     expect((await remove('alice')).status).toBe(204);
     expect(deletedKeys).toHaveLength(before);
     expect(await count(user, 'bob')).toBe(1);
+  });
+
+  it('answers 503 ERASE_FAILED when the rows cannot be erased, then a replay finishes the job', async () => {
+    const { orm } = test.database;
+    await seedUser('dave'); // after the other tests: their row counts do not include him
+    // A real database failure at the last statement of the erasure (no mock): the transaction rolls back.
+    await orm.execute(
+      sql.raw(
+        "CREATE FUNCTION refuse_user_delete() RETURNS trigger LANGUAGE plpgsql AS $fn$ BEGIN RAISE EXCEPTION 'disk full'; END $fn$",
+      ),
+    );
+    await orm.execute(
+      sql.raw(
+        'CREATE TRIGGER refuse_user_delete BEFORE DELETE ON "user" FOR EACH ROW EXECUTE FUNCTION refuse_user_delete()',
+      ),
+    );
+    const before = failures.length;
+    deletedKeys.length = 0;
+    const failed = await remove('dave');
+    await orm.execute(sql.raw('DROP TRIGGER refuse_user_delete ON "user"'));
+    await orm.execute(sql.raw('DROP FUNCTION refuse_user_delete()'));
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toMatchObject({ code: 'ERASE_FAILED' });
+    expect(failures).toHaveLength(before + 1);
+    expect(await count(user, 'dave')).toBe(1); // rolled back as a whole
+    expect(await count(projects, 'dave')).toBe(1);
+    const firstPass = [...deletedKeys];
+    expect(firstPass).toEqual(keys.dave); // the files are already gone, the rows are not
+
+    // Replay: the stored objects are deleted again (an absent object is not an error) and the rows go.
+    const replay = await remove('dave');
+    expect(replay.status).toBe(204);
+    expect(deletedKeys.slice(firstPass.length)).toEqual(keys.dave);
+    expect(await count(user, 'dave')).toBe(0);
+    expect(await count(projects, 'dave')).toBe(0);
   });
 });
