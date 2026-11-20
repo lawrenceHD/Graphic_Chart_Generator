@@ -291,6 +291,41 @@
 **Décision** : on rend les planches visibles, plus une de chaque côté (IntersectionObserver). Les autres sont des cadres au ratio exact, ce qui donne un CLS nul. Un seul contexte WebGL est actif ; les autres scènes s'affichent en vignette fixe jusqu'à leur ouverture.
 **Alternatives rejetées** : `react-window` (une dépendance, et des tailles variables entre la bande et la grille) ; tout rendre (mémoire, perte de contextes WebGL).
 
+## ADR-045 — Mise en page par archétypes et emplacements nommés (option C)
+**Contexte** : le propriétaire veut ajuster la mise en page d'une planche sans casser la cohérence de la charte. Trois options ont été étudiées en concertation : A) des gabarits figés (aucun réglage), B) une mise en page libre en coordonnées (chaque planche devient un document de PAO), C) des archétypes avec des emplacements nommés, surchargeables dans des bornes. Le propriétaire a validé C.
+**Décision** :
+1. Chacun des 11 types de page est un **archétype** qui déclare ses emplacements dans `packages/document/src/slots.ts` (`PAGE_SLOTS`). Exemples : `cover` → `title`, `subtitle`, `logo`, `meta` ; `palette` → `lead`, `swatches`, `proportions`, `aside`. L'archétype place lui-même chaque emplacement sans surcharge.
+2. `page.overrides.blocks` associe à un emplacement de la page une surcharge `{ column?, span?, order?, hidden?, scale? }`. Les bornes sont : grille de 12 colonnes (`column` de 1 à 12, `span` de 1 à 12, `column + span − 1 ≤ 12`), `order` de 0 à 15, `scale` de 0,5 à 2. Une surcharge vide est refusée.
+3. `PageSchema` refuse un emplacement étranger au type de la page, les clés `__proto__`, `constructor` et `prototype`, et une page dont tous les emplacements sont masqués.
+4. Commande `SetBlockOverride { pageId, slot, value: surcharge | null, expect? }`. `null` retire la surcharge, et la carte vide disparaît. Un emplacement étranger rend `FIELD_NOT_ALLOWED`, une valeur hors bornes `VALUE_OUT_OF_RANGE`. L'inverse est exact.
+**Conséquences** : le lot S2 lit `blocks` dans les rendus de `studio/pages/*`. Les noms d'emplacements sont un contrat : un renommage passe par une migration.
+**Alternatives rejetées** : A (le réglage demandé reste impossible) ; B (coordonnées libres : rendu PDF et toile divergents, chevauchements, la charte perd sa grille, coût d'interface hors compétition) ; des surcharges sans bornes (une planche illisible ou vide par une seule commande).
+
+## ADR-046 — Formats de page explicites
+**Contexte** : `schema.ts` disait « absent = paysage 16:9 » (ADR-027 §4) alors que la planche est dessinée en A4 (`sheet.tsx`, ratio 297/210). Le propriétaire veut aussi l'A3, le format Letter et le 16:9.
+**Décision** : `PageFormat` = `landscape` | `portrait` (A4, noms conservés), `a3-landscape` | `a3-portrait`, `letter-landscape` | `letter-portrait`, `screen-16-9` (338,67 × 190,5 mm). Les tailles sont dans `PAGE_FORMAT_SIZES` (mm). Le format se résout dans cet ordre : celui de la page (`overrides.format`), puis celui du document (`document.format`, nouveau et facultatif), puis A4 paysage (`pageFormat()`). Commande `SetPageFormat { pageId: string | null, format: PageFormat | null, expect? }` : `pageId` à `null` vise le document, `format` à `null` revient au défaut. `SetPageOverride` sur la clé `format` accepte les nouvelles valeurs. Corrige ADR-027 §4 : le défaut est A4 paysage, pas 16:9.
+**Conséquences** : tant que le lot S2 n'a pas adapté le studio, il dessine les nouveaux formats en A4 paysage (il ne teste que `=== 'portrait'`).
+**Alternatives rejetées** : renommer `landscape` et `portrait` en `a4-*` (migration des pages et des commandes stockées sans aucun gain) ; un format seulement par page (24 commandes et 24 annulations pour passer une charte en A3) ; des dimensions libres (bornes, impression et ratios à valider pour un besoin non exprimé).
+
+## ADR-047 — Typographie ouverte au catalogue Google Fonts
+**Contexte** : les 8 paires fermées (`PAIRING_IDS`) ne couvrent ni la police détectée dans un logo ni une demande du propriétaire. Les polices restent servies par notre serveur, sans CDN.
+**Décision** :
+1. `tokens.typography` est soit `{ pairingId }` (forme v2), soit `{ pairingId, heading, body }`. `heading` et `body` sont des `FontRole` `{ family, weights (1 à 4 graisses distinctes, multiples de 100 entre 100 et 900), origin: 'catalogue' | 'logo-detected' }`.
+2. La forme à familles **garde un `pairingId`** : c'est la paire fermée la plus proche, que lit un rendu qui ne connaît pas encore les familles. Le changement reste additif : tous les lecteurs de `typography.pairingId` (studio, copilote, worker) compilent sans modification.
+3. `packages/contracts/src/font-families.ts` contient `FONT_FAMILIES`, la liste fermée des noms autorisés : les 14 familles des paires, plus 32 familles courantes. Le lot S3 l'étend et la vérifie contre le catalogue complet. `PAIRING_FAMILIES` donne les familles de chaque paire, et `resolveTypography()` ramène les deux formes à `{ heading, body }`.
+4. Commande `SetTypography { typography, expect? }` : elle écrit la forme entière, `expect` portant sur la valeur entière. `SetTypographyPairing` reste valide. Si elle remplace des familles, son inverse est un `SetTypography` qui les restaure.
+**Alternatives rejetées** : l'union stricte `{ pairingId } | { heading, body }` (casse la compilation de `brand-view.ts`, `insights.ts`, `inspector.tsx`, `intents.ts` et `copilot-service.ts`, possédés par d'autres lots) ; des noms de famille libres (noms inventés par le modèle, licences inconnues, ADR-029) ; le CDN Google Fonts (dépendance réseau à l'export, données de visite envoyées à un tiers).
+
+## ADR-048 — Schéma du document v3 et migration v2 → v3
+**Contexte** : ADR-045 à 047 et l'origine des couleurs (le propriétaire veut que Charta *propose* un accent quand le logo est monochrome, et que la charte le dise) ajoutent des champs stricts. Un lecteur v2 les refuserait sans pouvoir les ignorer, d'où le changement de version (critère d'ADR-038 §4).
+**Décision** :
+1. `CURRENT_SCHEMA_VERSION = 3`. Champs nouveaux : `ColorToken.origin` (`'measured' | 'proposed' | 'user'`), `overrides.blocks`, `overrides.format` élargi, `document.format`, et la forme à familles de `typography`.
+2. `origin` dit ce que la charte affiche : la couleur est mesurée sur le logo, proposée par Charta ou choisie par l'utilisateur. `source` reste le mode de calcul. `compose.ts` et la migration écrivent toujours `origin`. Le type le garde facultatif pour que les littéraux existants compilent, et on le lit par `colorOrigin()`, qui le déduit de `source` quand il manque (`extracted` → `measured`, `derived` → `proposed`, `user` → `user`). Un neutre dérivé n'est donc jamais présenté comme mesuré. `ComposeColor.origin` permet au lot couleur de marquer l'accent proposé.
+3. `SetColorToken` accepte `origin` et `share`, tous deux facultatifs. Une modification par l'utilisateur écrit `origin: 'user'`, et son inverse restaure `origin` et `share` (auparavant `share` était perdu à l'annulation). Aucune commande `SetColorOrigin` n'est nécessaire.
+4. **Migration 2 → 3** : chaque couleur sans `origin` reçoit celle que donne sa source. Une `origin` déjà présente et valide est conservée : un document v3 réétiqueté en v1 ou v2 s'ouvre toujours (cas couvert par `document-client.test.ts`). Un corps v2 qui porte un champ structurel v3 (`blocks`, `document.format`, familles, format autre qu'A4) est refusé (`INVALID_DOCUMENT`), comme en 1 → 2. Le chemin 1 → 2 → 3 est enchaîné.
+**Conséquences** : un document v3 n'est plus lisible par un binaire v2 (retour arrière : redéployer v3 ou exporter). La colonne `documents.schema_version` reçoit 3 dès l'écriture suivante (`document-service.ts`).
+**Alternatives rejetées** : rester en v2 (des champs stricts nouveaux qu'un lecteur v2 refuserait sans le dire) ; `origin` obligatoire dans le type (casse les littéraux de documents de 6 fichiers de tests d'autres lots) ; tout déduire à `'measured'` (affirmerait mesuré un neutre calculé, contraire au principe du produit) ; refuser une `origin` dans un corps v2 (casse l'ouverture d'un document réétiqueté sans rien protéger : la valeur est une énumération fermée).
+
 ---
 
 ## Décisions ouvertes
