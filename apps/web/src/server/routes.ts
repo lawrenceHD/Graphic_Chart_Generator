@@ -26,6 +26,7 @@ export const ROUTES: readonly RouteEntry[] = [
   { method: 'POST', path: '/projects/[id]/photos/chosen', action: 'project:write' },
   { method: 'POST', path: '/projects/[id]/analyze', action: 'project:write' },
   { method: 'POST', path: '/projects/[id]/commands', action: 'document:command' },
+  { method: 'POST', path: '/projects/[id]/copilot', action: 'copilot:use' },
   { method: 'POST', path: '/projects/[id]/undo', action: 'document:command' },
   { method: 'POST', path: '/projects/[id]/redo', action: 'document:command' },
   { method: 'POST', path: '/projects/[id]/revisions/[seq]/undo', action: 'document:command' },
