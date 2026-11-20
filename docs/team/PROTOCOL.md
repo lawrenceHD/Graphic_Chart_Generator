@@ -19,17 +19,17 @@
 
 ```
 Rôle : <R-n, nom>. Lis dans l'ordre : AGENTS.md, docs/team/ROSTER.md, docs/team/PROTOCOL.md,
-docs/team/STATE.md, le ticket concerné, le dernier ADR de docs/14_ADR_LOG.md.
+docs/team/RESUME.md, le ticket concerné, le dernier ADR de docs/14_ADR_LOG.md.
 Tu possèdes uniquement : <périmètre>. Tout autre besoin : écris-le dans docs/team/QUEUE.md.
 Livrable : <...>. Critère d'acceptation vérifiable : <...>.
-Fais passer pnpm verify, rapporte les sorties réelles des commandes, mets à jour docs/team/STATE.md.
+Fais passer pnpm verify, rapporte les sorties réelles des commandes, mets à jour docs/team/RESUME.md.
 Réponds en français, concis.
 ```
 
 ## 3. Reprise après fermeture de la conversation
 
-Une nouvelle conversation lit, dans cet ordre : `AGENTS.md`, `docs/team/README.md`, `docs/team/STATE.md`, `docs/team/ROSTER.md`, `docs/team/QUEUE.md`, `journal/OWNER_DECISIONS.md`. Les agents lancés dans une conversation ne survivent pas : on les recrée avec le gabarit ci-dessus.
+Une nouvelle conversation lit, dans cet ordre : `AGENTS.md`, `docs/team/README.md`, `docs/team/RESUME.md`, `docs/team/ROSTER.md`, `docs/team/QUEUE.md`, `docs/team/OWNER_DECISIONS.md`. Les agents lancés dans une conversation ne survivent pas : on les recrée avec le gabarit ci-dessus.
 
 ## 4. Mise à jour de l'état
 
-Chaque agent termine sa tâche en mettant à jour `docs/team/STATE.md` (ce qui est fait, vérifié ou pas, blocages). Statuts autorisés, comme `docs/PROGRESS_TRACKER.md` : Spécifié, Implémenté, Vérifié.
+Chaque agent termine sa tâche en mettant à jour `docs/team/RESUME.md` (ce qui est fait, vérifié ou pas, blocages). Statuts autorisés, comme `docs/PROGRESS_TRACKER.md` : Spécifié, Implémenté, Vérifié.

@@ -1,6 +1,6 @@
 import type { DemoExample } from '../schema';
 
-// Hospitality. The logo is owned by the project owner, who allows its public display (journal/OWNER_DECISIONS.md).
+// Hospitality. The logo is owned by the project owner, who allows its public display (docs/team/OWNER_DECISIONS.md).
 // The measured colours come from the studio run of 2026-10-29 on the owner's file; the texts are quoted from the
 // brand's own identity brief.
 export const LA_MEZA: DemoExample = {

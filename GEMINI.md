@@ -3,13 +3,13 @@
 Ce projet est régi par :
 1. [`AGENTS.md`](./AGENTS.md) : règles fondamentales (TDD, Zod, pureté des packages, périmètre, rapport). **Il prime sur tout.**
 2. [`CLAUDE.md`](./CLAUDE.md) : protocole de session continue et de transition entre tickets (s'applique aussi à Gemini).
-3. [`journal/PROTOCOL.md`](./journal/PROTOCOL.md) : **protocole de relais** entre agents et entre postes.
+3. [`docs/_archives/journal/PROTOCOL.md`](./docs/_archives/journal/PROTOCOL.md) : **protocole de relais** entre agents et entre postes.
 
 ## Avant toute action
-- Lire [`HANDOFF.md`](./HANDOFF.md) (état vivant), puis la dernière session de `journal/sessions/` et
-  `journal/OWNER_DECISIONS.md`. Commande : `/reprendre` (Gemini CLI : `.gemini/commands/`, Antigravity :
+- Lire [`docs/team/RESUME.md`](./docs/team/RESUME.md) (état vivant), puis la dernière session de `docs/_archives/journal/sessions/` et
+  `docs/team/OWNER_DECISIONS.md`. Commande : `/reprendre` (Gemini CLI : `.gemini/commands/`, Antigravity :
   `.agent/workflows/`).
-- Pendant le travail, écrire les points de relais aux moments fixés par `journal/PROTOCOL.md` §2 (`/relais`).
+- Pendant le travail, écrire les points de relais aux moments fixés par `docs/_archives/journal/PROTOCOL.md` §2 (`/relais`).
   Un agent peut être coupé à tout moment : ce qui n'est pas écrit est perdu.
 
 ## Skills et agents de revue

@@ -1,3 +1,5 @@
+> **Archive : remplacé par `docs/team/RESUME.md`, 2026-11-20.** Ce document est conservé pour mémoire ; ne pas le mettre à jour.
+
 # HANDOFF — état vivant du travail
 
 > À lire en premier par tout agent qui reprend. Protocole : [`journal/PROTOCOL.md`](journal/PROTOCOL.md).

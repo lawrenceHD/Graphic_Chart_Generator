@@ -22,7 +22,7 @@ import {
 // Initial document of a project, composed at step 4 of project.analyze (02_ARCHITECTURE.md §5.2) from the
 // palette (step 1), the variants (step 2) and the brand analysis (step 3). Until the AI exists (T-030), the
 // analysis is the explicit default of 07_AI_COPILOT.md §3.3: texts left empty for the user to write, never
-// invented content. Choices made by delegation: journal/OWNER_DECISIONS.md § T-019 part 2b.
+// invented content. Choices made by delegation: docs/team/OWNER_DECISIONS.md § T-019 part 2b.
 
 export interface ComposeColor {
   readonly hex: string;

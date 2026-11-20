@@ -1,3 +1,5 @@
+> **Archive : remplacé par `docs/team/RESUME.md`, 2026-11-20.** Ce document est conservé pour mémoire ; ne pas le mettre à jour.
+
 # STATE — état du projet et plan consensuel
 
 > Dernière mise à jour : 2026-11-07. Branche `comp/j3-studio` (51 commits d'avance sur `main`, non poussée).

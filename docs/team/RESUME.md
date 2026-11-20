@@ -1,6 +1,8 @@
 # RESUME — où reprendre après un arrêt
 
-> À lire en premier dans toute nouvelle session, avant d'agir : `AGENTS.md`, `docs/team/WORK-RULES.md`, ce fichier, `NIGHT-PLAN.md`, `STATE.md`, `QUEUE.md`. Mettre ce fichier à jour à chaque jalon.
+> **2026-11-20** : analyse complète par Team Kuro dans `docs/team/audit/2026-11-20-analyse-equipe-kuro.md`. Chantier en cours suivi dans `.team/STATUS.md` (correctifs P0, redesign de l'accueil, du studio et de la charte).
+
+> À lire en premier dans toute nouvelle session, avant d'agir : `AGENTS.md`, `docs/team/WORK-RULES.md`, ce fichier, `QUEUE.md`. Mettre ce fichier à jour à chaque jalon.
 > Dernière mise à jour : 2026-11-11.
 
 ## Branche et serveurs

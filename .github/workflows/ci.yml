@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-  # Every pushed branch is verified: agents relay their work through branches (journal/PROTOCOL.md).
+  # Every pushed branch is verified: agents relay their work through branches (docs/_archives/journal/PROTOCOL.md).
   push:
     branches: ['**']
 

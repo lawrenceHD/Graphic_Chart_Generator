@@ -7,7 +7,7 @@ import { haveIBeenPwned } from 'better-auth/plugins/haveibeenpwned';
 import { CLIENT_IP_HEADER } from './client-ip';
 import { hashPassword, verifyPassword } from '../lib/password';
 
-// Better Auth 1.7.7 configured as decided by the T-013 spike (sortie tikets/T-013.md), SEC-01 to SEC-06.
+// Better Auth 1.7.7 configured as decided by the T-013 spike (docs/_archives/sortie-tickets/T-013.md), SEC-01 to SEC-06.
 type Orm = ReturnType<typeof createDatabase>['orm'];
 
 const DAY_SECONDS = 24 * 60 * 60;

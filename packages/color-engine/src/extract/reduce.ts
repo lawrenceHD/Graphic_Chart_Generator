@@ -34,7 +34,7 @@ function nearest(clusters: readonly Working[], source: Working): Working | undef
     )[0]?.cluster;
 }
 
-// A merge adds populations. Decision C (journal/OWNER_DECISIONS.md): the centre is then the heaviest single
+// A merge adds populations. Decision C (docs/team/OWNER_DECISIONS.md): the centre is then the heaviest single
 // colour of the merged cluster (ties: ascending hex), so a flat colour merged into a cluster of many light
 // variations keeps its place. Still a real colour of the image, never an average.
 function mergeSmallest(clusters: Working[]): boolean {

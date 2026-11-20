@@ -6,7 +6,7 @@ describe('pricing plans (static hypotheses, no payment)', () => {
     expect(PLANS.map((plan) => plan.id)).toEqual(['free', 'pro', 'agency']);
   });
 
-  it('caps the free plan at 3 projects (STATE.md, quota)', () => {
+  it('caps the free plan at 3 projects (docs/_archives/STATE.md, quota)', () => {
     expect(PLANS[0]?.projects).toBe(3);
   });
 

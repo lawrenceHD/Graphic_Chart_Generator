@@ -6,7 +6,7 @@ Ce document ne contient aucun code ; il fixe des décisions. Si une décision he
 ## 0. Sources réellement étudiées
 
 - Template : `prototypes/showcase-flow` (code de `Landing.tsx` et `styles.css` lu ; NON lancé ni capturé, aucune capture n'a été faite).
-- `journal/research/inspirations/` : vues J02, J03, J04, J06, J08 ; J01, J05, J07 lues via `INDEX.md` seulement (le dossier contient 8 images, pas 10).
+- `docs/_archives/journal/research/inspirations/` : vues J02, J03, J04, J06, J08 ; J01, J05, J07 lues via `INDEX.md` seulement (le dossier contient 8 images, pas 10).
 - `inspi_front_legacy/` : L1 (Clario, mots-pastilles), L5 (agence Ace UX), L9 (éventail de portraits sur noir), L14 (tarifs en verre noir), L18 (« Drops », cartes alignées), L21 (« Glow in the dark », arc lumineux).
 - `inspi studio/download.jpg` (S1, SETO) ; `corpus-reel/` échantillon : planche « Brand Guidelines » orange (C-orange) et planche « NOVA Clothing » (C-nova).
 - Code existant lu : `landing/home/*` (hero, backdrop, story épinglée, mur de mockups), `ui/fx.tsx` (Reveal, SplitWords, Float, Tilt, Magnetic, Counter), utility `blueprint`, `studio/mockups/mockup-stage.tsx` (13 scènes).

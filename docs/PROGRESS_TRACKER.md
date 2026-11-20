@@ -19,8 +19,8 @@
 | P4 — IA et copilote | Analyse, copilote | En cours : recherche de références, lecture du logo, polices (ADR-028), **non branchés** au worker ; copilote non démarré | — | — |
 | P5 — Bêta | Durcissement, juridique | Non démarré | — | — |
 
-**Mode compétition GDG Fest** (ADR-027, présélection 2026-11-09) : plan `journal/research/2026-10-28-plan-gdg-fest.md`,
-parcours à construire `journal/research/2026-10-28-studio-flow-brief.md`.
+**Mode compétition GDG Fest** (ADR-027, présélection 2026-11-09) : plan `docs/_archives/journal/research/2026-10-28-plan-gdg-fest.md`,
+parcours à construire `docs/_archives/journal/research/2026-10-28-studio-flow-brief.md`.
 
 ## 2. Modules
 
@@ -41,7 +41,7 @@ parcours à construire `journal/research/2026-10-28-studio-flow-brief.md`.
 | Export PDF, tokens | `apps/web`, `apps/worker` | À faire | T-028, T-029 | |
 | Adaptateur IA, analyse, copilote | `ai` | À faire | T-030 à T-032 | Gemini gratuit, mode démo rejouable |
 
-« Vérifié » au sens de l'en-tête (verdict GO consigné) : voir les rapports de `sortie tikets/`.
+« Vérifié » au sens de l'en-tête (verdict GO consigné) : voir les rapports de `docs/_archives/sortie-tickets/`.
 
 ## 3. Contraintes transverses
 

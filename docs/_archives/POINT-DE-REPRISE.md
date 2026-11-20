@@ -1,3 +1,5 @@
+> **Archive : remplacé par `docs/team/RESUME.md`, 2026-11-20.** Ce document est conservé pour mémoire ; ne pas le mettre à jour.
+
 # Point de reprise — 2026-11-11
 
 > Tout ce qu'il faut pour relancer une session : état du dépôt, ce qui a été fait, analyse des dépôts

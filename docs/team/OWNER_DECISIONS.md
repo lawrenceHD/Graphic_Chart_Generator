@@ -50,7 +50,7 @@ reprises de `PROJECT_HANDOFF.md` (dossier de reprise du 2026-10-13).
   même au prix de grosses modifications ; l'ancien travail est conservé sous les tags `backup/pre-v4.1/*`.
 - Importer d'ECC et de `logo-design-skill` ce qui sert au projet (sélection et raisons dans
   `.claude/skills/SOURCES.md`), ainsi que les MCP importants, pour un travail partagé entre Claude et Gemini.
-- Mettre en place un CHANGELOG et des fichiers de relais écrits pendant les tâches (`journal/PROTOCOL.md`).
+- Mettre en place un CHANGELOG et des fichiers de relais écrits pendant les tâches (`docs/_archives/journal/PROTOCOL.md`).
 - **Délégation générale** (2026-10-18, message du propriétaire) : Claude est l'acteur principal ; il corrige et
   améliore tout le projet, installe ce qui l'aide (avec mesure sur la sécurité), crée des agents, pousse ses travaux
   et tranche les points ouverts dans le cadre du projet. Gemini et Codex interviendront ponctuellement.
@@ -289,7 +289,7 @@ reprises de `PROJECT_HANDOFF.md` (dossier de reprise du 2026-10-13).
 - **Gemini** : pas de compte de facturation pour l'instant ; usage limité au niveau gratuit.
 
 ## Mode compétition GDG Fest (propriétaire, 2026-10-28)
-- **Présélection le 2026-11-09.** Plan J1 → J12 : `journal/research/2026-10-28-plan-gdg-fest.md`.
+- **Présélection le 2026-11-09.** Plan J1 → J12 : `docs/_archives/journal/research/2026-10-28-plan-gdg-fest.md`.
 - **Mode compétition validé** : tickets plus gros que 400 lignes autorisés jusqu'à la présélection. Restent
   obligatoires : `pnpm verify` vert, tests et sabotage sur ce qui est calculé, zéro `any`, Zod aux frontières,
   logo jamais redessiné par une IA, rendu vérifié dans un navigateur.

@@ -10,7 +10,7 @@
 
 ## 2. Jamais sans agents, jamais sans concertation
 - Toute tâche est confiée à l'agent dont le rôle la couvre (`docs/team/ROSTER.md` et `.claude/agents/`) : `design-director`, `marketing-strategist`, `seo-specialist`, `uiux-lead`, `code-reviewer`, `typescript-reviewer`, `security-reviewer`, `silent-failure-hunter`, `ux-ui-agent-skills:design-critic`, `impeccable-*`, plus les rôles R1 à R11.
-- **Concertation avant d'agir** : pour toute décision qui touche plusieurs rôles (page, schéma, parcours, sécurité, copy), consulter par écrit les rôles concernés (brief dans `docs/team/…` ou message) et trancher en notant la décision dans `STATE.md` ou un ADR. Une page publique passe par design-director, marketing-strategist, seo-specialist et uiux-lead **avant** le code.
+- **Concertation avant d'agir** : pour toute décision qui touche plusieurs rôles (page, schéma, parcours, sécurité, copy), consulter par écrit les rôles concernés (brief dans `docs/team/…` ou message) et trancher en notant la décision dans `RESUME.md` ou un ADR. Une page publique passe par design-director, marketing-strategist, seo-specialist et uiux-lead **avant** le code.
 - **Revue avant clôture** : `typescript-reviewer` et `code-reviewer` sur tout diff ; `security-reviewer` si entrée utilisateur, auth, upload, API ; `silent-failure-hunter` si gestion d'erreurs ; `design-critic` sur toute interface rendue.
 - Le lanceur **vérifie la trace** du sous-agent (Grep `"name":"Skill"` et `"name":"Agent"` dans son fichier de sortie) avant de croire son rapport.
 

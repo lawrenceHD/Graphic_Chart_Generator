@@ -1,7 +1,7 @@
 import type { ExtractedPalette, PaletteCluster } from './types.js';
 
 /**
- * Decision B (journal/OWNER_DECISIONS.md): a vivid background removed at step 2 is a brand colour (an app
+ * Decision B (docs/team/OWNER_DECISIONS.md): a vivid background removed at step 2 is a brand colour (an app
  * tile, a logo shown on its brand-coloured square). Below this OKLCH chroma, white, greys and the pastel
  * cards of presentation boards are not proposed.
  */

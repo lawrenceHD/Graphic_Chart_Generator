@@ -1,3 +1,5 @@
+> **Archive : remplacé par `docs/team/RESUME.md`, 2026-11-20.** Ce document est conservé pour mémoire ; ne pas le mettre à jour.
+
 # NIGHT-PLAN — travail autonome du 2026-11-09 au 2026-11-10
 
 > Autorisation du propriétaire : aucun accord requis, décider avec les agents et exécuter jusqu'à réalisation. Quota Claude : environ 80 % consommé, remise à zéro à 4h30. Économiser : pas plus de 6 agents simultanés, jamais de relecture de fichiers déjà connus.

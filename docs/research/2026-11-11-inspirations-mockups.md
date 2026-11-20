@@ -70,7 +70,7 @@ le corpus déjà collecté.
 
 - `corpus-reel/pinterest/manifest.json` : **1 500 images collectées** (sources `i.pinimg.com/originals/…`, pin d'origine).
 - `corpus-reel/pinterest/index.jsonl` : **492 références analysées** (4,3 Mo, embeddings 768 dim).
-- Images brutes : **0** dans les 19 dossiers de secteur (supprimées, `docs/team/NIGHT-PLAN.md` vague A). Seuls l'index
+- Images brutes : **0** dans les 19 dossiers de secteur (supprimées, `docs/_archives/NIGHT-PLAN.md` vague A). Seuls l'index
   et le manifeste restent. Le README du corpus note qu'ils ne sont pas dans le dépôt privé de sauvegarde.
 - Autres dossiers : 35 images en vrac à la racine, 28 fichiers dans `new/`, 11 chartes PDF dans `chartes/` (non indexés
   par `analyze.py`).

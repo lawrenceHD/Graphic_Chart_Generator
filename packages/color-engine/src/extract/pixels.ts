@@ -1,7 +1,7 @@
 import { colorKeyAt, distanceOk, type LabCache } from './lab-cache.js';
 import type { DecodedImage } from './types.js';
 
-// 05_ENGINES.md §2.4, steps 1 to 3; step 2 as amended by decisions A and D (journal/OWNER_DECISIONS.md).
+// 05_ENGINES.md §2.4, steps 1 to 3; step 2 as amended by decisions A and D (docs/team/OWNER_DECISIONS.md).
 const MIN_ALPHA = 230;
 // Share of the WHOLE border, transparent pixels included (D): a transparent logo touching the edges has
 // only logo colour among its opaque border pixels, which is not a background. 0.75 leaves room for a
