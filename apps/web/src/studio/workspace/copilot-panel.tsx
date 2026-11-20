@@ -10,6 +10,8 @@ import { PAIRINGS } from '../../brand/pairings';
 import { AnalysisNotice } from '../analysis-timeline';
 import type { Timeline } from '../timeline';
 import { insightsOf, suggestionsOf, type Insight, type Suggestion } from './insights';
+import type { Fetcher } from '../upload';
+import { askCopilot } from './copilot-client';
 import { readIntent, type Reply } from './intents';
 import type { JournalEntry, Phase } from './use-studio';
 
@@ -17,12 +19,21 @@ import type { JournalEntry, Phase } from './use-studio';
 // then a conversation where every finding cites its measurement and every proposal is a reversible command.
 const STEP_KEYS = ['read', 'palette', 'write', 'assemble'] as const;
 const EASE = [0.16, 1, 0.3, 1] as const;
+const browserFetch: Fetcher = (input, init) => fetch(input, init);
 
 type MessageBody =
   | { readonly from: 'you'; readonly text: string }
   | { readonly from: 'charta'; readonly reply: Reply }
   | { readonly from: 'charta'; readonly done: Suggestion['id'] }
-  | { readonly from: 'charta'; readonly unknown: true }
+  | { readonly from: 'charta'; readonly unknown: true; readonly offline: boolean }
+  | {
+      readonly from: 'charta';
+      readonly remote: { readonly reply: string; readonly applied: number; readonly total: number };
+    }
+  | {
+      readonly from: 'charta';
+      readonly notice: 'copilotRateLimited' | 'copilotAccountRequired' | 'copilotError';
+    }
   | { readonly from: 'charta'; readonly failed: true }
   | { readonly from: 'charta'; readonly pending: true };
 type Message = MessageBody & { readonly id: number };
@@ -321,6 +332,8 @@ function Bubble({
 }
 
 export function CopilotPanel({
+  projectId,
+  fetcher = browserFetch,
   phase,
   timeline,
   journal,
@@ -331,6 +344,8 @@ export function CopilotPanel({
   onRun,
   onRetry,
 }: {
+  readonly projectId: string;
+  readonly fetcher?: Fetcher;
   readonly phase: Phase;
   readonly timeline: Timeline;
   readonly journal: readonly JournalEntry[];
@@ -343,6 +358,7 @@ export function CopilotPanel({
 }) {
   const t = useTranslations('workspace');
   const [text, setText] = useState('');
+  const [asking, setAsking] = useState(false);
   const [messages, setMessages] = useState<readonly Message[]>([]);
   const counter = useRef(0);
   const thread = useRef<HTMLDivElement>(null);
@@ -381,20 +397,57 @@ export function CopilotPanel({
 
   const submit = async (): Promise<void> => {
     const request = text.trim();
-    if (request === '' || document === null || busy) return;
+    if (request === '' || document === null || busy || asking) return;
     setText('');
     push({ from: 'you', text: request });
     const intent = readIntent(request, document, selectedPageId);
-    if (intent.kind === 'unknown') {
-      push({ from: 'charta', unknown: true });
+    const placeholder = push({ from: 'charta', pending: true });
+    // Safe, instant requests stay local; everything the local reader does not understand goes to the copilot.
+    if (intent.kind === 'commands') {
+      const applied = await onRun(intent.commands);
+      settle(
+        placeholder,
+        applied ? { from: 'charta', reply: intent.reply } : { from: 'charta', failed: true },
+      );
       return;
     }
-    const placeholder = push({ from: 'charta', pending: true });
-    const applied = await onRun(intent.commands);
-    settle(
-      placeholder,
-      applied ? { from: 'charta', reply: intent.reply } : { from: 'charta', failed: true },
-    );
+    setAsking(true);
+    try {
+      const answer = await askCopilot(fetcher, projectId, {
+        message: request,
+        ...(selectedPageId === null ? {} : { selectedPageId }),
+      });
+      switch (answer.kind) {
+        case 'answer': {
+          // One command at a time through the studio's own run(): each stays undoable and journalled.
+          let applied = 0;
+          for (const command of answer.commands) {
+            if (!(await onRun([command]))) break;
+            applied += 1;
+          }
+          settle(placeholder, {
+            from: 'charta',
+            remote: { reply: answer.reply, applied, total: answer.commands.length },
+          });
+          return;
+        }
+        case 'unavailable':
+          settle(placeholder, { from: 'charta', unknown: true, offline: true });
+          return;
+        case 'rate-limited':
+          settle(placeholder, { from: 'charta', notice: 'copilotRateLimited' });
+          return;
+        case 'account-required':
+          settle(placeholder, { from: 'charta', notice: 'copilotAccountRequired' });
+          return;
+        case 'invalid':
+        case 'error':
+          settle(placeholder, { from: 'charta', notice: 'copilotError' });
+          return;
+      }
+    } finally {
+      setAsking(false);
+    }
   };
 
   return (
@@ -439,8 +492,27 @@ export function CopilotPanel({
                     />
                     {t('working')}
                   </span>
+                ) : 'remote' in message ? (
+                  <>
+                    <p className="m-0 whitespace-pre-line">{message.remote.reply}</p>
+                    {message.remote.applied < message.remote.total ? (
+                      <p className="m-0 mt-2 text-danger">
+                        {t('copilotPartial', {
+                          done: message.remote.applied,
+                          total: message.remote.total,
+                        })}
+                      </p>
+                    ) : null}
+                  </>
+                ) : 'notice' in message ? (
+                  t(message.notice)
                 ) : 'unknown' in message ? (
-                  t('unknown')
+                  <>
+                    <p className="m-0">{t('unknown')}</p>
+                    {message.offline ? (
+                      <p className="m-0 mt-1 text-xs text-ink-3">{t('copilotOffline')}</p>
+                    ) : null}
+                  </>
                 ) : (
                   t('failedReply')
                 )}
@@ -506,7 +578,7 @@ export function CopilotPanel({
           <motion.button
             type="submit"
             whileTap={{ scale: 0.92 }}
-            disabled={!ready || busy || text.trim() === ''}
+            disabled={!ready || busy || asking || text.trim() === ''}
             aria-label={t('send')}
             className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-opacity disabled:opacity-30"
           >

@@ -135,6 +135,7 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
             className={`min-h-0 w-full shrink-0 flex-col border-line bg-surface lg:flex lg:w-[340px] lg:border-r ${tab === 'copilot' ? 'flex' : 'hidden'}`}
           >
             <CopilotPanel
+              projectId={projectId}
               phase={studio.phase}
               timeline={studio.timeline}
               journal={studio.journal}
