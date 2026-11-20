@@ -2,9 +2,16 @@
 
 Modifications notables du projet, par ticket. Format inspiré de
 [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Mis à jour par l'agent à chaque ticket ou correctif livré
-(`journal/PROTOCOL.md`). Les dates sont celles des commits.
+(`docs/_archives/journal/PROTOCOL.md`). Les dates sont celles des commits.
 
 ## [Unreleased]
+
+### Corrigé (2026-11-20, analyse Team Kuro, `docs/team/audit/2026-11-20-analyse-equipe-kuro.md`)
+- **Sécurité** : Next 16.4.3 → 16.4.6 (7 avis modérés) ; inscription : limiteur protégé (503 journalisé), IP non résoluble refusée en production, panne Cloudflare distinguée d'un bot, secret factice refusé en production ; EPS/PostScript refusés tant que `VECTOR_EPS_ENABLED` n'est pas activé.
+- **Fiabilité** : délai d'expiration par file (analyse et scan 1 200 s) et heartbeat ; verrou `analysis_runs.heartbeat_at` (migration 0003) contre la double exécution ; effacement de compte en 503 `ERASE_FAILED` rejouable ; erreurs de rendu des mockups journalisées (`studio/soft-failure.ts`) ; test des inspirations stabilisé.
+- **Outillage** : `@playwright/test` dans apps/web (ADR-037) ; mouvement réduit respecté sur l'accueil (`ui/reduced-motion.ts`).
+- **Dépôt** : fichiers de reprise périmés, `journal/` et `sortie tikets/` archivés dans `docs/_archives/` ; 1,4 Go de caches `.turbo` et 39 branches locales fusionnées supprimés.
+- **Décisions** : ADR-038 à 044 (charte de 24 pages + secteur, échelle de mouvement, export invité, tokens gratuits, `/fr` `/en` reporté, scènes vectorielles, toile virtualisée).
 
 ### Modifié
 - **Applications construites** (2026-11-12, ADR-036, U-01 et U-02) : contrat des gabarits (`CollateralKind`, grille en modules, `compositionFor`, `CollateralLayout`) et moteur pur `layoutCollateral` dans `@app/document` (affiche en 5 compositions, recto et verso de carte ; accroche sourcée, planchers en points, logo à sa taille minimale ou symbole, zone de protection, contraste mesuré) ; champs facultatifs `brand.tagline` et `brand.contact` éditables ; `schemaVersion` 2 avec migration 1 → 2.
@@ -109,9 +116,9 @@ Modifications notables du projet, par ticket. Format inspiré de
   gloutonne, réduction), rôles exclusifs §2.5, couleurs dérivées §2.6, `mapToGamut` §2.7 ; 21 tests dont golden.
 - **Bibliothèque de logos** (2026-10-18) : `pnpm logos:fetch` (cache local ignoré, marques non redistribuées).
 - **Outillage multi-agents** (`chore/agent-relay-tooling`, 2026-10-18) : protocole de relais
-  (`journal/PROTOCOL.md`, `HANDOFF.md`, journaux de session, `journal/OWNER_DECISIONS.md`), ce changelog,
+  (`docs/_archives/journal/PROTOCOL.md`, `docs/_archives/HANDOFF.md`, journaux de session, `docs/team/OWNER_DECISIONS.md`), ce changelog,
   configuration Gemini (`.gemini/settings.json` : contexte `AGENTS.md`, MCP ; commandes `/reprendre` et `/relais`),
-  rapport historique `sortie tikets/T-001.md`. En attente d'installation par le propriétaire : skills et agents ECC
+  rapport historique `docs/_archives/sortie-tickets/T-001.md`. En attente d'installation par le propriétaire : skills et agents ECC
   et `logo-design`, MCP Context7, GitHub et Cloudflare Docs, hooks de relais.
 - **T-004 — Moteur couleur** (`96d68ef`, 2026-10-18) : conversions sRGB, contraste et niveaux WCAG, affichage
   tronqué, OKLab/OKLCH (teinte `null` pour les gris), CIELAB D65, ΔE_OK, CIEDE2000 ; 15 tests golden et de propriétés.
@@ -146,5 +153,5 @@ Modifications notables du projet, par ticket. Format inspiré de
   CI GitHub (Gitleaks puis `pnpm verify`), contrat `HexColor` et ses 6 tests.
 
 ### Vérifié
-- Corrections C1–C9 et 10 sabotages d'architecture le 2026-10-08 (rapport `sortie tikets/T-001.md`, état v4.0).
+- Corrections C1–C9 et 10 sabotages d'architecture le 2026-10-08 (rapport `docs/_archives/sortie-tickets/T-001.md`, état v4.0).
   Le statut « vérifié » au sens de `docs/PROGRESS_TRACKER.md` attend le verdict du chef de projet.

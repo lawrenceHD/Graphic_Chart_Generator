@@ -158,7 +158,7 @@
 **Alternatives rejetées** : imposer strictement une session par ticket (contraire à l'usage du propriétaire) ; installer ECC complet (coût en contexte, hooks inadaptés à Windows).
 
 ## ADR-027 — Mode compétition GDG Fest et parcours de démonstration
-**Contexte** : le projet est présenté au GDG Fest (prix du projet le plus innovant autour de l'IA), présélection le 2026-11-09. Plusieurs décisions du propriétaire (2026-10-23 → 2026-10-29, `journal/OWNER_DECISIONS.md`) contredisent des documents normatifs : thème sombre par défaut et landing gelée (`09` §1), facturation de l'API imposée (`07` §2), limite de 400 lignes (`AGENTS.md` §7).
+**Contexte** : le projet est présenté au GDG Fest (prix du projet le plus innovant autour de l'IA), présélection le 2026-11-09. Plusieurs décisions du propriétaire (2026-10-23 → 2026-10-29, `docs/team/OWNER_DECISIONS.md`) contredisent des documents normatifs : thème sombre par défaut et landing gelée (`09` §1), facturation de l'API imposée (`07` §2), limite de 400 lignes (`AGENTS.md` §7).
 **Décision** (jusqu'à la présélection, puis réexamen) :
 1. **Tickets** : plus de 400 lignes autorisés ; restent obligatoires `pnpm verify` vert, tests et sabotage sur ce qui est calculé, zéro `any`, Zod aux frontières, logo jamais redessiné par une IA, rendu vérifié dans Chromium. Branches `comp/*` depuis `main`, avance rapide.
 2. **Thèmes** : jour, nuit et système ; **système par défaut** (remplace `09` §1.2 ; clôt O-7).
@@ -168,7 +168,7 @@
 6. **IA** : Gemini au **niveau gratuit** (texte et vision), adaptateur derrière `AiPort` avec sortie validée par Zod et adaptateur d'enregistrement/rejeu ; un **mode démo** rejoue une analyse enregistrée quand le quota ou le réseau manque. Toute action de l'IA passe par les commandes du document (annulable). Les choix de l'IA citent leurs preuves (mesures des moteurs, extraits du brief).
 7. **Hébergement de démo** : projet Google Cloud séparé, essai gratuit, alerte de budget à 5 $ ; jamais de facturation sur le projet de la clé Gemini.
 8. **Dépendances autorisées** : `motion`, `react-colorful`, `@google/genai`.
-**Conséquences** : `09` §1.2, §1.5 et `07` §2 (facturation) sont supersédés pendant la compétition ; les addenda « à reporter » de `journal/OWNER_DECISIONS.md` font foi jusqu'à leur report dans `docs/`, prévu après la présélection.
+**Conséquences** : `09` §1.2, §1.5 et `07` §2 (facturation) sont supersédés pendant la compétition ; les addenda « à reporter » de `docs/team/OWNER_DECISIONS.md` font foi jusqu'à leur report dans `docs/`, prévu après la présélection.
 **Alternatives rejetées** : rendus séparés pour la toile et le PDF (double maintenance, écarts visuels) ; génération d'images par l'IA pour les mockups (logo déformé, contraire au principe du produit) ; Gemini payant (pas de facturation pour l'instant).
 
 
@@ -241,6 +241,56 @@
 **Conséquences** : U-05 (affiche) et U-07 (cartes) consomment la description ; le traitement photo, la mesure sous une photo (`contrast: null`, `background: null`) et le voile relèvent d'U-04 ; `fit: 'cover'` des scènes relève d'U-06. Un lecteur antérieur à cet ADR refuse tout document de version 2 (`UNKNOWN_SCHEMA_VERSION`), ce qui est voulu.
 **Alternatives rejetées** : un paquet `@app/collateral` (une dépendance de plus dans le lockfile pour un module de quelques fichiers) ; garder `schemaVersion` à 1 (choix initial, abandonné : un code antérieur refuserait le document par le schéma strict sans pouvoir dire pourquoi) ; inventer coordonnées ou accroche plausibles (interdit par le document de conception, §0.2).
 
+## ADR-037 — Playwright E2E dans apps/web
+**Contexte** : les parcours du studio et de la landing (responsive 360 px, reduced-motion, export) ne sont couverts que par des tests de composants jsdom ; les régressions de rendu réel échappent à `pnpm verify`.
+**Décision** : `@playwright/test` 1.65.1 (version exacte) en devDependency d'`apps/web` ; `playwright.config.ts` avec deux projets (Chromium bureau, mobile 360 px), `baseURL` lue dans `E2E_BASE_URL` (défaut `http://127.0.0.1:3000`), trace au premier rejeu, aucun `webServer` automatique (l'application est démarrée par l'appelant). Les specs vivent dans `apps/web/e2e/`, exclu de vitest. Script `pnpm --filter @app/web e2e`. Les navigateurs déjà installés (`%LOCALAPPDATA%/ms-playwright`) sont réutilisés, aucun téléchargement.
+**Conséquences** : une dépendance de dev de plus (autorisée par le propriétaire le 2026-11-20) ; l'E2E n'entre pas dans `pnpm verify` tant qu'un serveur de test n'est pas défini.
+**Alternatives rejetées** : le serveur MCP `playwright` seul (pilotage manuel, pas rejouable ni en CI) ; Cypress (second moteur et runner de plus, sans gain sur Chromium) ; tests jsdom étendus (ne mesurent ni mise en page ni media queries).
+
+## ADR-038 — Sommaire de 24 pages, compte unique, trois sections nouvelles
+**Contexte** : cinq chiffres de pages circulent : PRD 12, code 14 + tokens, RESUME 16 à 18, navigation « /25 », audit 25 (`docs/team/audit/2026-11-20-analyse-equipe-kuro.md` §5.5). Les chartes réelles font 24 à 40 pages, et moins de 20 est jugé trop léger (`docs/research/2026-11-20-regles-construction-charte.md`, l. 35 ; ce sont des avis d'agences). Spécification : `docs/team/redesign/03-spec-charte-ngono.md` ; arbitrage : `00-decisions.md` D1 à D5.
+**Décision** :
+1. **Socle de 24 pages** dans l'ordre de la spec §2. On y ajoute 0 à 7 pages de secteur (`SECTOR_SECTIONS` sans `social-media`, qui passe dans le socle), seulement si au moins 25 % des références les montrent (ADR-028). Plafond produit : 31. Le plan refuse au-delà de `MAX_CHART_SECTIONS` (40).
+2. **Compte unique** : `STANDARD_PAGE_COUNT = 24` est la seule constante. Tout nombre affiché vient de `sections.length` du document réel (ICU `{count}`). Aucun nombre de pages ni de scènes n'est écrit dans `messages/`, ce que vérifie un test. Le folio vaut `NN / {pages}` ; les scènes de mockup ont leur propre compteur.
+3. **Sections** `logo-backgrounds`, `color-proportions`, `deliverables` ajoutées à `GuidelineSection`. `grid-layout`, `iconography`, `photography`, `closing` et `minimum-size` sortent de `GROUPED` et deviennent des pages.
+4. **`schemaVersion` reste 2** : `page.data` est un enregistrement libre (`document/src/schema.ts`, `PageDataSchema`). Un lecteur v2 relit donc une page de section inconnue et la dessine par son type (ADR-035 §2).
+5. **Plancher de taille** : 25 mm / 120 px pour le logo complet, 10 mm / 32 px pour le symbole. On recommande le plus grand du plancher et de la mesure, en écrivant « plancher conseillé (convention) » à côté de la valeur mesurée.
+6. **Livrables** : SVG, PNG et PDF RVB. EPS et fichier source sont marqués « non fournis ». Les specs d'impression (300 DPI, Fogra39, fond perdu 3 mm, PDF/X-4) sont des recommandations (AC-12.2).
+**Conséquences** : révise ADR-035 §1 (15 pages). La densité est gardée : une idée par page, et aucune page sans contenu mesuré ou fourni (une page sans données affiche « à compléter », R4). `compose.test.ts` attend 24. Le PRD v5 et `RESUME.md` doivent suivre.
+**Alternatives rejetées** : garder 15 pages (sous le seuil des chartes réelles) ; 40 pages pour toutes les marques (du remplissage) ; passer à `schemaVersion` 3 (une migration et un refus de retour arrière sans aucun champ strict nouveau) ; plancher seulement conseillé (une mesure brute peut descendre à un logo illisible) ; produire l'EPS par vectorcraft avant de l'avoir isolé (audit §5.9).
+
+## ADR-039 — Échelle de mouvement unique
+**Contexte** : deux échelles étaient proposées, quatre durées pour l'accueil (`01-da-neba.md` §1) et cinq pour le studio (`02-parcours-studio-kouam.md` §4), avec un décalage de 60 ou 80 ms et des règles différentes en mouvement réduit. `motion` 12.43.0 est déjà dans `apps/web`.
+**Décision** : jetons dans `app/globals.css` : `--dur-instant 100ms`, `--dur-fast 160ms`, `--dur-base 240ms`, `--dur-slow 480ms`, `--dur-stage 800ms`, `--stagger 60ms` (8 éléments au plus en cascade), `--ease-out-expo cubic-bezier(.16,1,.3,1)`, `--ease-in-out cubic-bezier(.65,0,.35,1)`. Un miroir TypeScript `ui/motion-tokens.ts` sert à motion ; un test compare les deux. Le ressort (raideur 220, amortissement 18) est réservé aux interactions au pointeur de l'accueil. La sortie dure 0,6 × l'entrée. On n'anime que `transform`, `opacity` et `stroke-dashoffset`. Rien n'est animé pendant la saisie. Le contenu est visible sans JavaScript, et l'état masqué n'est appliqué qu'après l'hydratation. En mouvement réduit (`useReducedMotionSafe`, `MotionConfig reducedMotion="user"`) : fondu de 150 ms au plus, aucune translation, rotation ni balancement.
+**Conséquences** : les durées écrites en dur dans `landing/home/*` et `studio/*` passent par les jetons au fil des lots.
+**Alternatives rejetées** : une échelle pour l'accueil et une pour le studio (la même interface aurait deux rythmes) ; un décalage de 80 ms (14 planches feraient 1,1 s) ; « une frame » en mouvement réduit (un fondu court est permis et se lit mieux) ; générer le CSS depuis le TypeScript (un outil de build de plus pour 8 valeurs).
+
+## ADR-040 — Pas d'export pour une session invitée
+**Contexte** : le serveur refuse déjà `export:create` à une session invitée (ADR-025, 403), et le PRD réserve l'export à un compte (`01_PRODUCT_MVP.md`, l. 19). L'accueil laisse entendre le contraire (audit §7, 3.3).
+**Décision** : la règle reste celle-ci. Dans l'interface, une session invitée qui clique sur « Exporter » voit « Créez un compte pour exporter », qui mène à l'inscription puis au rattachement du projet (ADR-030 §4). Les textes de l'accueil et des tarifs sont corrigés. Un test d'API prouve le 403, un E2E prouve le parcours.
+**Alternatives rejetées** : autoriser l'export invité (coût du rendu, et rien n'incite à créer un compte qui garde le projet plus de 24 h) ; un export filigrané (un second rendu PDF à maintenir).
+
+## ADR-041 — Tokens dans le plan gratuit
+**Contexte** : `landing/pricing-plans.ts` classe les tokens dans le plan Pro, alors qu'aucun paiement n'existe (O-5). L'export propose les tokens (CSS, Tailwind, DTCG) à tout compte, et aucune règle du code ne les limite.
+**Décision** : les tokens font partie du plan gratuit. On les ajoute aux fonctionnalités `free` et on les retire de `pro`. La page des tarifs ne promet que ce que le code applique.
+**Alternatives rejetées** : réserver les tokens au plan Pro (il faudrait coder une restriction pour vendre un plan qu'on ne peut pas acheter) ; laisser la page en l'état (une limite affichée qui n'existe pas).
+
+## ADR-042 — Langue sans segment d'URL pendant la compétition
+**Contexte** : l'audit (3.3) recommandait `/fr` et `/en` pour les pages publiques. Aujourd'hui, la langue vient du cookie `NEXT_LOCALE` puis d'`Accept-Language` (`apps/web/src/i18n/request.ts`, `09` §7).
+**Décision** : on garde le cookie et `Accept-Language`, sans segment de langue dans l'URL. On rouvre la question (O-11) avant un lancement public qui vise le référencement.
+**Conséquences** : un lien partagé s'affiche dans la langue de celui qui l'ouvre ; aucune balise `hreflang`.
+**Alternatives rejetées** : `app/[locale]/` dès maintenant (cela déplace toutes les routes publiques que les lots du redesign possèdent et réécrit chaque lien, pour un gain de référencement non mesuré sur une démo).
+
+## ADR-043 — Scènes d'application : vectorielles d'abord, photos à licence vérifiée
+**Contexte** : la DA demande au moins 10 applications (`01-da-neba.md` §2). La spec en exige 10 au minimum (AC-C.18). Les fonds photo de t-shirt, d'abribus et de façade n'ont pas de droits établis, et le corpus Pinterest ne peut pas être publié.
+**Décision** : les nouvelles applications sont vectorielles et déterministes : icône d'app, onglet avec favicon, post 1080², story 1080 × 1920, bannière 1584 × 396, avatar 320², signature e-mail de 600 px (`studio/mockups/digital/`). Une scène photo n'entre que si sa source, sa licence et sa date sont notées dans `public/scenes/SOURCES.md`. Pexels et Unsplash restent permis (ADR-036). Le libellé est « scène », jamais « photo », tant que le fond est généré.
+**Alternatives rejetées** : ajouter tout de suite les photos d'objets demandées (licences non vérifiées) ; générer les fonds par IA d'image (Gemini Image désactivé, ADR-036) ; reprendre des planches du corpus (interdit).
+
+## ADR-044 — Toile virtualisée et un seul contexte WebGL
+**Contexte** : la toile du studio passe à 24-31 planches A4, plus les scènes WebGL (`02-parcours-studio-kouam.md`, Risques). Les navigateurs limitent le nombre de contextes WebGL actifs.
+**Décision** : on rend les planches visibles, plus une de chaque côté (IntersectionObserver). Les autres sont des cadres au ratio exact, ce qui donne un CLS nul. Un seul contexte WebGL est actif ; les autres scènes s'affichent en vignette fixe jusqu'à leur ouverture.
+**Alternatives rejetées** : `react-window` (une dépendance, et des tailles variables entre la bande et la grille) ; tout rendre (mémoire, perte de contextes WebGL).
+
 ---
 
 ## Décisions ouvertes
@@ -257,3 +307,4 @@
 | O-8 | Positionnement et marché africain (promesse « fichiers propres », kit WhatsApp/Facebook, paiement mobile money) — `docs/proposals/P-001b_RECHERCHE_DOCUMENTAIRE.md` | Avant la fin de la tranche 1 |
 | O-9 | Brief guidé à la place du brief libre — `docs/proposals/P-002_BRIEF_GUIDE.md` | Avant T-014 |
 | O-10 | Propositions d'architecture non tranchées : mockups rendus dans le worker ; aperçu local à la place du mode invité ; extraction des couleurs depuis le SVG ; ancrage de la couleur de base dans les échelles (exige des vecteurs de référence v3) | Avant P2 |
+| O-11 | Segment de langue `/fr` et `/en` des pages publiques (ADR-042) | Avant un lancement public |
