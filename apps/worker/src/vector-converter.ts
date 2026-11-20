@@ -15,8 +15,40 @@ import { z } from 'zod';
 export type VectorSource = 'svg' | 'pdf' | 'postscript';
 export type ConvertFailure = Extract<
   AssetErrorCode,
-  'ASSET_FONT_MISSING' | 'ASSET_DECODE_FAILED' | 'ASSET_SCAN_TIMEOUT' | 'ASSET_TOO_LARGE'
+  | 'ASSET_FONT_MISSING'
+  | 'ASSET_DECODE_FAILED'
+  | 'ASSET_SCAN_TIMEOUT'
+  | 'ASSET_TOO_LARGE'
+  | 'ASSET_TYPE_UNSUPPORTED'
 >;
+
+// PostScript is a programming language: its interpreter is the riskiest part of the converter. Until the
+// converter runs in an isolated container it stays off (VECTOR_EPS_ENABLED, default false). Off means no EPS
+// byte reaches the program, whatever the declared type: the bytes themselves are sniffed.
+const PostscriptEnv = z.object({
+  VECTOR_EPS_ENABLED: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(['true', 'false']).default('false'),
+  ),
+});
+
+/** VECTOR_EPS_ENABLED read through Zod: unset or empty is false; anything but true or false is an error. */
+export function postscriptEnabled(env: unknown): Result<boolean, 'INVALID_VECTOR_EPS_ENABLED'> {
+  const parsed = PostscriptEnv.safeParse(env);
+  return parsed.success
+    ? ok(parsed.data.VECTOR_EPS_ENABLED === 'true')
+    : err('INVALID_VECTOR_EPS_ENABLED');
+}
+
+/** `%!` after optional whitespace or BOM (PostScript, EPS), or the DOS EPS binary header C5 D0 D3 C6. */
+export function looksLikePostscript(bytes: Uint8Array): boolean {
+  if (bytes[0] === 0xc5 && bytes[1] === 0xd0 && bytes[2] === 0xd3 && bytes[3] === 0xc6) return true;
+  let at = 0;
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) at = 3;
+  const limit = Math.min(bytes.length, 1024);
+  while (at < limit && [0x09, 0x0a, 0x0c, 0x0d, 0x20].includes(bytes[at] ?? 0)) at += 1;
+  return bytes[at] === 0x25 && bytes[at + 1] === 0x21;
+}
 
 export interface VectorConverter {
   /** First artboard as SVG, text as outlines; refused when a font is missing on the server. */
@@ -65,6 +97,8 @@ const message = (cause: unknown): string =>
 
 export interface VectorConverterDeps {
   readonly run: RunCommand;
+  /** EPS and PostScript accepted (VECTOR_EPS_ENABLED); false by default: refused before the program runs. */
+  readonly allowPostscript?: boolean;
   /** Operator log of each failure and its technical cause. */
   readonly onFailure?: (failure: {
     readonly code: ConvertFailure;
@@ -113,8 +147,15 @@ export function createVectorConverter(deps: VectorConverterDeps): VectorConverte
     }
   }
 
+  const allowPostscript = deps.allowPostscript === true;
+  const postscriptRefused = (bytes: Uint8Array, source: VectorSource | 'text') =>
+    !allowPostscript && (source === 'postscript' || looksLikePostscript(bytes))
+      ? fail('ASSET_TYPE_UNSUPPORTED', 'postscript disabled (VECTOR_EPS_ENABLED)')
+      : null;
+
   return {
-    toSvg: (bytes, source) =>
+    toSvg: async (bytes, source) =>
+      postscriptRefused(bytes, source) ??
       inFolder(async (dir) => {
         const input = `in.${EXTENSION[source]}`;
         await writeFile(path.join(dir, input), bytes);
@@ -137,7 +178,8 @@ export function createVectorConverter(deps: VectorConverterDeps): VectorConverte
           return fail('ASSET_FONT_MISSING', 'written with the fallback font');
         return readOutput(path.join(dir, 'out.svg'));
       }),
-    toText: (bytes) =>
+    toText: async (bytes) =>
+      postscriptRefused(bytes, 'text') ??
       inFolder(async (dir) => {
         await writeFile(path.join(dir, 'in.pdf'), bytes);
         const written = await deps.run(['--safe-mode', 'convert', 'in.pdf', 'out.txt'], dir);

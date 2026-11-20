@@ -21,7 +21,11 @@ import {
 } from './research.js';
 import { purge } from './purge.js';
 import { rejectTimedOut, scanAsset } from './scan.js';
-import { createVectorConverter, createVectorcraftRunner } from './vector-converter.js';
+import {
+  createVectorConverter,
+  createVectorcraftRunner,
+  postscriptEnabled,
+} from './vector-converter.js';
 
 // Composition root of the worker process (02_ARCHITECTURE.md §2): real clock, network and child processes are
 // wired here only; job logic receives them.
@@ -167,11 +171,18 @@ if (vectorBinary !== undefined) {
     process.exit(1);
   }
 }
+// EPS and PostScript stay refused until the converter runs in an isolated container (audit 2026-11-20).
+const postscript = postscriptEnabled(process.env);
+if (!postscript.ok) {
+  logger.fatal({ event: 'invalid_vector_environment', reason: postscript.error });
+  process.exit(1);
+}
 const vectors =
   vectorBinary === undefined
     ? undefined
     : createVectorConverter({
         run: createVectorcraftRunner(vectorBinary),
+        allowPostscript: postscript.value,
         onFailure: ({ code, reason }) => {
           logger.warn({ event: 'vector_conversion_failed', code, reason });
         },

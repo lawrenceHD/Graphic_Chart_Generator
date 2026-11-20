@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createVectorConverter,
   createVectorcraftRunner,
+  postscriptEnabled,
   withoutPageBox,
   type RunCommand,
   type RunResult,
@@ -129,7 +130,10 @@ describe('vector converter (vectorcraft-cli, ADR-033)', () => {
   it('reports a timeout and a failure with their own codes', async () => {
     const slow = fakeCli({ infoResult: { timedOut: true, code: null } });
     expect(
-      await createVectorConverter({ run: slow.run }).toSvg(text('%!PS-Adobe'), 'postscript'),
+      await createVectorConverter({ run: slow.run, allowPostscript: true }).toSvg(
+        text('%!PS-Adobe'),
+        'postscript',
+      ),
     ).toEqual({ ok: false, error: 'ASSET_SCAN_TIMEOUT' });
     const broken = fakeCli({ convert: { code: 2 } });
     expect(await createVectorConverter({ run: broken.run }).toSvg(text('%PDF-1.6'), 'pdf')).toEqual(
@@ -170,8 +174,59 @@ describe('vector converter (vectorcraft-cli, ADR-033)', () => {
       if (args.includes('info')) seen = await readFile(path.join(cwd, 'in.eps'), 'utf8');
       return { code: 0, stdout: INFO_OK, timedOut: false };
     };
-    await createVectorConverter({ run }).toSvg(text('%!PS-Adobe-3.0 EPSF'), 'postscript');
+    await createVectorConverter({ run, allowPostscript: true }).toSvg(
+      text('%!PS-Adobe-3.0 EPSF'),
+      'postscript',
+    );
     expect(seen).toBe('%!PS-Adobe-3.0 EPSF');
+  });
+});
+
+describe('PostScript switched off until the converter runs in an isolated container', () => {
+  const POSTSCRIPT = text('%!PS-Adobe-3.0 EPSF-3.0\n');
+  const DOS_EPS = new Uint8Array([0xc5, 0xd0, 0xd3, 0xc6, 0x20, 0x00]);
+
+  it('refuses EPS by default, before the converter runs, and tells the operator why', async () => {
+    const cli = fakeCli({ output: OUTLINED });
+    const reasons: string[] = [];
+    const converter = createVectorConverter({
+      run: cli.run,
+      onFailure: ({ reason }) => reasons.push(reason),
+    });
+    expect(await converter.toSvg(POSTSCRIPT, 'postscript')).toEqual({
+      ok: false,
+      error: 'ASSET_TYPE_UNSUPPORTED',
+    });
+    expect(cli.calls).toEqual([]);
+    expect(reasons).toEqual(['postscript disabled (VECTOR_EPS_ENABLED)']);
+  });
+
+  it('refuses PostScript bytes declared as PDF or SVG, text extraction included', async () => {
+    const cli = fakeCli({ output: OUTLINED });
+    const converter = createVectorConverter({ run: cli.run });
+    const refused = { ok: false, error: 'ASSET_TYPE_UNSUPPORTED' };
+    expect(await converter.toSvg(POSTSCRIPT, 'pdf')).toEqual(refused);
+    expect(await converter.toSvg(DOS_EPS, 'svg')).toEqual(refused);
+    expect(await converter.toText(text('  %!PS-Adobe-3.0'))).toEqual(refused);
+    expect(cli.calls).toEqual([]);
+  });
+
+  it('keeps PDF (and so .ai) and SVG working while EPS is off', async () => {
+    const cli = fakeCli({ output: OUTLINED });
+    const converter = createVectorConverter({ run: cli.run });
+    expect((await converter.toSvg(text('%PDF-1.6'), 'pdf')).ok).toBe(true);
+    expect((await converter.toSvg(text('<svg/>'), 'svg')).ok).toBe(true);
+  });
+
+  it('reads VECTOR_EPS_ENABLED through a schema: off by default, a typo is an error', () => {
+    expect(postscriptEnabled({})).toEqual({ ok: true, value: false });
+    expect(postscriptEnabled({ VECTOR_EPS_ENABLED: '' })).toEqual({ ok: true, value: false });
+    expect(postscriptEnabled({ VECTOR_EPS_ENABLED: 'false' })).toEqual({ ok: true, value: false });
+    expect(postscriptEnabled({ VECTOR_EPS_ENABLED: 'true' })).toEqual({ ok: true, value: true });
+    expect(postscriptEnabled({ VECTOR_EPS_ENABLED: 'yes' })).toEqual({
+      ok: false,
+      error: 'INVALID_VECTOR_EPS_ENABLED',
+    });
   });
 });
 
