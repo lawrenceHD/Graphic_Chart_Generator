@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { useTranslations } from 'next-intl';
 import { Float, SplitWords } from '../../ui/fx';
 import { useBrand } from './brand-context';
@@ -17,7 +18,7 @@ const STICKERS = [
 /** The pain in two lines, with stickers dropping onto it in the colours of the example brands. */
 export function Manifesto() {
   const t = useTranslations('homePage.manifesto');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { examples } = useBrand();
   return (
     <section className="relative mx-auto max-w-6xl px-4 py-28 sm:py-36">

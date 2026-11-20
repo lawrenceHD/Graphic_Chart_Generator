@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { Braces, Check, Ruler, Shirt, Type } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -27,7 +28,7 @@ const NODES: readonly Node[] = [
 /** One logo, a whole system: nodes linked by flowing curves, each carrying a value read from the brand. */
 export function FlowGraph() {
   const t = useTranslations('homePage.flow');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { example } = useBrand();
   const primary = colorOf(example, 'primary');
   const accent = colorOf(example, 'accent');

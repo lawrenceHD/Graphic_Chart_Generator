@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { useTranslations } from 'next-intl';
 import { MockupStage, type SceneId } from '../../studio/mockups/mockup-stage';
 import { SplitWords, Tilt } from '../../ui/fx';
@@ -23,7 +24,7 @@ const SCENES: readonly SceneId[] = [
 /** The brand on real objects. Changing the brand re-projects every scene; each tile fades in as it arrives. */
 export function Showcase() {
   const t = useTranslations('homePage.wall');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { example, view } = useBrand();
   return (
     <section

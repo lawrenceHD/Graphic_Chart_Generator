@@ -1,6 +1,7 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
@@ -12,7 +13,7 @@ const LINK =
 export function HomeFooter() {
   const t = useTranslations('homePage.footer');
   const site = useTranslations('site');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   return (
     <footer className="theme-night relative mx-2 mb-2 overflow-hidden rounded-[44px] bg-canvas pt-16 text-ink sm:mx-4 sm:mb-4">
       <div className="mx-auto max-w-6xl px-6">

@@ -1,14 +1,7 @@
 'use client';
 
-import {
-  animate,
-  motion,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { animate, motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
+import { useReducedMotionSafe } from './reduced-motion';
 import {
   Fragment,
   useEffect,
@@ -20,7 +13,7 @@ import {
 } from 'react';
 
 // Effects of the landing (ported from prototypes/studio, components/fx.tsx). They move transform, opacity and
-// blur only, and stand still under prefers-reduced-motion (motion's useReducedMotion, CSS in motion.css).
+// blur only, and stand still under prefers-reduced-motion (useReducedMotionSafe, CSS in motion.css).
 type Vars = CSSProperties & Partial<Record<'--d' | '--r', string>>;
 
 /** 3D tilt following the pointer (mouse only: on touch the card stays still and readable). */
@@ -33,7 +26,7 @@ export function Tilt({
   readonly className?: string;
   readonly max?: number;
 }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-max, max]), {
@@ -90,7 +83,7 @@ export function Counter({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: '-10%' });
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const [value, setValue] = useState(0);
   useEffect(() => {
     if (!inView) return;
@@ -126,7 +119,7 @@ export function Magnetic({
   readonly className?: string;
   readonly strength?: number;
 }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const x = useSpring(0, { stiffness: 260, damping: 16 });
   const y = useSpring(0, { stiffness: 260, damping: 16 });
   return (

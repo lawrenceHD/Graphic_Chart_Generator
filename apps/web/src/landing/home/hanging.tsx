@@ -1,7 +1,8 @@
 'use client';
 
 import type { PageType } from '@app/contracts';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { SplitWords } from '../../ui/fx';
@@ -29,7 +30,7 @@ function swingStyle(index: number): SwingStyle {
 /** Pages of the shown guideline pinned on a string, swaying; each can be dragged and springs back. */
 export function Hanging() {
   const t = useTranslations('homePage.hanging');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { example } = useBrand();
   return (
     <section aria-labelledby="hanging-title" className="overflow-hidden py-24">

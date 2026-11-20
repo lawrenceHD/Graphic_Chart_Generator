@@ -1,6 +1,7 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { z } from 'zod';
@@ -14,7 +15,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 /** The word the logo becomes, cycling in a pill painted with each example brand's own colour. */
 export function HeroPill() {
   const t = useTranslations('homePage.hero');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { examples } = useBrand();
   const parsed = WordsSchema.safeParse(t.raw('words'));
   const words = parsed.success ? parsed.data : FALLBACK;

@@ -3,12 +3,12 @@
 import {
   motion,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
   type MotionValue,
 } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { useRef } from 'react';
 import { Float } from '../../ui/fx';
 import { MockupStage, type SceneId } from '../../studio/mockups/mockup-stage';
@@ -28,7 +28,7 @@ function FanCard({
   readonly spread: MotionValue<number>;
   readonly index: number;
 }) {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const x = useTransform(spread, (s) => `calc(-50% + ${String(offset * 40 * s)}%)`);
   const rotate = useTransform(spread, (s) => offset * 7 * s);
   const y = useTransform(spread, (s) => Math.abs(offset) * 24 * s);
@@ -86,7 +86,7 @@ function MockupCard({
 
 /** The example brands' covers fanning out of a stack; scrolling opens the fan wider. */
 export function Fan() {
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { examples } = useBrand();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });

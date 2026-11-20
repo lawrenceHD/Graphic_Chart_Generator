@@ -1,13 +1,7 @@
 'use client';
 
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from 'motion/react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { useReducedMotionSafe } from '../../ui/reduced-motion';
 import { ArrowUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -17,7 +11,7 @@ const SOFT = { type: 'spring', stiffness: 120, damping: 20, mass: 1 } as const;
 /** Floating "back to top", shown once the hero is passed; its ring is the reading progress. */
 export function BackToTop() {
   const t = useTranslations('homePage.footer');
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useReducedMotionSafe();
   const { scrollY, scrollYProgress } = useScroll();
   const [shown, setShown] = useState(false);
   useMotionValueEvent(scrollY, 'change', (y) => {
