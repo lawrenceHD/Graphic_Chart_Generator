@@ -193,6 +193,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@app/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@app/color-engine':
         specifier: workspace:*
         version: link:../../packages/color-engine
@@ -390,6 +393,9 @@ importers:
       '@app/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@app/document':
+        specifier: workspace:*
+        version: link:../document
       '@app/kernel':
         specifier: workspace:*
         version: link:../kernel

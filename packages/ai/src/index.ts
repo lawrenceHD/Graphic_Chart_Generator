@@ -93,3 +93,16 @@ export {
   type BudgetLimits,
 } from './safety/budget.js';
 export { looksLikeInjection, sanitizeUntrusted } from './safety/untrusted.js';
+export {
+  admitCommand,
+  COPILOT_COMMAND_TYPES,
+  MAX_COPILOT_COMMANDS,
+  MAX_COPILOT_MESSAGE,
+  runCopilot,
+  type CopilotAnswer,
+  type CopilotDeps,
+  type CopilotDocumentSummary,
+  type CopilotInput,
+  type CopilotPageSummary,
+  type CopilotUsage,
+} from './copilot/copilot.js';

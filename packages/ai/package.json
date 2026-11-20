@@ -18,6 +18,7 @@
   "dependencies": {
     "@app/color-engine": "workspace:*",
     "@app/contracts": "workspace:*",
+    "@app/document": "workspace:*",
     "@app/kernel": "workspace:*",
     "zod": "4.6.7"
   }
