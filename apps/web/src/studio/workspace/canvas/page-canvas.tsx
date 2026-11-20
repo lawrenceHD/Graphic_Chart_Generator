@@ -1,6 +1,6 @@
 'use client';
 
-import type { BrandDocument } from '@app/document';
+import { pageFormat, type BrandDocument } from '@app/document';
 import type { SurfaceDirection } from '@app/mockup-engine';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -99,6 +99,7 @@ export function PageCanvas({
                       index={index}
                       total={pages.length}
                       occurrence={occurrences[index] ?? { index: 0, count: 1 }}
+                      format={pageFormat(document, page)}
                       view={view}
                       year={year}
                       selected={selection?.kind === 'page' && selection.id === page.id}

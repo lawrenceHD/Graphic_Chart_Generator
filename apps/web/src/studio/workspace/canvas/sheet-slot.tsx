@@ -1,7 +1,8 @@
 'use client';
 
-import type { Page } from '@app/document';
+import type { Page, PageFormat } from '@app/document';
 import type { CSSProperties } from 'react';
+import { isPortraitFormat } from '../../pages/page-format';
 import { RENDERERS } from '../../pages/pages';
 import { sectionOfData } from '../../pages/section';
 import { SHEET_WORDS } from '../../pages/sheet-words';
@@ -14,6 +15,7 @@ export function SheetSlot({
   index,
   total,
   occurrence,
+  format,
   view,
   year,
   selected,
@@ -23,13 +25,15 @@ export function SheetSlot({
   readonly index: number;
   readonly total: number;
   readonly occurrence: Occurrence;
+  /** Format of the page: its own, else the document's, else A4 landscape (`pageFormat`). */
+  readonly format: PageFormat;
   readonly view: BrandView;
   readonly year: number;
   readonly selected: boolean;
   readonly onSelect: () => void;
 }) {
   const type = page.type;
-  const portrait = page.overrides.format === 'portrait';
+  const portrait = isPortraitFormat(format);
   const words = SHEET_WORDS[view.language];
   const style: CSSProperties & Record<'--d', string> = { '--d': `${String(index * 0.07)}s` };
   const Renderer = RENDERERS[type];
@@ -55,6 +59,9 @@ export function SheetSlot({
             number: index + 1,
             total,
             portrait,
+            format,
+            type,
+            blocks: page.overrides.blocks,
             title: page.title,
             background: page.overrides.background,
             year,

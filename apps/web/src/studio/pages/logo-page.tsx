@@ -17,6 +17,8 @@ import { FullPage, M, T, caps } from './art/chrome';
 import { markOn } from './art/mark';
 import { moodOf, variantFor } from './art/mood';
 import { BeyondPage } from './beyond';
+import { PageHeading } from './heading';
+import { PlacedSlot } from './slot-grid';
 import { logoView, type LogoView } from './variant';
 import { logoBySection, sectionOf } from './section';
 
@@ -110,18 +112,27 @@ function Hero({ context }: { readonly context: SheetContext }) {
         className="absolute inset-y-0 left-0"
         style={{ width: '58.3%', background: view.colors.neutralLight }}
       />
-      <div
-        className="absolute grid place-items-center"
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="logo"
+        defaults={{ column: 1, span: 6 }}
+        className="grid place-items-center"
         style={{ left: u(M.side), right: '44%', top: u(11), bottom: u(8) }}
       >
         <LogoImage src={view.logo.color} alt={view.name} className="size-full" />
-      </div>
+      </PlacedSlot>
       <p className="absolute m-0" style={{ ...caps(), left: u(M.side), top: u(8.4) }}>
         {words.logo.primary}
       </p>
-      <div
-        className="absolute inset-y-0 right-0 grid"
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="versions"
+        defaults={{ column: 8, span: 5 }}
+        className="grid"
         style={{
+          top: 0,
+          bottom: 0,
+          right: 0,
           width: '41.7%',
           gridTemplateRows: `repeat(${String(versions.length)}, minmax(0, 1fr))`,
         }}
@@ -135,7 +146,7 @@ function Hero({ context }: { readonly context: SheetContext }) {
             logoClass="h-[44%] w-[52%]"
           />
         ))}
-      </div>
+      </PlacedSlot>
     </FullPage>
   );
 }
@@ -145,9 +156,14 @@ function VersionBands({ context }: { readonly context: SheetContext }) {
   const fields = useVersions(context);
   return (
     <FullPage context={context} field={PAPER}>
-      <div
-        className="absolute inset-x-0 grid"
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="versions"
+        defaults={{ column: 1, span: 12 }}
+        className="grid"
         style={{
+          left: 0,
+          right: 0,
           top: u(9),
           bottom: u(8.5),
           gridTemplateColumns: `repeat(${String(fields.length)}, minmax(0, 1fr))`,
@@ -162,7 +178,7 @@ function VersionBands({ context }: { readonly context: SheetContext }) {
             logoClass="h-[34%] w-[64%]"
           />
         ))}
-      </div>
+      </PlacedSlot>
     </FullPage>
   );
 }
@@ -174,18 +190,27 @@ function Crop({ context }: { readonly context: SheetContext }) {
   const icon = view.logo.favicon ?? view.logo.color;
   return (
     <FullPage context={context} field={PAPER} box={{ left: M.side, right: 46 }}>
-      <div
-        className="absolute inset-y-0 right-0 overflow-hidden"
-        style={{ width: '41.7%', background: field }}
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="logo"
+        defaults={{ column: 8, span: 5 }}
+        className="overflow-hidden"
+        style={{ top: 0, bottom: 0, right: 0, width: '41.7%', background: field }}
       >
         <LogoImage
           src={markOn(view, field)}
           className="absolute"
           style={{ left: '-18%', top: '-12%', width: '150%', height: '124%' }}
         />
-      </div>
-      <div className="absolute" style={{ left: u(M.side), top: u(15), width: u(40) }}>
-        <h2
+      </PlacedSlot>
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="lead"
+        defaults={{ column: 1, span: 5 }}
+        style={{ left: u(M.side), top: u(15), width: u(40) }}
+      >
+        <PageHeading
+          level={2}
           className="m-0 text-balance"
           style={{
             fontFamily: view.pairing.display.css,
@@ -196,7 +221,7 @@ function Crop({ context }: { readonly context: SheetContext }) {
           }}
         >
           {words.logo.favicon}
-        </h2>
+        </PageHeading>
         <p
           className="m-0"
           style={{
@@ -209,8 +234,14 @@ function Crop({ context }: { readonly context: SheetContext }) {
         >
           {words.lead.logo}
         </p>
-      </div>
-      <div className="absolute flex items-end" style={{ left: u(M.side), bottom: u(8), gap: u(3) }}>
+      </PlacedSlot>
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="versions"
+        defaults={{ column: 1, span: 5 }}
+        className="flex items-end"
+        style={{ left: u(M.side), bottom: u(8), gap: u(3) }}
+      >
         {[8, 5, 3].map((size) => (
           <div key={size} className="flex flex-col" style={{ gap: u(0.8) }}>
             <LogoImage src={icon} style={{ width: u(size), height: u(size) }} />
@@ -219,7 +250,7 @@ function Crop({ context }: { readonly context: SheetContext }) {
             </span>
           </div>
         ))}
-      </div>
+      </PlacedSlot>
     </FullPage>
   );
 }
@@ -272,9 +303,12 @@ function Usages({ context }: { readonly context: SheetContext }) {
   ];
   return (
     <FullPage context={context} field={PAPER}>
-      <div
-        className="absolute inset-x-0 grid grid-cols-2 grid-rows-2"
-        style={{ top: u(9), bottom: u(8.5) }}
+      <PlacedSlot
+        blocks={context.blocks}
+        slot="versions"
+        defaults={{ column: 1, span: 12 }}
+        className="grid grid-cols-2 grid-rows-2"
+        style={{ left: 0, right: 0, top: u(9), bottom: u(8.5) }}
       >
         {fields.map((field) => (
           <Flat
@@ -285,7 +319,7 @@ function Usages({ context }: { readonly context: SheetContext }) {
             logoClass="h-[44%] w-[40%]"
           />
         ))}
-      </div>
+      </PlacedSlot>
     </FullPage>
   );
 }

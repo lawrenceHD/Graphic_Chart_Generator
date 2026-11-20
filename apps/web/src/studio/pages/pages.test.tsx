@@ -2,6 +2,7 @@ import type { GuidelineSection, PageType } from '@app/contracts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DEMO_VIEW } from '../../landing/demo';
+import { HeadingScope } from './heading';
 import { RENDERERS } from './pages';
 import { SHEET_WORDS } from './sheet-words';
 import type { SheetContext } from './sheet';
@@ -33,6 +34,39 @@ function render(
   };
   return renderToStaticMarkup(<Renderer context={context} />);
 }
+
+// The landing shows the sheets inside a "none" heading scope: no page may add an h1-h6 to it (02-seo §3).
+const RENDERED_TYPES = Object.keys(RENDERERS).filter((type): type is Rendered => type !== 'mockup');
+describe('heading scope', () => {
+  it('keeps the cover h1 and the section h2 in the studio', () => {
+    expect(render('cover', 0, 1)).toMatch(/<h1[\s>]/u);
+    expect(render('palette', 0, 1)).toMatch(/<h2[\s>]/u);
+  });
+
+  it.each(RENDERED_TYPES)('%s emits no heading on the landing', (type) => {
+    for (let index = 0; index < 3; index += 1) {
+      const Renderer = RENDERERS[type];
+      const context: SheetContext = {
+        view: DEMO_VIEW,
+        words: SHEET_WORDS[DEMO_VIEW.language],
+        number: 1,
+        total: 16,
+        portrait: false,
+        title: 'Page',
+        background: undefined,
+        year: 2026,
+        occurrence: { index, count: 3 },
+        evidence: [],
+      };
+      const html = renderToStaticMarkup(
+        <HeadingScope value="none">
+          <Renderer context={context} />
+        </HeadingScope>,
+      );
+      expect(html, `${type} ${String(index)}`).not.toMatch(/<h[1-6][\s>]/u);
+    }
+  });
+});
 
 const distinct = (type: Rendered, count: number): number =>
   new Set(Array.from({ length: count }, (_, index) => render(type, index, count))).size;
@@ -243,7 +277,7 @@ describe('the logo is never turned, flipped or distorted', () => {
 
 describe('content stays inside the A4 sheet', () => {
   it('bounds the content row to the space between head and folio, in landscape', () => {
-    expect(render('palette', 0, 1)).toContain('grid-rows-[minmax(0,1fr)]');
+    expect(render('palette', 0, 1)).toContain('grid-template-rows:minmax(0,1fr)');
   });
 
   it('sets the tone examples right under the axes, under their label', () => {

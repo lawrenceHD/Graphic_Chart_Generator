@@ -1,18 +1,23 @@
 'use client';
 
-import type { GuidelineSection } from '@app/contracts';
+import type { GuidelineSection, PageType } from '@app/contracts';
+import type { BlockOverrides, PageFormat } from '@app/document';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { contrastRatio, inkOn, isDark } from '../../brand/color';
 import { svgDataUrl, tintSvg } from '../../brand/logo-tint';
 import { fallbackOn } from '../soft-failure';
 import type { BrandView } from '../workspace/brand-view';
+import { PageHeading } from './heading';
+import { formatAspect, formatUnit, isPortraitFormat } from './page-format';
+import { MAIN_SLOT, SlotGrid } from './slot-grid';
+import { u } from './units';
 import type { SheetWords } from './sheet-words';
 import { SINGLE, evidenceLine, type Occurrence } from './variant';
 
 // Frame of a guideline page (DESIGN.md "Guideline Sheet"): an A4 landscape sheet by default, A4 portrait on
 // request. Every size is a multiple of --u, one hundredth of the sheet width in landscape and a larger step in
 // portrait, so the same page reads at any zoom of the canvas, in print and in the PDF.
-export const u = (value: number): string => `calc(var(--u) * ${String(value)})`;
+export { u } from './units';
 
 export const PAPER = '#FFFFFF';
 
@@ -21,7 +26,13 @@ export interface SheetContext {
   readonly words: SheetWords;
   readonly number: number;
   readonly total: number;
+  /** A4 portrait: legacy flag, read only when `format` is absent. */
   readonly portrait: boolean;
+  /** Format of the page (ADR-046); absent: A4, portrait or landscape by `portrait`. */
+  readonly format?: PageFormat;
+  /** Page type and block overrides (ADR-045); absent: every slot where the archetype puts it. */
+  readonly type?: PageType;
+  readonly blocks?: BlockOverrides | undefined;
   readonly title: string;
   readonly background: string | undefined;
   readonly year: number;
@@ -32,6 +43,9 @@ export interface SheetContext {
   /** Guideline section of the page (`page.data.section`, ADR-035); null for an older page. */
   readonly section?: GuidelineSection | null;
 }
+
+export const formatOf = (context: SheetContext): PageFormat =>
+  context.format ?? (context.portrait ? 'portrait' : 'landscape');
 
 export const occurrenceOf = (context: SheetContext): Occurrence => context.occurrence ?? SINGLE;
 
@@ -49,6 +63,7 @@ export function SheetFrame({
   aside,
   bleed = false,
   wide = false,
+  slot,
   className = '',
 }: {
   readonly context: SheetContext;
@@ -60,13 +75,20 @@ export function SheetFrame({
   readonly bleed?: boolean;
   /** Narrower text column (2 of 12) for pages whose content needs the width. */
   readonly wide?: boolean;
+  /** Slot (ADR-045) the content stands for; the default is the main slot of the page type. */
+  readonly slot?: string;
   readonly className?: string;
 }) {
-  const { view, portrait } = context;
+  const { view } = context;
+  const format = formatOf(context);
+  const portrait = isPortraitFormat(format);
   const paper = context.background ?? PAPER;
   const ink = sheetInk(view, paper);
-  const style: CSSProperties & Record<'--u', string> = {
-    '--u': portrait ? '1.42cqw' : '1cqw',
+  const unit = formatUnit(format);
+  const style: CSSProperties & Record<'--u' | '--u-page', string> = {
+    '--u': unit,
+    '--u-page': unit,
+    aspectRatio: formatAspect(format),
     background: paper,
     color: ink,
     fontFamily: view.pairing.text.css,
@@ -75,7 +97,8 @@ export function SheetFrame({
   // and a small section title at the top, the content set in wide margins, folio at the foot. No boxes.
   return (
     <article
-      className={`@container relative w-full overflow-hidden ${portrait ? 'aspect-[210/297]' : 'aspect-[297/210]'} ${className}`}
+      className={`@container relative w-full overflow-hidden ${className}`}
+      data-format={format}
       style={style}
     >
       {bleed ? (
@@ -86,28 +109,16 @@ export function SheetFrame({
           style={{ padding: `${u(4.2)} ${u(portrait ? 5.5 : 5)} ${u(3)}` }}
         >
           <SectionHead context={context} ink={ink} />
-          <div
-            className={`grid min-h-0 flex-1 ${portrait ? 'grid-rows-[auto_minmax(0,1fr)]' : 'grid-cols-12 grid-rows-[minmax(0,1fr)]'}`}
-            style={{ gap: u(portrait ? 2.4 : 2.6), paddingTop: u(portrait ? 2.6 : 3.2) }}
+          <SlotGrid
+            context={context}
+            portrait={portrait}
+            lead={lead}
+            aside={aside}
+            wide={wide}
+            slot={slot ?? (context.type === undefined ? 'content' : MAIN_SLOT[context.type])}
           >
-            {lead === undefined && aside === undefined ? null : (
-              <div
-                className={`flex min-w-0 flex-col ${portrait ? '' : wide ? 'col-span-2' : 'col-span-3'}`}
-              >
-                {lead === undefined ? null : <Lead>{lead}</Lead>}
-                {aside === undefined ? null : (
-                  <div className="mt-auto" style={{ paddingTop: u(2) }}>
-                    {aside}
-                  </div>
-                )}
-              </div>
-            )}
-            <div
-              className={`relative min-h-0 min-w-0 ${portrait ? '' : lead === undefined && aside === undefined ? 'col-span-12' : wide ? 'col-span-10' : 'col-span-9'}`}
-            >
-              {children}
-            </div>
-          </div>
+            {children}
+          </SlotGrid>
           <Folio context={context} />
         </div>
       )}
@@ -125,7 +136,8 @@ const SMALL_CAPS: CSSProperties = {
 function SectionHead({ context, ink }: { readonly context: SheetContext; readonly ink: string }) {
   return (
     <header style={{ borderTop: `1px solid color-mix(in oklch, ${ink} 30%, transparent)` }}>
-      <h2
+      <PageHeading
+        level={2}
         className="m-0"
         style={{
           ...SMALL_CAPS,
@@ -136,7 +148,7 @@ function SectionHead({ context, ink }: { readonly context: SheetContext; readonl
         }}
       >
         {context.title}
-      </h2>
+      </PageHeading>
     </header>
   );
 }
@@ -157,17 +169,6 @@ function Folio({ context }: { readonly context: SheetContext }) {
       )}
       <span className="tabular shrink-0">{pad(context.number)}</span>
     </footer>
-  );
-}
-
-function Lead({ children }: { readonly children: ReactNode }) {
-  return (
-    <p
-      className="m-0 text-pretty"
-      style={{ fontSize: u(1.05), lineHeight: 1.55, opacity: 0.78, maxWidth: '30ch' }}
-    >
-      {children}
-    </p>
   );
 }
 

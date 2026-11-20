@@ -166,6 +166,7 @@ function Glyphs({
     <SheetFrame
       context={context}
       lead={words.lead.typography}
+      slot="specimen"
       aside={
         <div className="border-t" style={{ ...hairline(ink), paddingTop: u(0.8) }}>
           <p
