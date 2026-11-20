@@ -571,6 +571,53 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
     expect(await documentRow()).toBeUndefined();
   });
 
+  describe('lock: a running run is not taken over while its heartbeat is fresh', () => {
+    const beat = (analysisId: string, at: Date) =>
+      test.database.orm
+        .update(analysisRuns)
+        .set({ heartbeatAt: at })
+        .where(eq(analysisRuns.id, analysisId));
+
+    it('leaves a run alone while another execution keeps its heartbeat fresh', async () => {
+      const analysisId = await start(LOGO, 'image/svg+xml', 1);
+      await beat(analysisId, new Date());
+      const cursor = await lastEventId();
+      await run(analysisId);
+      expect(await eventsAfter(cursor)).toEqual([]);
+      expect(await runRow(analysisId)).toMatchObject({ status: 'running', step: 1 });
+    });
+
+    it('takes over a run whose heartbeat is stale (its worker died)', async () => {
+      const analysisId = await start(LOGO, 'image/svg+xml');
+      await test.database.orm
+        .update(analysisRuns)
+        .set({ status: 'running' })
+        .where(eq(analysisRuns.id, analysisId));
+      await beat(analysisId, new Date(Date.now() - 10 * 60_000));
+      await run(analysisId);
+      expect(await runRow(analysisId)).toMatchObject({ status: 'done', step: 4 });
+    });
+
+    it('lets exactly one of two simultaneous executions do the work', async () => {
+      const analysisId = await start(LOGO, 'image/svg+xml');
+      const cursor = await lastEventId();
+      await Promise.all([run(analysisId), run(analysisId)]);
+      const steps = (await eventsAfter(cursor)).filter(
+        (stored) => stored.event.type === 'analysis.step',
+      );
+      expect(steps.filter((stored) => Reflect.get(stored.event.data, 'step') === 1)).toHaveLength(
+        2, // step 1: one "running", one "done", never twice
+      );
+      expect(await runRow(analysisId)).toMatchObject({ status: 'done', step: 4 });
+    });
+
+    it('stamps the heartbeat when it takes a run', async () => {
+      const analysisId = await start(LOGO, 'image/svg+xml');
+      await run(analysisId);
+      expect((await runRow(analysisId))?.heartbeatAt).toBeInstanceOf(Date);
+    });
+  });
+
   it('dead letter: a run out of attempts fails on the step it was on', async () => {
     const analysisId = await start(LOGO, 'image/svg+xml', 1);
     const cursor = await lastEventId();

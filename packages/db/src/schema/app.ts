@@ -189,6 +189,9 @@ export const analysisRuns = pgTable(
     status: analysisStatus('status').notNull().default('pending'),
     step: integer('step').notNull().default(0),
     errorCode: text('error_code'),
+    // Lock of a running run: stamped when an execution takes it and refreshed while it works. A second
+    // execution (a redelivered job) takes the run over only once this is stale; null = never taken.
+    heartbeatAt: tz('heartbeat_at'),
     createdAt: createdAt(),
   },
   (table) => [unique('analysis_runs_project_key').on(table.projectId, table.idempotencyKey)],

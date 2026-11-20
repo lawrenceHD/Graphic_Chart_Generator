@@ -48,6 +48,9 @@ export interface AnalyzeDeps extends ResearchStepDeps {
   readonly ai?: { readonly transport: GeminiTransport; readonly model: string };
 }
 
+// Lock of a running analysis: refreshed every 20 s, stale after 90 s (a worker that died mid-run).
+const HEARTBEAT_MS = 20_000;
+const HEARTBEAT_STALE_SECONDS = 90;
 const MAX_LOGO_BYTES = 10 * 1024 * 1024; // 01_PRODUCT_MVP.md §3
 // Width of the render the palette is read from: enough pixels for thin strokes, few enough to stay fast.
 const PALETTE_WIDTH = 400;
@@ -538,13 +541,45 @@ export async function analyzeProject(deps: AnalyzeDeps, analysisId: string): Pro
   const logo = await readLogo(deps, run);
   if (!logo.ok) return failRun(orm, run, run.step + 1, logo.error);
   const [asset, bytes] = logo.value;
-  await orm
+  // One execution at a time: the claim is a single atomic UPDATE (pending, or running with a stale heartbeat).
+  // The loser returns; the winner refreshes the heartbeat while it works.
+  const [claimed] = await orm
     .update(analysisRuns)
-    .set({ status: 'running' })
-    .where(and(eq(analysisRuns.id, run.id), eq(analysisRuns.status, 'pending')));
+    .set({ status: 'running', heartbeatAt: sql`now()` })
+    .where(
+      and(
+        eq(analysisRuns.id, run.id),
+        sql`(${analysisRuns.status} = 'pending' OR (${analysisRuns.status} = 'running' AND (${analysisRuns.heartbeatAt} IS NULL OR ${analysisRuns.heartbeatAt} < now() - make_interval(secs => ${HEARTBEAT_STALE_SECONDS}))))`,
+      ),
+    )
+    .returning({ step: analysisRuns.step });
+  if (!claimed) return;
+  // A failed tick only lets the lock go stale (a takeover is then possible); the work itself reports DB trouble.
+  const beat = setInterval(() => {
+    void orm
+      .update(analysisRuns)
+      .set({ heartbeatAt: sql`now()` })
+      .where(and(eq(analysisRuns.id, run.id), eq(analysisRuns.status, 'running')))
+      .catch(() => undefined);
+  }, HEARTBEAT_MS);
+  try {
+    await runSteps(deps, run, claimed.step, asset, bytes, analysisId);
+  } finally {
+    clearInterval(beat);
+  }
+}
 
+async function runSteps(
+  deps: AnalyzeDeps,
+  run: Run,
+  fromStep: number,
+  asset: Asset,
+  bytes: Uint8Array,
+  analysisId: string,
+): Promise<void> {
+  const { orm } = deps;
   const steps: readonly Step[] = [palette, variants, brandAnalysis, composeDocument];
-  for (let step = run.step + 1; step <= steps.length; step += 1) {
+  for (let step = fromStep + 1; step <= steps.length; step += 1) {
     const work = steps[step - 1];
     if (work === undefined) break;
     await orm.transaction((tx) =>

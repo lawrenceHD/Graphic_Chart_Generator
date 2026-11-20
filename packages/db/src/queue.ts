@@ -12,6 +12,18 @@ const QUEUE_OPTIONS = {
   expireInSeconds: 300,
 } as const;
 
+// Per-queue overrides. Analysis and scan do real work (vectorising, ClamAV, Gemini): 300 s expired them mid-run
+// and redelivered a job that was still running. project.analyze also gets a pg-boss heartbeat, so a dead worker
+// is detected in ~2 min instead of after the full expiry. The heartbeat can only be set when the queue is
+// created (pg-boss refuses to change it on an existing queue); the analysis_runs.heartbeat_at lock protects the
+// queues created before this change.
+const QUEUE_TUNING: ReadonlyMap<string, { expireInSeconds: number; heartbeatSeconds?: number }> =
+  new Map([
+    ['asset.scan', { expireInSeconds: 1200 }],
+    ['project.analyze', { expireInSeconds: 1200, heartbeatSeconds: 120 }],
+    ['maintenance.purge', { expireInSeconds: 120 }],
+  ]);
+
 // A job out of attempts is moved to its dead-letter queue, whose handler records the failure for the user.
 const DEAD_LETTERS = new Map<string, string>([
   ['asset.scan', 'asset.scan.failed'],
@@ -55,9 +67,20 @@ export async function startJobQueue(
     ...names.filter((n) => !targets.has(n)),
   ]) {
     const deadLetter = DEAD_LETTERS.get(name);
-    const options = deadLetter === undefined ? QUEUE_OPTIONS : { ...QUEUE_OPTIONS, deadLetter };
+    const tuning = QUEUE_TUNING.get(name);
+    const options = {
+      ...QUEUE_OPTIONS,
+      ...tuning,
+      ...(deadLetter === undefined ? {} : { deadLetter }),
+    };
     if ((await boss.getQueue(name)) === null) await boss.createQueue(name, options);
-    else if (deadLetter !== undefined) await boss.updateQueue(name, { deadLetter });
+    else {
+      // Existing queue: bring the expiry (and the dead letter) in line; heartbeatSeconds is not updatable.
+      await boss.updateQueue(name, {
+        expireInSeconds: options.expireInSeconds,
+        ...(deadLetter === undefined ? {} : { deadLetter }),
+      });
+    }
   }
 
   const parse = <N extends JobName>(name: N, data: unknown): JobPayload<N> => {

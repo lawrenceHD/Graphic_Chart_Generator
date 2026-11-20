@@ -1,3 +1,4 @@
+import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startJobQueue, type JobRunner } from './queue.js';
 import { createTestDatabase, integrationDatabaseUrl, type TestDatabase } from './testing.js';
@@ -79,5 +80,28 @@ describe.runIf(adminUrl !== '')('pg-boss job queue (ADR-005)', () => {
     await expect(producer.send('asset.scan', { assetId: 'not-a-uuid' }, 'x')).rejects.toThrow(
       'invalid asset.scan payload',
     );
+  });
+
+  it('gives each queue its own expiry, and a heartbeat to project.analyze only', async () => {
+    const boss = new PgBoss({ connectionString: test.url, supervise: false, schedule: false });
+    await boss.start();
+    try {
+      const expected: Record<string, [number, number | null]> = {
+        'asset.scan': [1200, null],
+        'project.analyze': [1200, 120],
+        'maintenance.purge': [120, null],
+        'asset.scan.failed': [300, null],
+      };
+      for (const [name, [expire, heartbeat]] of Object.entries(expected)) {
+        const queue = await boss.getQueue(name);
+        expect([name, queue?.expireInSeconds, queue?.heartbeatSeconds ?? null]).toEqual([
+          name,
+          expire,
+          heartbeat,
+        ]);
+      }
+    } finally {
+      await boss.stop({ graceful: false, close: true });
+    }
   });
 });
