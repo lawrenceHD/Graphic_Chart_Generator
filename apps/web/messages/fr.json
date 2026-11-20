@@ -168,7 +168,7 @@
     "copilotRateLimited": "Vous avez posé beaucoup de questions en peu de temps. Réessayez dans quelques instants.",
     "copilotAccountRequired": "Le copilote est réservé aux comptes. Créez un compte gratuit pour lui demander des modifications ; les réglages manuels restent disponibles.",
     "copilotError": "Le copilote n’a pas pu répondre à cette demande. Reformulez-la ou utilisez les réglages à droite.",
-    "copilotPartial": "{done, plural, =0 {Aucune des {total} modifications n’a été appliquée} other {{done} modification(s) sur {total} appliquée(s)}} : la suivante a été refusée, les autres restent annulables.",
+    "copilotPartial": "{done, plural, =0 {{total} modification(s) proposée(s), aucune appliquée} other {{done} modification(s) sur {total} appliquée(s)}} : la suivante a été refusée, les autres restent annulables.",
     "applied": "Fait : {change}. Annulable avec le bouton Annuler.",
     "promptLabel": "Demander une modification",
     "prompt": "Demander une modification…",

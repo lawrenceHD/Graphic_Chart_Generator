@@ -168,7 +168,7 @@
     "copilotRateLimited": "You have asked a lot in a short time. Try again in a moment.",
     "copilotAccountRequired": "The copilot is reserved to accounts. Create a free account to ask it for changes; manual settings remain available.",
     "copilotError": "The copilot could not answer that request. Rephrase it or use the settings on the right.",
-    "copilotPartial": "{done, plural, =0 {None of the {total} changes were applied} other {{done} of {total} change(s) applied}}: the next one was refused, the others can still be undone.",
+    "copilotPartial": "{done, plural, =0 {{total} change(s) proposed, none applied} other {{done} of {total} change(s) applied}}: the next one was refused, the others can still be undone.",
     "applied": "Done: {change}. Undo it with the Undo button.",
     "promptLabel": "Ask for a change",
     "prompt": "Ask for a change…",
