@@ -12,7 +12,7 @@ const RGB = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i;
 function normalise(value: string): string | null {
   const hex = HEX.exec(value);
   if (hex?.[1]) {
-    const digits = hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
+    const digits = hex[1].length === 3 ? hex[1].replace(/./gu, (d) => d + d) : hex[1];
     return `#${digits.toUpperCase()}`;
   }
   const rgb = RGB.exec(value);
