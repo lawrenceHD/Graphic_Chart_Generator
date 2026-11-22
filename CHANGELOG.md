@@ -6,6 +6,9 @@ Modifications notables du projet, par ticket. Format inspiré de
 
 ## [Unreleased]
 
+### Corrigé (2026-11-22, mockups par univers de marque, `docs/research/2026-11-22-scene-universes.md`)
+- **Mockups** : les pages mockups prennent les scènes de l'univers de la marque (16 univers lus du secteur et du brief), plus jamais celles de la section seule ; une marque de voyage ne reçoit plus de menu de restaurant. Champs `universes` et `affinity` dans `scene.json` (27 scènes taguées), finition par humeur (luxe : dorure ou gaufrage, ludique : impression, textile : broderie), aucune scène répétée d'une page à l'autre, repli neutre signalé si aucun univers n'est détecté.
+
 ### Corrigé (2026-11-20, analyse Team Kuro, `docs/team/audit/2026-11-20-analyse-equipe-kuro.md`)
 - **Sécurité** : Next 16.4.3 → 16.4.6 (7 avis modérés) ; inscription : limiteur protégé (503 journalisé), IP non résoluble refusée en production, panne Cloudflare distinguée d'un bot, secret factice refusé en production ; EPS/PostScript refusés tant que `VECTOR_EPS_ENABLED` n'est pas activé.
 - **Fiabilité** : délai d'expiration par file (analyse et scan 1 200 s) et heartbeat ; verrou `analysis_runs.heartbeat_at` (migration 0003) contre la double exécution ; effacement de compte en 503 `ERASE_FAILED` rejouable ; erreurs de rendu des mockups journalisées (`studio/soft-failure.ts`) ; test des inspirations stabilisé.
