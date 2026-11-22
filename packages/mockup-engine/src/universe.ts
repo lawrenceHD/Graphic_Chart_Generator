@@ -1,4 +1,4 @@
-import type { ReferenceSector, SceneUniverse } from '@app/contracts';
+import { SCENE_UNIVERSES, type ReferenceSector, type SceneUniverse } from '@app/contracts';
 
 // What a brand is, read from what the research already knows of it (docs/research/2026-11-22-scene-universes.md):
 // the sector key of the logo reading when there is one, else the activity label and the brief, by keywords.
@@ -26,196 +26,36 @@ export const SECTOR_UNIVERSE: Readonly<Record<ReferenceSector, SceneUniverse | n
   'african-brands': null,
 };
 
-// Accent-free, lower case. A keyword of five letters or more matches the start of a word; a shorter one only
-// the whole word ("web", "spa", "vin"), so that "apprendre" is not an app nor "hotdog" a hotel.
-const KEYWORDS: readonly (readonly [SceneUniverse, readonly string[]])[] = [
-  [
-    'restaurant',
-    [
-      'restaurant',
-      'resto',
-      'cafe',
-      'cafes',
-      'boulang',
-      'patiss',
-      'cuisine',
-      'diner',
-      'dinner',
-      'brunch',
-      'bistro',
-      'traiteur',
-    ],
-  ],
-  [
-    'craft-food',
-    [
-      'brasser',
-      'brewer',
-      'biere',
-      'beer',
-      'epicer',
-      'grocer',
-      'vin',
-      'vins',
-      'wine',
-      'vignob',
-      'fromag',
-      'agricol',
-      'ferme',
-      'farm',
-      'artisan',
-    ],
-  ],
-  [
-    'hospitality',
-    ['hotel', 'hotels', 'hospitalit', 'spa', 'resort', 'lodge', 'reception', 'mariage', 'wedding'],
-  ],
-  [
-    'travel',
-    [
-      'voyag',
-      'travel',
-      'touris',
-      'tour',
-      'tours',
-      'visite',
-      'excursion',
-      'guide',
-      'trip',
-      'vacanc',
-      'holiday',
-      'croisiere',
-      'cruise',
-      'transport',
-      'logisti',
-      'airline',
-    ],
-  ],
-  [
-    'tech',
-    [
-      'web',
-      'saas',
-      'logiciel',
-      'software',
-      'cloud',
-      'numerique',
-      'digital',
-      'tech',
-      'startup',
-      'hosting',
-      'serveur',
-      'server',
-      'app',
-      'apps',
-      'ia',
-      'ai',
-      'donnees',
-    ],
-  ],
-  [
-    'finance',
-    [
-      'financ',
-      'banque',
-      'bank',
-      'assur',
-      'insur',
-      'invest',
-      'credit',
-      'comptab',
-      'account',
-      'conseil',
-      'consult',
-      'avocat',
-      'juridi',
-      'legal',
-      'fintech',
-    ],
-  ],
-  [
-    'health',
-    ['sante', 'health', 'clinic', 'clinique', 'medic', 'pharma', 'dentist', 'hopital', 'hospital'],
-  ],
-  [
-    'education',
-    [
-      'educat',
-      'ecole',
-      'school',
-      'cours',
-      'formation',
-      'universit',
-      'learn',
-      'apprend',
-      'enseign',
-      'association',
-      'ong',
-      'ngo',
-      'charity',
-      'caritat',
-    ],
-  ],
-  [
-    'real-estate',
-    ['immobil', 'architect', 'construct', 'batiment', 'btp', 'chantier', 'renov', 'property'],
-  ],
-  ['fashion', ['mode', 'fashion', 'vetement', 'clothing', 'streetwear', 'couture', 'apparel']],
-  ['beauty', ['beaute', 'beauty', 'cosmet', 'coiff', 'maquill', 'makeup', 'skincare', 'wellness']],
-  ['luxury', ['luxe', 'luxury', 'joaill', 'jewel', 'parfum', 'perfum', 'horlog']],
-  ['sport', ['sport', 'sports', 'fitness', 'gym', 'athlet', 'yoga', 'running']],
-  [
-    'culture',
-    [
-      'musique',
-      'music',
-      'media',
-      'medias',
-      'cinema',
-      'theatre',
-      'festival',
-      'galerie',
-      'gallery',
-      'musee',
-      'museum',
-      'creati',
-      'podcast',
-      'concert',
-      'art',
-      'arts',
-    ],
-  ],
-  [
-    'kids',
-    [
-      'enfant',
-      'kids',
-      'child',
-      'jouet',
-      'toy',
-      'toys',
-      'jeux',
-      'ludique',
-      'bebe',
-      'baby',
-      'creche',
-    ],
-  ],
-  [
-    'retail',
-    [
-      'boutique',
-      'ecommerce',
-      'commerce',
-      'shop',
-      'shops',
-      'magasin',
-      'store',
-      'retail',
-      'marchand',
-    ],
-  ],
-];
+// Accent-free, lower case, space separated. A keyword of five letters or more matches the start of a word; a
+// shorter one only the whole word ("web", "spa", "vin"), so that "apprendre" is not an app nor "hotdog" a hotel.
+const KEYWORD_LINES: Readonly<Record<SceneUniverse, string>> = {
+  restaurant:
+    'restaurant resto cafe cafes boulang patiss cuisine diner dinner brunch bistro traiteur',
+  'craft-food':
+    'brasser brewer biere beer epicer grocer vin vins wine vignob fromag agricol ferme farm artisan',
+  hospitality: 'hotel hotels hospitalit spa resort lodge reception mariage wedding',
+  travel:
+    'voyag travel touris tour tours visite excursion guide trip vacanc holiday croisiere cruise transport logisti airline',
+  tech: 'web saas logiciel software cloud numerique digital tech startup hosting serveur server app apps ia ai donnees',
+  finance:
+    'financ banque bank assur insur invest credit comptab account conseil consult avocat juridi legal fintech',
+  health: 'sante health clinic clinique medic pharma dentist hopital hospital',
+  education:
+    'educat ecole school cours formation universit learn apprend enseign association ong ngo charity caritat',
+  'real-estate': 'immobil architect construct batiment btp chantier renov property',
+  fashion: 'mode fashion vetement clothing streetwear couture apparel',
+  beauty: 'beaute beauty cosmet coiff maquill makeup skincare wellness',
+  luxury: 'luxe luxury joaill jewel parfum perfum horlog',
+  sport: 'sport sports fitness gym athlet yoga running',
+  culture:
+    'musique music media medias cinema theatre festival galerie gallery musee museum creati podcast concert art arts',
+  kids: 'enfant kids child jouet toy toys jeux ludique bebe baby creche',
+  retail: 'boutique ecommerce commerce shop shops magasin store retail marchand',
+};
+// Ties go to the universe listed first (a "dîner" brand that says "hospitalité" is a restaurant).
+const KEYWORDS: readonly (readonly [SceneUniverse, readonly string[]])[] = SCENE_UNIVERSES.map(
+  (universe) => [universe, KEYWORD_LINES[universe].split(' ')],
+);
 
 const PREFIX_LENGTH = 5;
 
