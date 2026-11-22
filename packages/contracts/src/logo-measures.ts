@@ -31,6 +31,17 @@ export const NormalizedBoxSchema = z
   });
 export type NormalizedBox = z.infer<typeof NormalizedBoxSchema>;
 
+/** Bound of a text of the document (DocumentTextSchema): the landmark is stored in tokens.signature. */
+export const LANDMARK_PATH_MAX = 2000;
+
+// Path data only: commands, numbers, separators. No quote, parenthesis or angle bracket, so the value can
+// never close an attribute, call url() or open markup when the studio writes it into a <path d>.
+export const LandmarkPathSchema = z
+  .string()
+  .min(2)
+  .max(LANDMARK_PATH_MAX)
+  .regex(/^[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]*$/u);
+
 export const LandmarkSchema = z
   .object({
     kind: LandmarkKindSchema,
@@ -38,6 +49,8 @@ export const LandmarkSchema = z
     closed: z.boolean(),
     /** Box of the source component, in the box of the full logo. */
     box: NormalizedBoxSchema.optional(),
+    /** SVG path of the shape, normalised in a box of 100 (logo-kit keyShape.path): pattern, watermark. */
+    path: LandmarkPathSchema.optional(),
   })
   .strict();
 export type Landmark = z.infer<typeof LandmarkSchema>;
@@ -134,8 +147,11 @@ export function ratioClass(ratio: number): RatioClass {
   return ratio <= 3.5 ? 'wide' : 'banner';
 }
 
-/** D (spec §2): light < 0.22, dense > 0.45. */
+/**
+ * D: light < 0.30, dense > 0.55. Calibrated on 79 real logos (median 0.427, terciles 0.35 / 0.52); the
+ * spec's 0.22 / 0.45 classed only 4 of them as light (ADR-049).
+ */
 export function densityClass(inkDensity: number): DensityClass {
-  if (inkDensity < 0.22) return 'light';
-  return inkDensity > 0.45 ? 'dense' : 'medium';
+  if (inkDensity < 0.3) return 'light';
+  return inkDensity > 0.55 ? 'dense' : 'medium';
 }

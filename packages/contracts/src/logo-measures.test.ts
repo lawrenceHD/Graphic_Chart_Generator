@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_LOGO_MEASURES,
   densityClass,
+  LANDMARK_PATH_MAX,
   LogoMeasuresSchema,
   ratioClass,
   resolveLogoMeasures,
@@ -52,6 +53,32 @@ describe('LogoMeasuresSchema', () => {
   });
 });
 
+describe('landmark.path (spec §3.3)', () => {
+  const landmark = (path: string) =>
+    LogoMeasuresSchema.safeParse({ landmark: { kind: 'silhouette', closed: true, path } }).success;
+
+  it('accepts an SVG path of commands and numbers, in a box of 100', () => {
+    expect(landmark('M10 10L90 10L50 90Z')).toBe(true);
+    expect(landmark('m0,0 c1.5-2e-1 3,4 5,6 a10 10 0 1 1 20 0z')).toBe(true);
+    expect(landmark('M0 0'.padEnd(LANDMARK_PATH_MAX, ' '))).toBe(true);
+  });
+
+  it('refuses an empty path, quotes, url(), markup, letters outside the commands and an overlong path', () => {
+    for (const path of [
+      '',
+      '10 10 L 20 20',
+      'M0 0"/><script>',
+      "M0 0'",
+      'url(#a)',
+      'M0 0 <g>',
+      'M0 0 X5',
+      'M0 0'.padEnd(LANDMARK_PATH_MAX + 1, ' '),
+    ]) {
+      expect(landmark(path), path).toBe(false);
+    }
+  });
+});
+
 describe('resolveLogoMeasures', () => {
   it('fills every missing field with its default and lists them', () => {
     const resolved = resolveLogoMeasures({ ratio: 3, inkDensity: 0.5 });
@@ -92,10 +119,11 @@ describe('ratioClass and densityClass (spec §2)', () => {
     expect(ratioClass(3.51)).toBe('banner');
   });
 
-  it('splits the ink density at 0.22 and 0.45', () => {
-    expect(densityClass(0.21)).toBe('light');
-    expect(densityClass(0.22)).toBe('medium');
-    expect(densityClass(0.45)).toBe('medium');
-    expect(densityClass(0.46)).toBe('dense');
+  // Calibrated on 79 real logos (median 0.427, terciles 0.35 / 0.52): the spec's 0.22 / 0.45 put 4 in light.
+  it('splits the ink density at 0.30 and 0.55', () => {
+    expect(densityClass(0.29)).toBe('light');
+    expect(densityClass(0.3)).toBe('medium');
+    expect(densityClass(0.55)).toBe('medium');
+    expect(densityClass(0.56)).toBe('dense');
   });
 });
