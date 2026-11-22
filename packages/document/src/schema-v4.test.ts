@@ -1,7 +1,9 @@
 import { PAGE_KINDS } from '@app/contracts';
 import { describe, expect, it } from 'vitest';
+import { composeInitialDocument } from './compose.js';
 import { migrate } from './migrate.js';
-import { BrandDocumentSchema, type BrandDocument, type Page } from './schema.js';
+import { standardChartPlan } from './plans.js';
+import { BrandDocumentSchema, type BrandDocument } from './schema.js';
 import { isPageSlot, KIND_SLOTS, slotsOf } from './slots.js';
 import { makeDocument } from './test-fixtures.js';
 
@@ -136,20 +138,49 @@ describe('migration 3 → 4', () => {
     expect(migrate(version3(current))).toEqual({ ok: true, value: current });
   });
 
+  // Like the colour origin of ADR-048 §4: a version 4 document relabelled with an older number (rollback, a
+  // tab left open) still opens. Every field of version 4 is a closed value the schema checks.
+  it('opens a composed version 4 charter relabelled as version 3, 2 or 1, keeping its v4 fields', () => {
+    const composed = composeInitialDocument(
+      {
+        brandName: 'Atelier',
+        language: 'fr',
+        logoSanitizedId: 'logo-1',
+        colors: {
+          primary: { hex: '#1F4BFF', source: 'extracted' },
+          accent: { hex: '#FF7A00', source: 'extracted' },
+          neutralLight: { hex: '#F4F4FC', source: 'derived' },
+          neutralDark: { hex: '#15151F', source: 'derived' },
+          extra: [],
+        },
+        variants: [],
+      },
+      standardChartPlan('fr'),
+    );
+    if (!composed.ok) throw new Error(composed.error.code);
+    for (const schemaVersion of [3, 2, 1]) {
+      expect(migrate({ ...composed.value, schemaVersion })).toEqual({
+        ok: true,
+        value: composed.value,
+      });
+    }
+  });
+
   it.each<[string, (document: BrandDocument) => object]>([
-    ['a signature', (doc) => ({ ...doc, tokens: { ...doc.tokens, signature: SIGNATURE } })],
+    [
+      'a signature',
+      (doc) => ({ ...doc, tokens: { ...doc.tokens, signature: { flatFrame: 'x' } } }),
+    ],
     ['a page kind', (doc) => pageWith(doc, { kind: 'divider' })],
-    ['a chapter', (doc) => pageWith(doc, { chapter: 'brand' })],
-    ['a frame', (doc) => pageWith(doc, { frame: 'flat' })],
-    ['a composition', (doc) => pageWith(doc, { composition: 'a' })],
-    ['a scene id', (doc) => pageWith(doc, { sceneId: 'gift-box' })],
-  ])('refuses a version 3 body that carries %s, a field of version 4', (_label, add) => {
+    ['a frame', (doc) => pageWith(doc, { frame: 'grey' })],
+    ['a scene id', (doc) => pageWith(doc, { sceneId: 'Gift Box' })],
+  ])('refuses a relabelled body whose %s is invalid', (_label, add) => {
     const result = migrate({ ...add(makeDocument()), schemaVersion: 3 });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.code).toBe('INVALID_DOCUMENT');
   });
 });
 
-function pageWith(document: BrandDocument, fields: Partial<Page>): BrandDocument {
+function pageWith(document: BrandDocument, fields: Record<string, unknown>): object {
   return { ...document, pages: document.pages.map((page) => ({ ...page, ...fields })) };
 }
