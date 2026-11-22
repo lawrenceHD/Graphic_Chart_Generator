@@ -80,12 +80,12 @@ describe('finishFor', () => {
   const cards = CATALOGUE[1];
   const tote = CATALOGUE[3];
   const phone = CATALOGUE[2];
-  it('gilds or embosses for luxe, prints for ludique and sobre', () => {
+  it('gilds or embosses for luxe, prints for ludique, imposes nothing for sobre', () => {
     if (cards === undefined) throw new Error('fixture');
     expect(finishFor(cards, 'luxe')).toBe('foil');
     expect(finishFor({ ...cards, finishes: ['emboss', 'print'] }, 'luxe')).toBe('emboss');
     expect(finishFor(cards, 'ludique')).toBe('print');
-    expect(finishFor(cards, 'sobre')).toBe('print');
+    expect(finishFor(cards, 'sobre')).toBeNull();
   });
 
   it('embroiders textile and keeps a screen lit, whatever the mood', () => {
@@ -95,9 +95,8 @@ describe('finishFor', () => {
     expect(finishFor(phone, 'luxe')).toBe('screen');
   });
 
-  it('only ever picks a finish the scene declares', () => {
-    expect(finishFor(scene('sheet', ['any'], 0.5, { finishes: ['deboss'] }), 'ludique')).toBe(
-      'deboss',
-    );
+  it('only ever imposes a finish the scene declares', () => {
+    expect(finishFor(scene('sheet', ['any'], 0.5, { finishes: ['deboss'] }), 'ludique')).toBeNull();
+    expect(finishFor(scene('sheet', ['any'], 0.5, { finishes: ['print'] }), 'luxe')).toBeNull();
   });
 });

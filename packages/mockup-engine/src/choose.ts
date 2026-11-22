@@ -31,7 +31,8 @@ export interface BrandProfile {
 export interface ChosenScene {
   readonly sceneId: string;
   readonly category: SceneCategory;
-  readonly finish: MockupFinish;
+  /** null: no finish is imposed, the art direction picks one by the stock (directScene). */
+  readonly finish: MockupFinish | null;
 }
 
 export interface MockupChoice {
@@ -45,18 +46,19 @@ const SHAPE_BONUS = 0.1;
 const WIDE_FRAME = 1.6;
 const SQUARE_FRAME = 1.3;
 
+// A sober brand imposes nothing: the art direction keeps the finish that reads on each stock.
 const PREFERRED: Readonly<Record<FinishMood, readonly MockupFinish[]>> = {
   luxe: ['foil', 'emboss', 'deboss'],
   ludique: ['print', 'flat'],
-  sobre: ['print', 'deboss', 'flat'],
+  sobre: [],
 };
 
 /** A finish the scene declares: textile is embroidered, a screen stays lit, then the mood decides. */
-export function finishFor(scene: CatalogueScene, mood: FinishMood): MockupFinish {
+export function finishFor(scene: CatalogueScene, mood: FinishMood): MockupFinish | null {
   const has = (finish: MockupFinish): boolean => scene.finishes.includes(finish);
   if (scene.materials.includes('fabric') && has('embroidery')) return 'embroidery';
   if (has('screen')) return 'screen';
-  return PREFERRED[mood].find(has) ?? scene.finishes[0] ?? 'print';
+  return PREFERRED[mood].find(has) ?? null;
 }
 
 function shapeFits(scene: CatalogueScene, logo: LogoShape): boolean {

@@ -65,7 +65,17 @@ scène une seule fois.
 2. Score = affinité (+ 0,15 si la scène nomme l'univers) + 0,1 si le cadre du logo de la scène convient à sa forme
    (cadre large pour un wordmark, cadre carré pour un emblème).
 3. Finition : textile → `embroidery` ; écran → `screen` ; luxe → `foil`, puis `emboss`, `deboss` ; ludique →
-   `print` ; sobre → `print`, puis `deboss`. Toujours une finition que la scène déclare.
+   `print` ; sobre → aucune finition imposée (`null` : la direction artistique `directScene` garde celle qui se lit
+   sur le support). Jamais une finition que la scène ne déclare pas.
+4. Pages : chaque page mockup reçoit 3 scènes jamais vues sur une page précédente, d'abord celles de la
+   catégorie de sa section (emballage → `packaging`, enseigne → `signage`…), puis les meilleures restantes.
+   Moins de 3 scènes neuves : la page dit que la bibliothèque n'a pas encore de mise en situation.
+
+Univers lu dans `BrandView` : libellé d'activité (`sector`, issu de la lecture du logo) puis brief. La clé de
+secteur `REFERENCE_SECTORS` est prise en premier quand elle est fournie (`SECTOR_UNIVERSE`). Humeur : `luxe` pour
+l'univers `luxury` ou un ton formel (formal-casual ≤ 30) et sérieux (serious-playful ≤ 40), `ludique` si
+serious-playful ≥ 60, sinon `sobre`. Forme du logo : rapport largeur/hauteur de la taille minimale mesurée
+(`rules.versions.full`), ≥ 1,8 large, ≤ 1,25 carré.
 
 ## 4. Repli si aucun univers
 
