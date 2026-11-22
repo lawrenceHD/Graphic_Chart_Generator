@@ -3,8 +3,8 @@ import { hexToRgb } from './color.js';
 // Boundary of the plugin: the DTCG file the studio exports (`dtcgTokens()`, apps/web) and the logo SVG,
 // both picked by the designer, so untrusted. Hand-written guards stand in for Zod, which this package
 // cannot resolve without a workspace entry (see P-005 §8).
-export const MAX_TOKENS_BYTES = 1_000_000;
-export const MAX_LOGO_BYTES = 2_000_000;
+export const MAX_TOKENS_CHARS = 1_000_000;
+export const MAX_LOGO_CHARS = 500_000;
 const MAX_COLORS = 32;
 const MAX_NAME = 80;
 const KEY = /^[a-z0-9][a-z0-9-]{0,39}$/u;
@@ -19,7 +19,8 @@ export type CharterError =
   | 'COLOR_INVALID'
   | 'FONT_MISSING'
   | 'LOGO_TOO_LARGE'
-  | 'LOGO_NOT_SVG';
+  | 'LOGO_NOT_SVG'
+  | 'LOGO_UNSAFE';
 
 export interface CharterColor {
   readonly key: string;
@@ -106,20 +107,35 @@ function readLogoRules(group: unknown): { clearSpace: number | null; minSizePx: 
 
 function readLogo(svg: string | null): Result<string | null, CharterError> {
   if (svg === null) return { ok: true, value: null };
-  if (svg.length > MAX_LOGO_BYTES) return fail('LOGO_TOO_LARGE');
+  if (svg.length > MAX_LOGO_CHARS) return fail('LOGO_TOO_LARGE');
   // The root element must be <svg>, after an optional XML prolog, comments or doctype.
   const body = svg.replace(
     /^﻿?\s*(?:<\?xml[^>]*\?>\s*|<!--[\s\S]*?-->\s*|<!DOCTYPE[^>]*>\s*)*/iu,
     '',
   );
+  if (!isSafeSvg(svg)) return fail('LOGO_UNSAFE');
   return /^<svg[\s>]/iu.test(body) ? { ok: true, value: svg } : fail('LOGO_NOT_SVG');
+}
+
+// A logo needs none of these: scripts, embedded HTML, XML entities (expansion attacks) or links that
+// leave the file. Refused outright rather than cleaned, the studio export never contains them.
+const FORBIDDEN_MARKUP = /<(?:script|foreignObject)[\s/>]|<!ENTITY/iu;
+const HREF = /(?:^|[\s"'/])(?:[\w.-]+:)?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/giu;
+
+function isSafeSvg(svg: string): boolean {
+  if (FORBIDDEN_MARKUP.test(svg)) return false;
+  for (const match of svg.matchAll(HREF)) {
+    const target = (match[1] ?? match[2] ?? match[3] ?? '').trim();
+    if (!target.startsWith('#')) return false;
+  }
+  return true;
 }
 
 export function parseCharter(
   tokensText: string,
   logoSvg: string | null,
 ): Result<Charter, CharterError> {
-  if (tokensText.length > MAX_TOKENS_BYTES) return fail('TOKENS_TOO_LARGE');
+  if (tokensText.length > MAX_TOKENS_CHARS) return fail('TOKENS_TOO_LARGE');
   let data: unknown;
   try {
     // Editors on Windows often save with a byte order mark, which JSON.parse refuses.

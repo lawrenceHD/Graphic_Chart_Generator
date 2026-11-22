@@ -24,6 +24,7 @@ const SHEET_HEIGHT = 794;
 const SHEET_GAP = 120;
 const SWATCH = { width: 160, height: 120 };
 const WHITE: RGB = { r: 1, g: 1, b: 1 };
+const MAX_DETAIL = 200;
 
 function autoLayout(frame: FrameNode, direction: 'HORIZONTAL' | 'VERTICAL', gap: number): void {
   frame.layoutMode = direction;
@@ -53,9 +54,11 @@ function logoNode(sheet: Sheet): FrameNode | null {
     const node = sheet.api.createNodeFromSvg(svg);
     node.name = sheet.context.labels.logo;
     return node;
-  } catch {
-    // Figma's parser refused the file: the rest of the charter is still worth writing.
-    sheet.log.warn({ code: 'LOGO_INVALID', detail: '' });
+  } catch (error) {
+    // Figma's parser refused the file: the rest of the charter is still worth writing, and the
+    // designer sees the parser's reason.
+    const detail = error instanceof Error ? error.message.slice(0, MAX_DETAIL) : '';
+    sheet.log.warn({ code: 'LOGO_INVALID', detail });
     return null;
   }
 }

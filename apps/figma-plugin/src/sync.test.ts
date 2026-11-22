@@ -110,7 +110,33 @@ describe('syncCharter', () => {
     const broken = fakeFigma();
     broken.invalidSvg.add(LOGO_SVG);
     const invalid = await syncCharter(broken, charter(), 'fr');
-    expect(invalid.warnings).toEqual([{ code: 'LOGO_INVALID', detail: '' }]);
+    expect(invalid.warnings).toEqual([{ code: 'LOGO_INVALID', detail: 'invalid svg' }]);
+  });
+
+  it('truncates the parser message of an unreadable logo', async () => {
+    const api = fakeFigma();
+    api.invalidSvg.add(LOGO_SVG);
+    api.svgError = 'x'.repeat(500);
+    const report = await syncCharter(api, charter(), 'fr');
+    expect(report.warnings[0]?.detail).toHaveLength(200);
+  });
+
+  it('completes a rerun after a run that failed midway, without duplicates', async () => {
+    const api = fakeFigma();
+    api.missingFonts.add('Fraunces');
+    api.missingFonts.add('Inter');
+    await expect(syncCharter(api, charter(), 'fr')).rejects.toThrow(/could be loaded/u);
+    expect(api.paintStyles).toHaveLength(7);
+    expect(api.root.children).toHaveLength(1);
+
+    api.missingFonts.clear();
+    const rerun = await syncCharter(api, charter(), 'fr');
+    expect(rerun.warnings).toEqual([]);
+    expect(api.paintStyles).toHaveLength(7);
+    expect(api.collections).toHaveLength(1);
+    expect(api.textStyles).toHaveLength(2);
+    expect(api.root.children).toHaveLength(2);
+    expect(chartaPage(api).children).toHaveLength(4);
   });
 
   it('updates in place on a second run instead of duplicating', async () => {

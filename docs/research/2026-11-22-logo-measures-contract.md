@@ -24,13 +24,14 @@ Toutes les longueurs sont des fractions sans unité ; les boîtes sont normalis�
 - `kind` : `'circle' | 'quarter-circle' | 'half-circle' | 'square' | 'triangle' | 'arc' | 'silhouette'` (primitive si écart d'aire < 8 %, sinon `silhouette`).
 - `closed` : booléen (primitive fermée : le folio s'y loge, la photo s'y masque).
 - `box` (facultatif) : boîte de la composante d'origine, normalisée dans la boîte du logo.
+- `path` (facultatif) : chemin SVG de la forme, normalisé dans une boîte de 100 (`keyShape.path`), 2 000 caractères au plus, commandes et nombres seulement.
 
 Boîte normalisée : `{ x, y, width, height }`, chaque valeur dans [0, 1], `x + width <= 1`, `y + height <= 1`, `width > 0`, `height > 0`.
 
 ## Classes dérivées (fonctions pures, contracts)
 
 - `ratioClass(ratio)` : `'tall'` < 0,8 ; `'square'` 0,8 à < 1,6 ; `'wide'` 1,6 à 3,5 ; `'banner'` > 3,5.
-- `densityClass(inkDensity)` : `'light'` < 0,22 ; `'dense'` > 0,45 ; `'medium'` sinon.
+- `densityClass(inkDensity)` : `'light'` < 0,30 ; `'dense'` > 0,55 ; `'medium'` sinon (calibrés sur 79 logos réels).
 - `resolveLogoMeasures(input?: unknown)` : valide par Zod, remplit les défauts ; une entrée invalide donne les défauts complets (jamais d'exception) et `defaulted: true`.
 
 Seuils non calibrés sur `apps/web/public/corpus-logos/` (spec §7).

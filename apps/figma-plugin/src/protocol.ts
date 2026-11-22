@@ -1,4 +1,4 @@
-import { MAX_LOGO_BYTES, MAX_TOKENS_BYTES } from './charter.js';
+import { MAX_LOGO_CHARS, MAX_TOKENS_CHARS } from './charter.js';
 
 // Messages between the plugin iframe (ui.ts) and the sandbox (code.ts). The sandbox checks every message:
 // the iframe is the less trusted side.
@@ -36,13 +36,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const isLocale = (value: unknown): value is Locale => value === 'fr' || value === 'en';
 
+/**
+ * Checked in the iframe before `file.text()`, so a huge file is never read. UTF-8 spends at most
+ * 3 bytes per UTF-16 code unit: a larger file cannot fit `maxChars`. The sandbox checks the exact length.
+ */
+export const isFileTooLarge = (bytes: number, maxChars: number): boolean => bytes > maxChars * 3;
+
 export function parseUiMessage(raw: unknown): UiMessage | null {
   if (!isRecord(raw)) return null;
   if (raw.type === 'close') return { type: 'close' };
   if (raw.type !== 'sync') return null;
   const { tokens, logo, locale } = raw;
-  if (typeof tokens !== 'string' || tokens.length > MAX_TOKENS_BYTES) return null;
-  if (logo !== null && (typeof logo !== 'string' || logo.length > MAX_LOGO_BYTES)) return null;
+  if (typeof tokens !== 'string' || tokens.length > MAX_TOKENS_CHARS) return null;
+  if (logo !== null && (typeof logo !== 'string' || logo.length > MAX_LOGO_CHARS)) return null;
   if (!isLocale(locale)) return null;
   return { type: 'sync', tokens, logo, locale };
 }
