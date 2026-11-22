@@ -1,0 +1,35 @@
+{
+  "id": "gym-bag",
+  "universes": ["sport"],
+  "affinity": 0.9,
+  "schemaVersion": 2,
+  "category": "apparel",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "bag",
+      "quad": [
+        [805, 520],
+        [1105, 520],
+        [1105, 800],
+        [805, 800]
+      ],
+      "logoBox": {
+        "aspect": 1.071,
+        "fit": "contain",
+        "paddingRatio": 0.2
+      },
+      "baseTint": [0.847, 0.847, 0.843],
+      "light": {
+        "direction": [0.0, -0.3987, 0.9171]
+      },
+      "finishes": ["print", "embroidery"],
+      "mask": "mask-bag.png",
+      "material": "fabric",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

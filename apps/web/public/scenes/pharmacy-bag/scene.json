@@ -1,0 +1,35 @@
+{
+  "id": "pharmacy-bag",
+  "universes": ["health"],
+  "affinity": 1,
+  "schemaVersion": 2,
+  "category": "packaging",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "bag",
+      "quad": [
+        [664, 132],
+        [1255, 130],
+        [1253, 955],
+        [658, 951]
+      ],
+      "logoBox": {
+        "aspect": 0.721,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.898, 0.906, 0.918],
+      "light": {
+        "direction": [0.0, -0.3987, 0.9171]
+      },
+      "finishes": ["print"],
+      "mask": "mask-bag.png",
+      "material": "paper",
+      "paint": ["primary", "neutralLight"]
+    }
+  ]
+}

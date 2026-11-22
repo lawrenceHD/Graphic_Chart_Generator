@@ -1,0 +1,90 @@
+{
+  "common": "The whole object is plain matte white, uniform, unprinted, so that it can be recoloured to any brand colour; every printable surface is completely blank, with no text, no letters, no numbers, no logo, no pattern, no label, no watermark; the whole object is fully visible inside the frame. Pinterest-grade branding mockup photograph, premium editorial art direction, true-to-life materials, physically accurate soft shadows, sharp focus on the blank object.",
+  "scenes": [
+    {
+      "id": "hoodie-hanger",
+      "model": "high",
+      "prompt": "A blank plain matte white heavyweight cotton hoodie on a wooden hanger hanging against a raw grey concrete wall, the front of the hoodie seen straight on and flat, hood resting behind the shoulders, soft side light, minimal tech startup merchandise photography, no people, no hands."
+    },
+    {
+      "id": "conference-badge",
+      "model": "high",
+      "prompt": "A blank plain matte white rectangular conference badge card in portrait orientation with a flat white woven lanyard strap, lying flat on a dark graphite desk next to a closed laptop corner and a coffee cup, soft overhead light, top-down view, the whole card visible, tech event branding mockup, no people, no hands."
+    },
+    {
+      "id": "rope-bag-tissue",
+      "model": "high",
+      "prompt": "A blank plain matte white rigid luxury shopping bag with white cotton rope handles, standing upright on a polished travertine plinth, folded white tissue paper rising from the top of the bag, warm raking side light with a soft long shadow, the large flat front panel seen almost straight on, high-end boutique branding mockup, no people, no hands."
+    },
+    {
+      "id": "perfume-bottle",
+      "model": "high",
+      "prompt": "A rectangular flat-sided perfume bottle in opaque matte white glass with a white cap, standing on a pale stone pedestal beside a dried flower stem, its large flat front face seen straight on, soft warm studio light, elegant luxury fragrance branding mockup, no people, no hands."
+    },
+    {
+      "id": "hang-tag-knit",
+      "model": "high",
+      "prompt": "A blank plain matte white rectangular cardboard clothing hang tag with a small metal eyelet and a thin black cord, lying flat on a folded khaki wool knit sweater, hard sunlight filtered through leaves casting dappled shadows, close-up top-down view, the whole tag visible, fashion label branding mockup, no people, no hands."
+    },
+    {
+      "id": "tshirt-back",
+      "model": "high",
+      "prompt": "A person seen from behind wearing a blank plain matte white oversized cotton t-shirt, the large flat back of the t-shirt filling the centre of the frame, head and face out of frame, standing against a raw concrete wall with hard side light and curtain shadows, streetwear fashion branding photograph."
+    },
+    {
+      "id": "cosmetic-tube",
+      "model": "high",
+      "prompt": "A blank plain matte white cosmetic squeeze tube lying flat next to its blank plain matte white rectangular box, on a smooth pale beige stone surface with soft shadow of a palm leaf, top-down view, both objects fully visible, clean skincare branding flat lay, no people, no hands."
+    },
+    {
+      "id": "pharmacy-bag",
+      "model": "high",
+      "prompt": "A blank plain matte white paper pharmacy bag with a folded top, standing upright on a clean light pharmacy counter with soft blurred shelves in the background, bright diffused clinical light, the flat front panel seen straight on, healthcare branding mockup, no people, no hands."
+    },
+    {
+      "id": "hard-hat",
+      "model": "high",
+      "prompt": "A blank plain matte white construction safety hard hat resting on a raw concrete block beside a folded yellow measuring tape and safety gloves, no paper, no drawings, blurred building site behind, the front of the helmet facing the camera, warm daylight, construction company branding mockup, no people, no hands."
+    },
+    {
+      "id": "for-sale-sign",
+      "model": "high",
+      "prompt": "A blank plain matte white rectangular real estate sign panel hanging from a white wooden post in the front lawn of a modern house, soft blurred house facade and greenery behind, golden afternoon light, the flat panel seen straight on, real estate branding mockup, no people, no hands."
+    },
+    {
+      "id": "water-bottle",
+      "model": "high",
+      "prompt": "A blank plain matte white powder-coated stainless steel sports water bottle with a white cap, standing on a wooden gym bench next to a rolled towel, soft daylight from a large window, front view, the whole bottle visible, fitness branding mockup, no people, no hands."
+    },
+    {
+      "id": "gym-bag",
+      "model": "high",
+      "prompt": "A blank plain matte white canvas duffel sports bag with white handles, resting on a light wooden bench in a bright minimalist gym locker room, the long flat side of the bag facing the camera, soft diffused light, sport branding mockup, no people, no hands."
+    },
+    {
+      "id": "luggage-tag",
+      "model": "high",
+      "prompt": "A blank plain matte white rectangular leather luggage tag with a white strap, attached to the handle of a cognac leather suitcase, the flat face of the tag seen almost straight on, warm airport window light, travel branding mockup close-up, no people, no hands."
+    },
+    {
+      "id": "hotel-key-card",
+      "model": "high",
+      "prompt": "A single blank plain matte white rectangular plastic hotel key card with rounded corners, the size of a credit card, lying flat on a dark walnut bedside table next to a small brass key ring and a folded linen napkin, warm evening light, top-down view, the whole card fully visible, hospitality branding mockup, no people, no hands."
+    },
+    {
+      "id": "event-ticket",
+      "model": "high",
+      "prompt": "A blank plain matte white rectangular event ticket with a perforated stub, lying flat on a dark charcoal felt surface with soft colourful stage light bokeh at the edge, top-down view, the whole ticket visible, concert and culture branding mockup, no people, no hands."
+    },
+    {
+      "id": "bank-card",
+      "model": "high",
+      "prompt": "A blank plain matte white credit card with rounded corners and no chip, lying flat at a slight angle on a dark polished black marble surface, cool soft light with a subtle reflection, top-down view, the whole card visible, fintech branding mockup, no people, no hands."
+    },
+    {
+      "id": "kids-backpack",
+      "model": "high",
+      "prompt": "A blank plain matte white children's backpack with a large flat front pocket, hanging on a wooden peg against a soft pastel yellow wall in a bright playroom, the front seen straight on, cheerful soft daylight, kids brand mockup, no people, no hands."
+    }
+  ]
+}

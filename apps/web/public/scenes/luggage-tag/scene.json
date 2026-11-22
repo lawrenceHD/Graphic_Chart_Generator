@@ -1,0 +1,35 @@
+{
+  "id": "luggage-tag",
+  "universes": ["travel", "hospitality", "luxury"],
+  "affinity": 0.9,
+  "schemaVersion": 2,
+  "category": "generic",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "tag",
+      "quad": [
+        [768, 390],
+        [1073, 356],
+        [1147, 889],
+        [840, 927]
+      ],
+      "logoBox": {
+        "aspect": 0.571,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.933, 0.918, 0.875],
+      "light": {
+        "direction": [0.499, -0.499, 0.7085]
+      },
+      "finishes": ["deboss", "foil", "print"],
+      "mask": "mask-tag.png",
+      "material": "card",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

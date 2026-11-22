@@ -1,0 +1,221 @@
+{
+  "universes-note": "universes and affinity follow docs/research/2026-11-22-scene-universes.md; scene.json carries them at its root (copied from here after package.py).",
+  "scenes": {
+    "hoodie-hanger": {
+      "category": "apparel",
+      "universes": ["tech", "fashion", "sport", "education"],
+      "affinity": 0.8,
+      "light": [-0.5, -0.3, 0.81],
+      "surfaces": {
+        "hoodie": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["embroidery", "print"],
+          "padding": 0.18
+        }
+      }
+    },
+    "conference-badge": {
+      "category": "stationery",
+      "universes": ["tech", "culture", "education", "any"],
+      "affinity": 0.7,
+      "light": [0, -0.3, 0.95],
+      "surfaces": {
+        "badge": {
+          "material": "card",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["print"],
+          "padding": 0.22
+        }
+      }
+    },
+    "rope-bag-tissue": {
+      "category": "packaging",
+      "universes": ["luxury", "fashion", "beauty", "retail"],
+      "affinity": 0.9,
+      "light": [0.5, -0.4, 0.77],
+      "surfaces": {
+        "bag": {
+          "material": "paper",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["foil", "print", "emboss"],
+          "padding": 0.18
+        }
+      }
+    },
+    "perfume-bottle": {
+      "category": "packaging",
+      "universes": ["luxury", "beauty"],
+      "affinity": 1,
+      "light": [-0.4, -0.4, 0.82],
+      "surfaces": {
+        "bottle": {
+          "material": "ceramic",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["foil", "print", "engrave"],
+          "padding": 0.26
+        }
+      }
+    },
+    "hang-tag-knit": {
+      "category": "apparel",
+      "universes": ["fashion", "retail", "luxury"],
+      "affinity": 1,
+      "light": [0.4, -0.5, 0.77],
+      "surfaces": {
+        "tag": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.24
+        }
+      }
+    },
+    "tshirt-back": {
+      "category": "apparel",
+      "universes": ["fashion", "sport", "culture"],
+      "affinity": 0.9,
+      "light": [0.5, -0.3, 0.81],
+      "surfaces": {
+        "shirt": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.16
+        }
+      }
+    },
+    "cosmetic-tube": {
+      "category": "packaging",
+      "universes": ["beauty", "health"],
+      "affinity": 1,
+      "light": [-0.5, -0.5, 0.71],
+      "surfaces": {
+        "tube": {
+          "material": "paper",
+          "paint": ["primary", "neutralLight", "accent"],
+          "finishes": ["print", "foil"],
+          "padding": 0.24
+        },
+        "box": {
+          "material": "card",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.24
+        }
+      }
+    },
+    "pharmacy-bag": {
+      "category": "packaging",
+      "universes": ["health"],
+      "affinity": 1,
+      "light": [0, -0.4, 0.92],
+      "surfaces": {
+        "bag": {
+          "material": "paper",
+          "paint": ["primary", "neutralLight"],
+          "finishes": ["print"],
+          "padding": 0.24
+        }
+      }
+    },
+    "for-sale-sign": {
+      "category": "signage",
+      "universes": ["real-estate"],
+      "affinity": 1,
+      "light": [0.5, -0.4, 0.77],
+      "surfaces": {
+        "sign": {
+          "material": "wood",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "engrave"],
+          "padding": 0.18
+        }
+      }
+    },
+    "water-bottle": {
+      "category": "generic",
+      "universes": ["sport", "tech"],
+      "affinity": 0.8,
+      "light": [0.5, -0.3, 0.81],
+      "surfaces": {
+        "bottle": {
+          "material": "metal",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "engrave"],
+          "padding": 0.16
+        }
+      }
+    },
+    "gym-bag": {
+      "category": "apparel",
+      "universes": ["sport"],
+      "affinity": 0.9,
+      "light": [0, -0.4, 0.92],
+      "surfaces": {
+        "bag": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.2
+        }
+      }
+    },
+    "luggage-tag": {
+      "category": "generic",
+      "universes": ["travel", "hospitality", "luxury"],
+      "affinity": 0.9,
+      "light": [0.5, -0.5, 0.71],
+      "surfaces": {
+        "tag": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["deboss", "foil", "print"],
+          "padding": 0.24
+        }
+      }
+    },
+    "event-ticket": {
+      "category": "stationery",
+      "universes": ["culture", "travel", "sport"],
+      "affinity": 0.9,
+      "light": [-0.3, -0.4, 0.87],
+      "surfaces": {
+        "ticket": {
+          "material": "card",
+          "paint": ["primary", "accent", "neutralLight"],
+          "finishes": ["print", "foil"],
+          "padding": 0.24
+        }
+      }
+    },
+    "bank-card": {
+      "category": "stationery",
+      "universes": ["finance", "tech"],
+      "affinity": 1,
+      "light": [-0.4, -0.5, 0.77],
+      "surfaces": {
+        "card": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "accent"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.26
+        }
+      }
+    },
+    "kids-backpack": {
+      "category": "apparel",
+      "universes": ["kids", "education"],
+      "affinity": 1,
+      "light": [-0.4, -0.4, 0.82],
+      "surfaces": {
+        "backpack": {
+          "material": "fabric",
+          "paint": ["primary", "accent", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.2
+        }
+      }
+    }
+  }
+}

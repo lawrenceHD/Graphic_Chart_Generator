@@ -1,0 +1,35 @@
+{
+  "id": "perfume-bottle",
+  "universes": ["luxury", "beauty"],
+  "affinity": 1,
+  "schemaVersion": 2,
+  "category": "packaging",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "bottle",
+      "quad": [
+        [730, 304],
+        [1177, 300],
+        [1183, 907],
+        [736, 915]
+      ],
+      "logoBox": {
+        "aspect": 0.734,
+        "fit": "contain",
+        "paddingRatio": 0.26
+      },
+      "baseTint": [0.808, 0.761, 0.71],
+      "light": {
+        "direction": [-0.4015, -0.4015, 0.8231]
+      },
+      "finishes": ["foil", "print", "engrave"],
+      "mask": "mask-bottle.png",
+      "material": "ceramic",
+      "paint": ["primary", "neutralLight", "neutralDark"]
+    }
+  ]
+}

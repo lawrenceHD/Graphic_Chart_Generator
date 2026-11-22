@@ -1,0 +1,35 @@
+{
+  "id": "kids-backpack",
+  "universes": ["kids", "education"],
+  "affinity": 1,
+  "schemaVersion": 2,
+  "category": "apparel",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "backpack",
+      "quad": [
+        [690, 775],
+        [1225, 775],
+        [1225, 985],
+        [690, 985]
+      ],
+      "logoBox": {
+        "aspect": 2.548,
+        "fit": "contain",
+        "paddingRatio": 0.2
+      },
+      "baseTint": [0.859, 0.859, 0.867],
+      "light": {
+        "direction": [-0.4015, -0.4015, 0.8231]
+      },
+      "finishes": ["print", "embroidery"],
+      "mask": "mask-backpack.png",
+      "material": "fabric",
+      "paint": ["primary", "accent", "neutralLight"]
+    }
+  ]
+}
