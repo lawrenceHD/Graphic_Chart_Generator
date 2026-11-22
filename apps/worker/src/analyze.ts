@@ -19,7 +19,9 @@ import { composeInitialDocument, CURRENT_SCHEMA_VERSION } from '@app/document';
 import { err, ok, uuidV7, type Result } from '@app/kernel';
 import {
   measureLogo,
+  measureLogoShape,
   monochromeVariant,
+  toLogoMeasures,
   STRUCTURE_THRESHOLD,
   vectorizeRaster,
   type MonoTarget,
@@ -386,9 +388,20 @@ async function logoRules(deps: AnalyzeDeps, logo: Asset, bytes: Uint8Array) {
     svg = traced.ok ? traced.value : null;
   }
   if (svg === null) return undefined;
-  const measured = await measureLogo(new TextDecoder().decode(svg), deps.rasterizer);
+  const text = new TextDecoder().decode(svg);
+  const measured = await measureLogo(text, deps.rasterizer);
   if (!measured.ok) return undefined;
-  return rulesOf(measured.value);
+  // ADR-049: the shape of the logo drives the signature charter. One it cannot read is left out: the
+  // document then applies its stated defaults and says so.
+  const { bbox, symbol, clearSpace } = measured.value;
+  const shape = await measureLogoShape(text, deps.rasterizer, symbol);
+  const measures = shape.ok
+    ? toLogoMeasures(shape.value, bbox, clearSpace.source === 'element' ? clearSpace.x : undefined)
+    : undefined;
+  return {
+    rules: rulesOf(measured.value),
+    ...(measures?.ok === true ? { measures: measures.value } : {}),
+  };
 }
 
 async function composeDocument(
@@ -412,7 +425,7 @@ async function composeDocument(
   if (!language.success) return err('LANGUAGE_UNSUPPORTED');
   const refs = await variantRefs(deps, logo);
   if (!refs.ok) return refs;
-  const rules = await logoRules(deps, logo, bytes);
+  const measuredLogo = await logoRules(deps, logo, bytes);
   // A raster upload on an opaque background is shown cut out: its traced drawing has no background.
   const opaque =
     logo.mime !== SVG && StoredClusters.safeParse(fresh?.meta).data?.palette.background;
@@ -453,7 +466,8 @@ async function composeDocument(
   const extraWarnings = others.map((code) => stepEvent(COMPOSE_STEP, 'done', code));
   const document = composeInitialDocument(
     {
-      ...(rules === undefined ? {} : { logoRules: rules }),
+      ...(measuredLogo === undefined ? {} : { logoRules: measuredLogo.rules }),
+      ...(measuredLogo?.measures === undefined ? {} : { logoMeasures: measuredLogo.measures }),
       ...(brand === undefined ? {} : { brand }),
       brandName: project.title,
       language: language.data,
