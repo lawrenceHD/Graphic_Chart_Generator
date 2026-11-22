@@ -1,5 +1,7 @@
 {
   "id": "storefront-sign",
+  "universes": ["restaurant", "craft-food", "retail", "beauty", "fashion", "health"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "signage",
   "size": {

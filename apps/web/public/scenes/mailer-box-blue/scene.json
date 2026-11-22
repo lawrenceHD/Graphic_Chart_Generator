@@ -1,5 +1,7 @@
 {
   "id": "mailer-box-blue",
+  "universes": ["retail", "fashion", "beauty", "tech", "kids", "sport"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

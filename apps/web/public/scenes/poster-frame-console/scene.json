@@ -1,5 +1,7 @@
 {
   "id": "poster-frame-console",
+  "universes": ["culture", "real-estate", "any"],
+  "affinity": 0.6,
   "schemaVersion": 2,
   "category": "generic",
   "size": {

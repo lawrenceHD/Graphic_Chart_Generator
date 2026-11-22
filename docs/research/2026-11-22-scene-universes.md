@@ -16,11 +16,13 @@
 }
 ```
 
-- `universes` : tableau de 1 à 6 identifiants **uniques** pris dans la liste du §2, **ou** exactement `["any"]`.
-  - `["any"]` = scène neutre, montrable pour toute marque (papeterie, numérique, affiche générique). `any` ne se
-    combine avec aucun autre identifiant.
-  - Une scène de catégorie `hospitality` (menu, serviette, marque-place, objets de table) ne peut **jamais** être
-    `any` : elle ne nomme que les univers où elle a un sens (`restaurant`, `craft-food`, `hospitality`).
+- `universes` : tableau non vide d'identifiants **uniques** pris dans la liste du §2, plus éventuellement `"any"`.
+  - Les univers nommés sont ceux où l'objet est **emblématique** (bonus de score).
+  - `"any"` = la scène peut aussi être montrée à une marque de tout autre univers (papeterie, numérique, affiche
+    générique). `["any"]` seul = scène neutre ; `["tech", "any"]` = emblématique en tech, neutre ailleurs.
+  - Une scène de catégorie `hospitality` (menu, serviette, marque-place, objets de table) ne porte **jamais**
+    `any` et ne nomme que `restaurant`, `craft-food` ou `hospitality` (refusé par le schéma).
+  - Les scènes PSD (schéma 3) peuvent porter aussi `category` (mêmes valeurs que les scènes photo).
   - Ne mettre un univers que si l'objet y existe vraiment (un menu n'existe pas chez un voyagiste).
 - `affinity` : nombre de 0 à 1 (deux décimales suffisent). Force avec laquelle la scène parle de ses univers :
   1 = l'objet emblématique (menu pour un restaurant), 0,5 = plausible, 0,2 = de remplissage. Elle ordonne les

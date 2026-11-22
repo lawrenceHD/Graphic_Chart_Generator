@@ -1,5 +1,7 @@
 {
   "id": "gift-box",
+  "universes": ["luxury", "beauty", "fashion", "craft-food", "retail", "kids"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

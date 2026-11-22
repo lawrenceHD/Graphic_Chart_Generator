@@ -1,5 +1,7 @@
 {
   "id": "tote-terracotta",
+  "universes": ["fashion", "retail", "culture", "education", "travel", "sport"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "apparel",
   "size": {

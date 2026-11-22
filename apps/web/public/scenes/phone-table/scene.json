@@ -1,5 +1,7 @@
 {
   "id": "phone-table",
+  "universes": ["tech", "travel", "retail", "culture", "any"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "digital",
   "size": {
