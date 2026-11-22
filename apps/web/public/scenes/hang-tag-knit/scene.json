@@ -1,0 +1,33 @@
+{
+  "id": "hang-tag-knit",
+  "schemaVersion": 2,
+  "category": "apparel",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "tag",
+      "quad": [
+        [736, 216],
+        [1161, 210],
+        [1195, 937],
+        [752, 947]
+      ],
+      "logoBox": {
+        "aspect": 0.595,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.949, 0.945, 0.945],
+      "light": {
+        "direction": [0.3994, -0.4993, 0.7689]
+      },
+      "finishes": ["print", "foil", "emboss"],
+      "mask": "mask-tag.png",
+      "material": "card",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

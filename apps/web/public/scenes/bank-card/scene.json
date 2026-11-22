@@ -1,0 +1,33 @@
+{
+  "id": "bank-card",
+  "schemaVersion": 2,
+  "category": "stationery",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "card",
+      "quad": [
+        [508, 356],
+        [1329, 230],
+        [1411, 725],
+        [580, 865]
+      ],
+      "logoBox": {
+        "aspect": 1.647,
+        "fit": "contain",
+        "paddingRatio": 0.26
+      },
+      "baseTint": [0.867, 0.886, 0.91],
+      "light": {
+        "direction": [-0.3994, -0.4993, 0.7689]
+      },
+      "finishes": ["print", "foil", "emboss"],
+      "mask": "mask-card.png",
+      "material": "card",
+      "paint": ["primary", "neutralDark", "accent"]
+    }
+  ]
+}

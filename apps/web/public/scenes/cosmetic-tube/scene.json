@@ -1,0 +1,55 @@
+{
+  "id": "cosmetic-tube",
+  "schemaVersion": 2,
+  "category": "packaging",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "tube",
+      "quad": [
+        [644, 206],
+        [891, 206],
+        [847, 887],
+        [684, 889]
+      ],
+      "logoBox": {
+        "aspect": 0.3,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.933, 0.933, 0.925],
+      "light": {
+        "direction": [-0.499, -0.499, 0.7085]
+      },
+      "finishes": ["print", "foil"],
+      "mask": "mask-tube.png",
+      "material": "paper",
+      "paint": ["primary", "neutralLight", "accent"]
+    },
+    {
+      "id": "box",
+      "quad": [
+        [1020, 200],
+        [1311, 200],
+        [1315, 889],
+        [1022, 893]
+      ],
+      "logoBox": {
+        "aspect": 0.423,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.902, 0.902, 0.898],
+      "light": {
+        "direction": [-0.499, -0.499, 0.7085]
+      },
+      "finishes": ["print", "foil", "emboss"],
+      "mask": "mask-box.png",
+      "material": "card",
+      "paint": ["primary", "neutralLight", "neutralDark"]
+    }
+  ]
+}

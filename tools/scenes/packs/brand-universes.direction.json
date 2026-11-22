@@ -1,0 +1,206 @@
+{
+  "universes-note": "universes: provisional kebab-case ids from the 2026-11-22 sector taxonomy (lot-4 §b); the scene.json schema is strict, so the tag lives here until the universes contract lands.",
+  "scenes": {
+    "hoodie-hanger": {
+      "category": "apparel",
+      "universes": ["tech-saas", "mode"],
+      "light": [-0.5, -0.3, 0.81],
+      "surfaces": {
+        "hoodie": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["embroidery", "print"],
+          "padding": 0.18
+        }
+      }
+    },
+    "conference-badge": {
+      "category": "stationery",
+      "universes": ["tech-saas", "culture"],
+      "light": [0, -0.3, 0.95],
+      "surfaces": {
+        "badge": {
+          "material": "card",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["print"],
+          "padding": 0.22
+        }
+      }
+    },
+    "rope-bag-tissue": {
+      "category": "packaging",
+      "universes": ["luxe", "mode", "beaute"],
+      "light": [0.5, -0.4, 0.77],
+      "surfaces": {
+        "bag": {
+          "material": "paper",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["foil", "print", "emboss"],
+          "padding": 0.18
+        }
+      }
+    },
+    "perfume-bottle": {
+      "category": "packaging",
+      "universes": ["luxe", "beaute"],
+      "light": [-0.4, -0.4, 0.82],
+      "surfaces": {
+        "bottle": {
+          "material": "ceramic",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["foil", "print", "engrave"],
+          "padding": 0.26
+        }
+      }
+    },
+    "hang-tag-knit": {
+      "category": "apparel",
+      "universes": ["mode", "luxe"],
+      "light": [0.4, -0.5, 0.77],
+      "surfaces": {
+        "tag": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.24
+        }
+      }
+    },
+    "tshirt-back": {
+      "category": "apparel",
+      "universes": ["mode", "sport", "culture"],
+      "light": [0.5, -0.3, 0.81],
+      "surfaces": {
+        "shirt": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.16
+        }
+      }
+    },
+    "cosmetic-tube": {
+      "category": "packaging",
+      "universes": ["beaute", "sante"],
+      "light": [-0.5, -0.5, 0.71],
+      "surfaces": {
+        "tube": {
+          "material": "paper",
+          "paint": ["primary", "neutralLight", "accent"],
+          "finishes": ["print", "foil"],
+          "padding": 0.24
+        },
+        "box": {
+          "material": "card",
+          "paint": ["primary", "neutralLight", "neutralDark"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.24
+        }
+      }
+    },
+    "pharmacy-bag": {
+      "category": "packaging",
+      "universes": ["sante"],
+      "light": [0, -0.4, 0.92],
+      "surfaces": {
+        "bag": {
+          "material": "paper",
+          "paint": ["primary", "neutralLight"],
+          "finishes": ["print"],
+          "padding": 0.24
+        }
+      }
+    },
+    "for-sale-sign": {
+      "category": "signage",
+      "universes": ["immobilier-btp"],
+      "light": [0.5, -0.4, 0.77],
+      "surfaces": {
+        "sign": {
+          "material": "wood",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "engrave"],
+          "padding": 0.18
+        }
+      }
+    },
+    "water-bottle": {
+      "category": "generic",
+      "universes": ["sport", "tech-saas"],
+      "light": [0.5, -0.3, 0.81],
+      "surfaces": {
+        "bottle": {
+          "material": "metal",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "engrave"],
+          "padding": 0.16
+        }
+      }
+    },
+    "gym-bag": {
+      "category": "apparel",
+      "universes": ["sport"],
+      "light": [0, -0.4, 0.92],
+      "surfaces": {
+        "bag": {
+          "material": "fabric",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.2
+        }
+      }
+    },
+    "luggage-tag": {
+      "category": "generic",
+      "universes": ["hotellerie-voyage", "luxe"],
+      "light": [0.5, -0.5, 0.71],
+      "surfaces": {
+        "tag": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "neutralLight"],
+          "finishes": ["deboss", "foil", "print"],
+          "padding": 0.24
+        }
+      }
+    },
+    "event-ticket": {
+      "category": "stationery",
+      "universes": ["culture"],
+      "light": [-0.3, -0.4, 0.87],
+      "surfaces": {
+        "ticket": {
+          "material": "card",
+          "paint": ["primary", "accent", "neutralLight"],
+          "finishes": ["print", "foil"],
+          "padding": 0.24
+        }
+      }
+    },
+    "bank-card": {
+      "category": "stationery",
+      "universes": ["finance", "tech-saas"],
+      "light": [-0.4, -0.5, 0.77],
+      "surfaces": {
+        "card": {
+          "material": "card",
+          "paint": ["primary", "neutralDark", "accent"],
+          "finishes": ["print", "foil", "emboss"],
+          "padding": 0.26
+        }
+      }
+    },
+    "kids-backpack": {
+      "category": "apparel",
+      "universes": ["enfance", "education"],
+      "light": [-0.4, -0.4, 0.82],
+      "surfaces": {
+        "backpack": {
+          "material": "fabric",
+          "paint": ["primary", "accent", "neutralLight"],
+          "finishes": ["print", "embroidery"],
+          "padding": 0.2
+        }
+      }
+    }
+  }
+}

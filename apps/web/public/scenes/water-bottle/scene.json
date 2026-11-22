@@ -1,0 +1,33 @@
+{
+  "id": "water-bottle",
+  "schemaVersion": 2,
+  "category": "generic",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "bottle",
+      "quad": [
+        [852, 430],
+        [1036, 430],
+        [1036, 790],
+        [852, 790]
+      ],
+      "logoBox": {
+        "aspect": 0.511,
+        "fit": "contain",
+        "paddingRatio": 0.16
+      },
+      "baseTint": [0.612, 0.604, 0.596],
+      "light": {
+        "direction": [0.501, -0.3006, 0.8116]
+      },
+      "finishes": ["print", "engrave"],
+      "mask": "mask-bottle.png",
+      "material": "metal",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

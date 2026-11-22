@@ -1,0 +1,33 @@
+{
+  "id": "tshirt-back",
+  "schemaVersion": 2,
+  "category": "apparel",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "shirt",
+      "quad": [
+        [700, 230],
+        [1220, 230],
+        [1220, 560],
+        [700, 560]
+      ],
+      "logoBox": {
+        "aspect": 1.576,
+        "fit": "contain",
+        "paddingRatio": 0.16
+      },
+      "baseTint": [0.898, 0.894, 0.91],
+      "light": {
+        "direction": [0.501, -0.3006, 0.8116]
+      },
+      "finishes": ["print", "embroidery"],
+      "mask": "mask-shirt.png",
+      "material": "fabric",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

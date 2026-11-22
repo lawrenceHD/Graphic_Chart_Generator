@@ -1,0 +1,33 @@
+{
+  "id": "rope-bag-tissue",
+  "schemaVersion": 2,
+  "category": "packaging",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "bag",
+      "quad": [
+        [700, 640],
+        [1210, 640],
+        [1210, 880],
+        [700, 880]
+      ],
+      "logoBox": {
+        "aspect": 2.125,
+        "fit": "contain",
+        "paddingRatio": 0.18
+      },
+      "baseTint": [0.878, 0.855, 0.82],
+      "light": {
+        "direction": [0.4993, -0.3994, 0.7689]
+      },
+      "finishes": ["foil", "print", "emboss"],
+      "mask": "mask-bag.png",
+      "material": "paper",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

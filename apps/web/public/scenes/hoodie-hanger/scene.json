@@ -1,0 +1,33 @@
+{
+  "id": "hoodie-hanger",
+  "schemaVersion": 2,
+  "category": "apparel",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "hoodie",
+      "quad": [
+        [790, 330],
+        [1150, 330],
+        [1150, 560],
+        [790, 560]
+      ],
+      "logoBox": {
+        "aspect": 1.565,
+        "fit": "contain",
+        "paddingRatio": 0.18
+      },
+      "baseTint": [0.839, 0.784, 0.725],
+      "light": {
+        "direction": [-0.501, -0.3006, 0.8116]
+      },
+      "finishes": ["embroidery", "print"],
+      "mask": "mask-hoodie.png",
+      "material": "fabric",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}
