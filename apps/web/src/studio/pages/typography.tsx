@@ -1,7 +1,15 @@
 'use client';
 
-import { contrastRatio, inkOn } from '../../brand/color';
-import { Measure, PAPER, SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
+import { contrastRatio } from '../../brand/color';
+import {
+  Measure,
+  SheetFrame,
+  inkOf,
+  occurrenceOf,
+  paperOf,
+  u,
+  type SheetContext,
+} from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { typeView, type GlyphSet } from './variant';
@@ -25,7 +33,7 @@ function TypeSheet({
   readonly focus: 'both' | 'headings' | 'text';
 }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const display = view.pairing.display;
   const text = view.pairing.text;
   const sizes: readonly Row[] =
@@ -70,9 +78,8 @@ function TypeSheet({
               fontSize: u(10),
               lineHeight: 0.8,
               color:
-                contrastRatio(view.colors.primary, PAPER) >= 2
-                  ? view.colors.primary
-                  : view.colors.neutralDark,
+                // Large text (AA 3:1) in the primary when it reads on the page's paper.
+                contrastRatio(view.colors.primary, paperOf(context)) >= 3 ? view.colors.primary : ink,
               fontWeight: 700,
               letterSpacing: '-0.03em',
             }}
@@ -160,7 +167,7 @@ function Glyphs({
 }) {
   const { view, words } = context;
   const face = view.pairing[family];
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const glyphs = GLYPHS[set];
   return (
     <SheetFrame

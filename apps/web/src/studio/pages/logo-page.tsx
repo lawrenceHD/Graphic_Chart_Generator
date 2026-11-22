@@ -5,8 +5,10 @@ import {
   LogoImage,
   PAPER,
   SheetFrame,
+  inkOf,
   logoOn,
   occurrenceOf,
+  paperOf,
   u,
   useImageAspect,
   useTintedLogo,
@@ -68,17 +70,20 @@ function useVersions(context: SheetContext): readonly Version[] {
 /** A flat of colour carrying the mark straight on it, its name at the foot in capitals. */
 function Flat({
   background,
+  paper,
   src,
   label,
   logoClass = 'h-[42%] w-[62%]',
 }: {
+  readonly paper: string;
   readonly background: string;
   readonly src: string | null;
   readonly label: string;
   readonly logoClass?: string;
 }) {
   const ink = inkOn(background);
-  const edge = contrastRatio(background, PAPER) < 1.08;
+  // A hairline where the flat would melt into white or into the brand's paper.
+  const edge = contrastRatio(background, PAPER) < 1.08 || contrastRatio(background, paper) < 1.08;
   return (
     <div
       className="relative grid min-h-0 min-w-0 place-items-center overflow-hidden"
@@ -107,7 +112,7 @@ function Hero({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
   const versions = useVersions(context);
   return (
-    <FullPage context={context} field={PAPER} box={{ left: M.side, right: 44 }}>
+    <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 44 }}>
       <div
         className="absolute inset-y-0 left-0"
         style={{ width: '58.3%', background: view.colors.neutralLight }}
@@ -141,6 +146,7 @@ function Hero({ context }: { readonly context: SheetContext }) {
           <Flat
             key={version.key}
             background={version.background}
+            paper={paperOf(context)}
             src={version.src}
             label={version.label}
             logoClass="h-[44%] w-[52%]"
@@ -155,7 +161,7 @@ function Hero({ context }: { readonly context: SheetContext }) {
 function VersionBands({ context }: { readonly context: SheetContext }) {
   const fields = useVersions(context);
   return (
-    <FullPage context={context} field={PAPER}>
+    <FullPage context={context} field={paperOf(context)}>
       <PlacedSlot
         blocks={context.blocks}
         slot="versions"
@@ -173,6 +179,7 @@ function VersionBands({ context }: { readonly context: SheetContext }) {
           <Flat
             key={version.key}
             background={version.background}
+            paper={paperOf(context)}
             src={version.src}
             label={version.label}
             logoClass="h-[34%] w-[64%]"
@@ -189,7 +196,7 @@ function Crop({ context }: { readonly context: SheetContext }) {
   const field = view.colors.primary;
   const icon = view.logo.favicon ?? view.logo.color;
   return (
-    <FullPage context={context} field={PAPER} box={{ left: M.side, right: 46 }}>
+    <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 46 }}>
       <PlacedSlot
         blocks={context.blocks}
         slot="logo"
@@ -260,7 +267,7 @@ function Construction({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
   const measured = useImageAspect(view.logo.color);
   const aspect = typeof measured === 'number' ? measured : 2;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const guide = `color-mix(in oklch, ${view.colors.accent} 70%, ${ink})`;
   const line = { background: guide, position: 'absolute' } as const;
   return (
@@ -302,7 +309,7 @@ function Usages({ context }: { readonly context: SheetContext }) {
     { key: 'accent', background: accent, label: words.logo.onAccent, neutral: false },
   ];
   return (
-    <FullPage context={context} field={PAPER}>
+    <FullPage context={context} field={paperOf(context)}>
       <PlacedSlot
         blocks={context.blocks}
         slot="versions"
@@ -314,6 +321,7 @@ function Usages({ context }: { readonly context: SheetContext }) {
           <Flat
             key={field.key}
             background={field.background}
+            paper={paperOf(context)}
             src={logoOn(view, field.background, field.neutral)}
             label={field.label}
             logoClass="h-[44%] w-[40%]"

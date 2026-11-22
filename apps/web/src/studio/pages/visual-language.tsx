@@ -3,7 +3,7 @@
 import { inkOn } from '../../brand/color';
 import { MotifGrid } from './art/mark';
 import { hairline } from './common';
-import { Label, PAPER, SheetFrame, u, type SheetContext } from './sheet';
+import { Label, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { SECTION_WORDS } from './section-words';
 
 const COLS = 6;
@@ -13,7 +13,7 @@ const ROWS = 4;
 // what is free. Photography and illustration have no data yet: the page says so instead of inventing them.
 export function VisualLanguage({ context }: { readonly context: SheetContext }) {
   const words = SECTION_WORDS[context.view.language].pattern;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const rules = [
     { key: 'fixed', label: words.fixed, text: words.fixedText },
     { key: 'free', label: words.free, text: words.freeText },

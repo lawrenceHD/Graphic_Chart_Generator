@@ -1,5 +1,6 @@
 import { GuidelineSectionSchema, type GuidelineSection, type PageType } from '@app/contracts';
 import { z } from 'zod';
+import { layoutOfPage, type PageLayout } from './layout';
 
 // A page drawn by its guideline section (ADR-035), read from `page.data.section`. Older documents have
 // none: their pages keep the views chosen by rank (variant.ts).
@@ -15,13 +16,27 @@ export interface OutlineEntry {
   readonly type: PageType;
   readonly title: string;
   readonly section: GuidelineSection | null;
+  /** Kind, chapter, frame, composition and scene of the page (ADR-049); absent on an older page. */
+  readonly layout?: PageLayout;
 }
 
 /** The pages of the document in reading order, as the contents page and the renderers read them. */
 export function outlineOf(
-  pages: readonly { readonly type: PageType; readonly title: string; readonly data: unknown }[],
+  pages: readonly (Parameters<typeof layoutOfPage>[0] & {
+    readonly type: PageType;
+    readonly title: string;
+    readonly data: unknown;
+  })[],
 ): readonly OutlineEntry[] {
-  return pages.map(({ type, title, data }) => ({ type, title, section: sectionOfData(data) }));
+  return pages.map((page) => {
+    const layout = layoutOfPage(page);
+    return {
+      type: page.type,
+      title: page.title,
+      section: sectionOfData(page.data),
+      ...(layout === undefined ? {} : { layout }),
+    };
+  });
 }
 
 /**

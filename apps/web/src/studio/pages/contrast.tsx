@@ -3,7 +3,7 @@
 import { Check, Minus, X } from 'lucide-react';
 import { contrastRatio, contrastVerdict, inkOn } from '../../brand/color';
 import { COLOR_ROLES } from '../workspace/brand-view';
-import { Measure, PAPER, SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
+import { Measure, SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { contrastView } from './variant';
@@ -84,7 +84,7 @@ function Pairs({ context }: { readonly context: SheetContext }) {
 
 function Matrix({ context }: { readonly context: SheetContext }) {
   const { words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const swatches = swatchesOf(context);
   const pairs = pairsOf(swatches, 4);
   return (
