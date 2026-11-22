@@ -1,4 +1,9 @@
-import { LogoMeasuresSchema, resolveLogoMeasures } from '@app/contracts';
+import {
+  LANDMARK_PATH_MAX,
+  LandmarkPathSchema,
+  LogoMeasuresSchema,
+  resolveLogoMeasures,
+} from '@app/contracts';
 import { sanitizeSvg } from '@app/svg-engine';
 import { createNodeRasterizer } from '@app/svg-engine/raster';
 import { describe, expect, it } from 'vitest';
@@ -78,6 +83,32 @@ describe('logoMeasures (contract LogoMeasures, ADR-049)', () => {
     if (!fat.ok) throw new Error(fat.error);
     expect(fat.value.strokeWeight).toBeUndefined();
     expect(fat.value.landmark?.box).toEqual({ x: 0, y: 0, width: 1, height: 1 });
+  });
+
+  it('carries the SVG path of the key shape into landmark.path (spec §3.3)', async () => {
+    const shape = await measureLogoShape(lockup, rasterizer);
+    if (!shape.ok) throw new Error(shape.error);
+    const measured = await logoMeasures(lockup, rasterizer);
+    if (!measured.ok) throw new Error(measured.error);
+    expect(measured.value.landmark?.path).toBe(shape.value.keyShape.path);
+    expect(LandmarkPathSchema.safeParse(measured.value.landmark?.path).success).toBe(true);
+  });
+
+  it('omits a key shape path the contract cannot hold, keeping every other measure', async () => {
+    const shape = await measureLogoShape(svgOf('<circle cx="100" cy="50" r="40"/>'), rasterizer);
+    if (!shape.ok) throw new Error(shape.error);
+    const bbox = { x: 60, y: 10, width: 80, height: 80 };
+    const long = 'M0 0'.padEnd(LANDMARK_PATH_MAX + 1, ' ');
+    for (const path of [long, 'M0 0 url(#a)']) {
+      const result = toLogoMeasures(
+        { ...shape.value, keyShape: { ...shape.value.keyShape, path } },
+        bbox,
+        undefined,
+      );
+      if (!result.ok) throw new Error(result.error);
+      expect(result.value.landmark?.path).toBeUndefined();
+      expect(result.value.landmark?.kind).toBe(shape.value.keyShape.kind);
+    }
   });
 
   it('passes the measure errors through', async () => {

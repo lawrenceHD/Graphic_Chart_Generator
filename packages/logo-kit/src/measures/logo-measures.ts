@@ -1,4 +1,5 @@
 import {
+  LandmarkPathSchema,
   LogoMeasuresSchema,
   type LogoMeasures,
   type NormalizedBox,
@@ -40,6 +41,8 @@ export function toLogoMeasures(
   clearSpaceX: number | undefined,
 ): Result<LogoMeasures, LogoMeasuresError> {
   const box = normalised(shape.keyShape.source, bbox);
+  // A path the contract cannot hold (too long, characters outside path data) is omitted, not fatal.
+  const path = LandmarkPathSchema.safeParse(shape.keyShape.path);
   const clearSpace = clearSpaceX === undefined ? undefined : clearSpaceX / bbox.height;
   const candidate: LogoMeasures = {
     ...(shape.aspect > 0 && shape.aspect <= MAX_RATIO ? { ratio: shape.aspect } : {}),
@@ -56,6 +59,7 @@ export function toLogoMeasures(
       // Every primitive is a closed outline; a silhouette may be open (a stroke, an arc of letters).
       closed: shape.keyShape.kind !== 'silhouette',
       ...(box.width > 0 && box.height > 0 ? { box } : {}),
+      ...(path.success ? { path: path.data } : {}),
     },
   };
   const parsed = LogoMeasuresSchema.safeParse(candidate);
