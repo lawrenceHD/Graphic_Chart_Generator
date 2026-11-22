@@ -21,7 +21,8 @@ const ERRORS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     TOKENS_NOT_CHARTA: "Ce JSON n'est pas un export de tokens Charta.",
     COLOR_INVALID: 'Une couleur du fichier est invalide.',
     FONT_MISSING: 'Les polices de titre et de texte manquent dans le fichier.',
-    LOGO_TOO_LARGE: 'Le logo est trop lourd (2 Mo au plus).',
+    LOGO_TOO_LARGE: 'Le logo est trop lourd (500 Ko au plus).',
+    LOGO_UNSAFE: 'Le logo contient du code ou des liens externes : réexportez-le depuis Charta.',
     LOGO_NOT_SVG: "Le logo choisi n'est pas un fichier SVG.",
     SYNC_FAILED: "Figma a refusé une étape de l'import :",
   },
@@ -32,7 +33,8 @@ const ERRORS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
     TOKENS_NOT_CHARTA: 'This JSON is not a Charta tokens export.',
     COLOR_INVALID: 'A colour in the file is invalid.',
     FONT_MISSING: 'The heading and body fonts are missing from the file.',
-    LOGO_TOO_LARGE: 'The logo is too large (2 MB at most).',
+    LOGO_TOO_LARGE: 'The logo is too large (500 kB at most).',
+    LOGO_UNSAFE: 'The logo contains code or external links: export it again from Charta.',
     LOGO_NOT_SVG: 'The chosen logo is not an SVG file.',
     SYNC_FAILED: 'Figma refused a step of the import:',
   },
@@ -59,7 +61,7 @@ const TEXT: Readonly<Record<Locale, UiText>> = {
         ? `Police ${warning.detail} absente de votre poste : Inter la remplace.`
         : warning.code === 'LOGO_MISSING'
           ? 'Aucun logo choisi : la page Logo le signale.'
-          : "Figma n'a pas pu lire le SVG du logo.",
+          : `Figma n'a pas pu lire le SVG du logo. ${warning.detail}`.trim(),
     error: (code) => ERRORS.fr[code] ?? UNKNOWN.fr,
   },
   en: {
@@ -77,7 +79,7 @@ const TEXT: Readonly<Record<Locale, UiText>> = {
         ? `Font ${warning.detail} is not installed: Inter replaces it.`
         : warning.code === 'LOGO_MISSING'
           ? 'No logo chosen: the Logo page says so.'
-          : 'Figma could not read the logo SVG.',
+          : `Figma could not read the logo SVG. ${warning.detail}`.trim(),
     error: (code) => ERRORS.en[code] ?? UNKNOWN.en,
   },
 };

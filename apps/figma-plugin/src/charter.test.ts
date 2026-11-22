@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_LOGO_BYTES, MAX_TOKENS_BYTES, parseCharter } from './charter.js';
+import { MAX_LOGO_CHARS, MAX_TOKENS_CHARS, parseCharter } from './charter.js';
 import { LOGO_SVG, STUDIO_TOKENS, studioTokensText } from './testing/studio-tokens.js';
 
 const withTokens = (patch: Record<string, unknown>): string =>
@@ -51,7 +51,7 @@ describe('parseCharter', () => {
     [withTokens({ color: { primary: { $type: 'color', $value: 'red' } } }), 'COLOR_INVALID'],
     [withTokens({ color: { 'Bad Key!': { $type: 'color', $value: '#000000' } } }), 'COLOR_INVALID'],
     [withTokens({ font: { display: STUDIO_TOKENS.font.display } }), 'FONT_MISSING'],
-    [' '.repeat(MAX_TOKENS_BYTES + 1), 'TOKENS_TOO_LARGE'],
+    [' '.repeat(MAX_TOKENS_CHARS + 1), 'TOKENS_TOO_LARGE'],
   ])('rejects invalid tokens (%#)', (text, code) => {
     expect(parseCharter(text, null)).toEqual({ ok: false, error: code });
   });
@@ -61,7 +61,38 @@ describe('parseCharter', () => {
       ok: false,
       error: 'LOGO_NOT_SVG',
     });
-    const huge = `<svg>${' '.repeat(MAX_LOGO_BYTES)}</svg>`;
+    const huge = `<svg>${' '.repeat(MAX_LOGO_CHARS)}</svg>`;
     expect(parseCharter(studioTokensText(), huge)).toEqual({ ok: false, error: 'LOGO_TOO_LARGE' });
+  });
+
+  it('caps the logo at about 500 kB of text', () => {
+    expect(MAX_LOGO_CHARS).toBe(500_000);
+  });
+
+  const svg = (inner: string): string =>
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${inner}</svg>`;
+
+  it.each([
+    ['a script', svg('<script>alert(1)</script>')],
+    ['a script in upper case', svg('<SCRIPT src="x.js"/>')],
+    ['a foreignObject', svg('<foreignObject><div>x</div></foreignObject>')],
+    ['an entity', `<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x "y">]>${svg('')}`],
+    ['a remote href', svg('<image href="https://evil.example/p.png"/>')],
+    ['a remote xlink:href', svg("<use xlink:href='http://evil.example/s.svg#a'/>")],
+    ['a data href', svg('<image href="data:image/svg+xml;base64,AAAA"/>')],
+    ['a javascript href', svg('<a href = "javascript:alert(1)"><rect/></a>')],
+    ['an unquoted href', svg('<image href=//evil.example/p.png />')],
+  ])('rejects a logo with %s', (_label, trapped) => {
+    expect(parseCharter(studioTokensText(), trapped)).toEqual({
+      ok: false,
+      error: 'LOGO_UNSAFE',
+    });
+  });
+
+  it('accepts local references inside the logo', () => {
+    const local = svg(
+      '<defs><linearGradient id="g"/></defs><use href="#g"/><rect xlink:href="#g"/>',
+    );
+    expect(parseCharter(studioTokensText(), local)).toMatchObject({ ok: true });
   });
 });

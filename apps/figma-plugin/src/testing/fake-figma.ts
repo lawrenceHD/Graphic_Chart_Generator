@@ -154,6 +154,8 @@ export interface FakeFigma extends SyncApi {
   readonly allVariables: FakeVariable[];
   readonly missingFonts: Set<string>;
   readonly invalidSvg: Set<string>;
+  /** Message of the error thrown for an SVG listed in `invalidSvg`. */
+  svgError: string;
 }
 
 export function fakeFigma(): FakeFigma {
@@ -168,7 +170,7 @@ export function fakeFigma(): FakeFigma {
     list.push(item);
     return item;
   };
-  return {
+  const api: FakeFigma = {
     root: { children: pages },
     paintStyles,
     textStyles,
@@ -176,6 +178,7 @@ export function fakeFigma(): FakeFigma {
     allVariables,
     missingFonts,
     invalidSvg,
+    svgError: 'invalid svg',
     variables: {
       getLocalVariableCollectionsAsync: () => Promise.resolve([...collections]),
       getLocalVariablesAsync: (type) =>
@@ -194,7 +197,7 @@ export function fakeFigma(): FakeFigma {
         ? Promise.reject(new Error(`font ${font.family} unavailable`))
         : Promise.resolve(),
     createNodeFromSvg: (svg) => {
-      if (invalidSvg.has(svg)) throw new Error('invalid svg');
+      if (invalidSvg.has(svg)) throw new Error(api.svgError);
       return new FakeFrame(svg);
     },
     createFrame: () => new FakeFrame(),
@@ -202,6 +205,7 @@ export function fakeFigma(): FakeFigma {
     createRectangle: () => new FakeRectangle(),
     createPage: () => track(pages, new FakePage()),
   };
+  return api;
 }
 
 /** Every node under a container, depth first. */
