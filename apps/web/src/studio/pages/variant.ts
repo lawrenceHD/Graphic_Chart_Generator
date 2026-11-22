@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import type { PageType } from '@app/contracts';
 import type { ColorRole } from '../workspace/brand-view';
-import type { SceneId } from '../mockups/mockup-stage';
 
 // A plan can ask for several pages of one type. Each page reads its own rank among them (taken from its id,
 // `page-<type>` then `page-<type>-2`..., so deleting or moving a page never changes what the others show),
@@ -117,47 +116,6 @@ export function doDontView({ index, count }: Occurrence): DoDontView {
   if (index === 1) return { kind: 'colours' };
   const panel = DO_DONT_PANELS[index - 2];
   return panel === undefined ? beyond(index) : { kind: 'single', panel };
-}
-
-// Every scene once; a page takes three consecutive ones, three further on than the page before, so that
-// no two pages (13 at most) show the same trio.
-const SCENE_ORDER: readonly SceneId[] = [
-  'blade-sign-street',
-  'brochure-grey',
-  'business-cards-sage',
-  'laptop-desk',
-  'mailer-box-blue',
-  'notebook-flatlay',
-  'poster-frame-console',
-  'stationery-dark',
-  'tote-terracotta',
-  'cards-floating',
-  'a4-sheet',
-  'cards-stack',
-  'mug-white',
-  'place-cards',
-  'menu-table',
-  'storefront-sign',
-  'gift-box',
-  'paper-bag',
-  'apron',
-  'invitation',
-  'napkin-plate',
-  'phone-table',
-  'stationery-flatlay',
-];
-
-export type MockupView =
-  { readonly kind: 'scenes'; readonly scenes: readonly [SceneId, SceneId, SceneId] } | Beyond;
-
-export function mockupScenes({ index, count }: Occurrence): MockupView {
-  if (count <= 1) return { kind: 'scenes', scenes: ['cards-floating', 'a4-sheet', 'mug-white'] };
-  if (index >= SCENE_ORDER.length) return beyond(index);
-  const at = (offset: number): SceneId | undefined =>
-    SCENE_ORDER[(index * 3 + offset) % SCENE_ORDER.length];
-  const [first, second, third] = [at(0), at(1), at(2)];
-  if (first === undefined || second === undefined || third === undefined) return beyond(index);
-  return { kind: 'scenes', scenes: [first, second, third] };
 }
 
 export type ManifestoView =

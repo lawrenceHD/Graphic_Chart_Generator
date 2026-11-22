@@ -1,6 +1,5 @@
 import { GuidelineSectionSchema, type GuidelineSection, type PageType } from '@app/contracts';
 import { z } from 'zod';
-import type { SceneId } from '../mockups/mockup-stage';
 
 // A page drawn by its guideline section (ADR-035), read from `page.data.section`. Older documents have
 // none: their pages keep the views chosen by rank (variant.ts).
@@ -58,29 +57,12 @@ export function typeBySection(section: GuidelineSection | null): 'families' | 'h
   return section === 'type-hierarchy' ? 'hierarchy' : null;
 }
 
-export type MockupSectionView =
-  | { readonly kind: 'scenes'; readonly scenes: readonly [SceneId, SceneId, SceneId] }
-  | { readonly kind: 'pattern' }
-  | { readonly kind: 'missing' };
+export type MockupSectionView = { readonly kind: 'pattern' } | { readonly kind: 'missing' };
 
-// Each application section shows scenes of its own subject. The library has no vehicle: that page says
-// so instead of showing a sign in its place.
-const SCENES: Partial<Record<GuidelineSection, readonly [SceneId, SceneId, SceneId]>> = {
-  stationery: ['business-cards-sage', 'a4-sheet', 'stationery-flatlay'],
-  menu: ['menu-table', 'place-cards', 'napkin-plate'],
-  packaging: ['paper-bag', 'gift-box', 'mailer-box-blue'],
-  signage: ['storefront-sign', 'blade-sign-street', 'poster-frame-console'],
-  'social-media': ['phone-table', 'cards-floating', 'laptop-desk'],
-  website: ['laptop-desk', 'phone-table', 'notebook-flatlay'],
-  merchandise: ['mug-white', 'tote-terracotta', 'notebook-flatlay'],
-  uniform: ['apron', 'tote-terracotta', 'invitation'],
-};
-
+// The pages of a section drawn without scenes; every other mockup page takes the brand's own scenes
+// (mockup-plan.ts). The library has no vehicle: that page says so instead of showing a sign in its place.
 export function mockupBySection(section: GuidelineSection | null): MockupSectionView | null {
-  if (section === null) return null;
   if (section === 'pattern') return { kind: 'pattern' };
-  const scenes = SCENES[section];
-  if (scenes !== undefined) return { kind: 'scenes', scenes };
   return section === 'vehicle' ? { kind: 'missing' } : null;
 }
 

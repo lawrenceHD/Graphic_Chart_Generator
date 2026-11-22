@@ -418,6 +418,7 @@ export function MockupStage({
   return (
     <figure
       className={`m-0 ${className}`}
+      data-scene={id}
       data-failure={stage === 'failed' ? (failure ?? undefined) : undefined}
     >
       <div

@@ -62,32 +62,11 @@ describe('views by section', () => {
     expect(typeBySection('type-hierarchy')).toBe('hierarchy');
   });
 
-  it('gives every application section scenes of its own subject, never the same trio', () => {
-    const sections = [
-      'stationery',
-      'menu',
-      'packaging',
-      'signage',
-      'social-media',
-      'website',
-      'merchandise',
-      'uniform',
-    ] as const;
-    const trios = sections.map((section) => {
-      const shown = mockupBySection(section);
-      return shown?.kind === 'scenes' ? shown.scenes.join(',') : null;
-    });
-    expect(trios).not.toContain(null);
-    expect(new Set(trios).size).toBe(sections.length);
-    expect(mockupBySection('menu')).toEqual({
-      kind: 'scenes',
-      scenes: ['menu-table', 'place-cards', 'napkin-plate'],
-    });
-  });
-
   it('shows the pattern on the visual language page and says when no scene fits', () => {
     expect(mockupBySection('pattern')).toEqual({ kind: 'pattern' });
     expect(mockupBySection('vehicle')).toEqual({ kind: 'missing' });
+    // Every other section takes the brand's own scenes (mockup-plan.ts).
+    expect(mockupBySection('menu')).toBeNull();
     expect(mockupBySection(null)).toBeNull();
   });
 });
