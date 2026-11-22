@@ -198,6 +198,11 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
       clearSpaceSource: 'convention',
     });
     expect(document.tokens.logo.versions?.full.heightPx).toBe(24);
+    // ADR-049: the signature reads the measured logo, not the defaults; a single piece gives no x.
+    const defaulted = document.tokens.signature?.defaulted ?? [];
+    for (const field of ['ratio', 'nature', 'inkDensity', 'landmark'])
+      expect(defaulted).not.toContain(field);
+    expect(defaulted).toContain('clearSpace');
     const byVariant = new Map(
       made.map((row) => [Reflect.get(Object(row.meta), 'variant'), row.id] as const),
     );
