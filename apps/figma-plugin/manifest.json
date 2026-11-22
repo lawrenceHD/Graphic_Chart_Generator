@@ -1,0 +1,14 @@
+{
+  "name": "Charta",
+  "id": "charta-dev",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["http://localhost:3000"],
+    "reasoning": "This first version reads files the designer picks and makes no request. The local Charta server is listed for the coming plugin sign-in (P-005 §5), in development only."
+  }
+}
