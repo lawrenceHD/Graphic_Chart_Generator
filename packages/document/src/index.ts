@@ -6,7 +6,25 @@ export {
   type ComposeError,
   type ComposeInput,
 } from './compose.js';
-export { STANDARD_PAGE_COUNT, standardChartPlan } from './plans.js';
+export {
+  COMPACT_PAGE_COUNT,
+  OBJECT_PAGES,
+  STANDARD_PAGE_COUNT,
+  standardChartPlan,
+  type StandardPlanOptions,
+} from './plans.js';
+export {
+  assignFrames,
+  compositionOf,
+  framePreferences,
+  moodOfTone,
+  rhythmIssues,
+  roleOf,
+  type PageRole,
+  type RuleContext,
+  type RulePage,
+} from './charter-rules.js';
+export { deriveSignature, oklabLightness, type SignatureColors } from './signature.js';
 export { migrate, type MigrationError } from './migrate.js';
 export {
   DEFAULT_PAGE_FORMAT,
