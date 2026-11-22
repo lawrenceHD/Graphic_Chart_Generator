@@ -4,6 +4,8 @@ export * from './error.js';
 export * from './document-types.js';
 export * from './font-families.js';
 export * from './chart-plan.js';
+export * from './page-kinds.js';
+export * from './logo-measures.js';
 export * from './charter-sections.js';
 export * from './asset-errors.js';
 export * from './rasterizer.js';
