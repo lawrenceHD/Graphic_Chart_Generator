@@ -98,28 +98,12 @@ function from2(input: object): Result<object, MigrationError> {
   return ok({ ...input, schemaVersion: 3, tokens: { ...tokens, colors: migrated } });
 }
 
-const VERSION_4_PAGE_FIELDS = ['kind', 'chapter', 'opener', 'frame', 'composition', 'sceneId'];
-
-// A version 3 body carries none of the fields of version 4 (ADR-049): such a body is refused, not promoted.
-function hasVersion4Field(input: object): boolean {
-  const tokens: unknown = Reflect.get(input, 'tokens');
-  if (isRecord(tokens) && Object.hasOwn(tokens, 'signature')) return true;
-  const pages: unknown = Reflect.get(input, 'pages');
-  return (
-    Array.isArray(pages) &&
-    pages.some(
-      (page: unknown) =>
-        isRecord(page) && VERSION_4_PAGE_FIELDS.some((field) => Object.hasOwn(page, field)),
-    )
-  );
-}
-
-// 3 → 4 (ADR-049): every field of version 4 is optional; only the number changes. A migrated page has no
-// kind and is drawn by its type and section as before; the document has no signature until it is composed.
+// 3 → 4 (ADR-049): every field of version 4 is optional; only the number changes. A page of version 3 has
+// no kind and is drawn by its type and section as before; it has no signature until it is composed again.
+// A field of version 4 already present is kept, not refused: a version 4 document relabelled with an older
+// number (rollback, a tab left open) must still open, as for the colour origin (ADR-048 §4). Each such
+// field is a closed value the strict schema checks below, so nothing unchecked passes.
 function from3(input: object): Result<object, MigrationError> {
-  if (hasVersion4Field(input)) {
-    return err({ code: 'INVALID_DOCUMENT', issues: ['document : champ absent de la version 3'] });
-  }
   return ok({ ...input, schemaVersion: 4 });
 }
 
