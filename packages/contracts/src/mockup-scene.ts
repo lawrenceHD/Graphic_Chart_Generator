@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SceneAffinitySchema, SceneUniversesSchema, universesRefusal } from './scene-universe.js';
 
 // Mockup scene format (06_MOCKUP_ENGINE §3). The geometric checks that need maths (convex,
 // unmirrored quad) live in mockup-engine's parseScene; this schema checks the shape only.
@@ -177,8 +178,12 @@ export const SceneDefinition = z
       height: z.number().int().positive().max(16384),
     }),
     surfaces: z.array(SceneSurface).min(1),
+    universes: SceneUniversesSchema.optional(),
+    affinity: SceneAffinitySchema.optional(),
   })
   .superRefine((scene, ctx) => {
+    const refusal = universesRefusal(scene.category, scene.universes);
+    if (refusal !== null) ctx.addIssue({ code: 'custom', path: ['universes'], message: refusal });
     const ids = new Set<string>();
     scene.surfaces.forEach((surface, index) => {
       if (ids.has(surface.id)) {
@@ -253,8 +258,13 @@ export const PsdSceneSchema = z
       height: z.number().int().positive().max(8192),
     }),
     layers: z.array(PsdLayerSchema).min(1).max(64),
+    category: SceneCategory.optional(),
+    universes: SceneUniversesSchema.optional(),
+    affinity: SceneAffinitySchema.optional(),
   })
   .superRefine((scene, ctx) => {
+    const refusal = universesRefusal(scene.category, scene.universes);
+    if (refusal !== null) ctx.addIssue({ code: 'custom', path: ['universes'], message: refusal });
     scene.layers.forEach((layer, index) => {
       if (layer.type !== 'slot') return;
       const baked = layer.uv !== undefined && layer.vv !== undefined;

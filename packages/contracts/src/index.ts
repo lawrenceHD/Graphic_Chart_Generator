@@ -13,6 +13,7 @@ export * from './object-storage.js';
 export * from './jobs.js';
 export * from './project-events.js';
 export * from './mockup-scene.js';
+export * from './scene-universe.js';
 export * from './reference.js';
 export * from './brand-inputs.js';
 export * from './collateral.js';
