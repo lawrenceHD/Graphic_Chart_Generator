@@ -1,4 +1,6 @@
+import { MAX_LOGO_CHARS, MAX_TOKENS_CHARS } from './charter.js';
 import type { Locale, SyncWarning, UiMessage } from './protocol.js';
+import { isFileTooLarge } from './protocol.js';
 import { uiTextFor } from './ui-messages.js';
 
 // Plugin iframe: reads the files the designer picks and hands their text to the sandbox. Every text is
@@ -48,9 +50,17 @@ form.addEventListener('submit', (event) => {
     show(copy.error('TOKENS_REQUIRED'));
     return;
   }
+  const logo = logoInput.files?.[0];
+  if (isFileTooLarge(tokens.size, MAX_TOKENS_CHARS)) {
+    show(copy.error('TOKENS_TOO_LARGE'));
+    return;
+  }
+  if (logo !== undefined && isFileTooLarge(logo.size, MAX_LOGO_CHARS)) {
+    show(copy.error('LOGO_TOO_LARGE'));
+    return;
+  }
   submit.disabled = true;
   show(copy.working);
-  const logo = logoInput.files?.[0];
   Promise.all([tokens.text(), logo === undefined ? null : logo.text()]).then(
     ([tokensText, logoText]) => {
       send({ type: 'sync', tokens: tokensText, logo: logoText, locale });
