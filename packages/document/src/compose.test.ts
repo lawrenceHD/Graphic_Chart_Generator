@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ChartPlanSchema, DENSE_PAGES, type ChartPlan, type PageType } from '@app/contracts';
+import { ChartPlanSchema, type ChartPlan, type PageType } from '@app/contracts';
 import { composeInitialDocument, type ComposeInput } from './compose.js';
 import { STANDARD_PAGE_COUNT, standardChartPlan } from './plans.js';
 import { BrandDocumentSchema } from './schema.js';
@@ -310,16 +310,15 @@ describe('composeInitialDocument with a ChartPlan', () => {
     ]);
   });
 
-  it('makes the standard plan 15 pages: the 14 dense pages of the content study, then the tokens', () => {
-    expect(DENSE_PAGES).toHaveLength(14);
-    expect(STANDARD_PAGE_COUNT).toBe(15);
+  it('makes the standard plan the 32 pages of the signature charter, tokens left as an annex (ADR-049)', () => {
+    expect(STANDARD_PAGE_COUNT).toBe(32);
     const standard = standardChartPlan('fr');
     expect(standard.sections).toHaveLength(STANDARD_PAGE_COUNT);
-    expect(standard.sections.map((section) => section.section)).toEqual([
-      ...DENSE_PAGES.map((page) => page.section),
-      undefined,
-    ]);
-    expect(standard.sections.at(-1)?.type).toBe('tokens');
+    expect(standard.sections[0]?.section).toBe('cover');
+    expect(standard.sections.at(-1)?.kind).toBe('closing');
+    expect(
+      standard.sections.some((section) => section.type === 'tokens' && section.kind === undefined),
+    ).toBe(false);
   });
 
   it('builds a valid charter with one page per section of the standard plan, in both languages', () => {

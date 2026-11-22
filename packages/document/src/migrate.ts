@@ -98,6 +98,31 @@ function from2(input: object): Result<object, MigrationError> {
   return ok({ ...input, schemaVersion: 3, tokens: { ...tokens, colors: migrated } });
 }
 
+const VERSION_4_PAGE_FIELDS = ['kind', 'chapter', 'opener', 'frame', 'composition', 'sceneId'];
+
+// A version 3 body carries none of the fields of version 4 (ADR-049): such a body is refused, not promoted.
+function hasVersion4Field(input: object): boolean {
+  const tokens: unknown = Reflect.get(input, 'tokens');
+  if (isRecord(tokens) && Object.hasOwn(tokens, 'signature')) return true;
+  const pages: unknown = Reflect.get(input, 'pages');
+  return (
+    Array.isArray(pages) &&
+    pages.some(
+      (page: unknown) =>
+        isRecord(page) && VERSION_4_PAGE_FIELDS.some((field) => Object.hasOwn(page, field)),
+    )
+  );
+}
+
+// 3 → 4 (ADR-049): every field of version 4 is optional; only the number changes. A migrated page has no
+// kind and is drawn by its type and section as before; the document has no signature until it is composed.
+function from3(input: object): Result<object, MigrationError> {
+  if (hasVersion4Field(input)) {
+    return err({ code: 'INVALID_DOCUMENT', issues: ['document : champ absent de la version 3'] });
+  }
+  return ok({ ...input, schemaVersion: 4 });
+}
+
 function isBrandDocument(input: unknown): input is BrandDocument {
   return BrandDocumentSchema.safeParse(input).success;
 }
@@ -132,6 +157,13 @@ export function migrate(input: unknown): Result<BrandDocument, MigrationError> {
     }
     if (version <= 2) {
       const step = from2(body);
+      if (!step.ok) {
+        return step;
+      }
+      body = step.value;
+    }
+    if (version <= 3) {
+      const step = from3(body);
       if (!step.ok) {
         return step;
       }
