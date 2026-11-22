@@ -45,7 +45,7 @@ function applyBlockOverride(
   if (!page) {
     return err({ code: 'PAGE_NOT_FOUND' });
   }
-  if (!isPageSlot(page.type, command.slot)) {
+  if (!isPageSlot(page.type, command.slot, page.kind)) {
     return err({ code: 'FIELD_NOT_ALLOWED' });
   }
   const value = command.value === null ? null : BlockOverrideSchema.safeParse(command.value);

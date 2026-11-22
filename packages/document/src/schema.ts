@@ -2,6 +2,11 @@ import {
   ArchetypeSchema,
   BrandContactSchema,
   BrandValueSchema,
+  ChapterIdSchema,
+  KIND_BASE_TYPE,
+  PageCompositionSchema,
+  PageFrameSchema,
+  PageKindSchema,
   PageTypeSchema,
   TaglineSchema,
   ToneSchema,
@@ -9,12 +14,20 @@ import {
 } from '@app/contracts';
 import { z } from 'zod';
 import { PageFormatSchema } from './formats.js';
-import { BlockOverridesSchema, isPageSlot, PAGE_SLOTS } from './slots.js';
+import { SignatureSchema } from './signature-schema.js';
+import { BlockOverridesSchema, isPageSlot, slotsOf } from './slots.js';
 import { TypographySchema } from './typography.js';
 
 // 2 since ADR-036 (brand.tagline, brand.contact): a reader of version 1 must refuse them, not drop them.
 // 3 since ADR-048 (colour origin, block overrides, page formats, open typography).
-export const CURRENT_SCHEMA_VERSION = 3;
+// 4 since ADR-049 (signature, page kinds, chapters, frames, compositions, scene of a mockup page).
+export const CURRENT_SCHEMA_VERSION = 4;
+
+/** Same pattern as the id of a mockup scene (`@app/contracts` mockup-scene, Slug). */
+export const SceneIdSchema = z
+  .string()
+  .max(64)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
 export const MAX_DOCUMENT_BYTES = 512 * 1024;
 
 export const DocumentTextSchema = z
@@ -191,15 +204,41 @@ export const PageSchema = z
     title: DocumentTextSchema,
     data: PageDataSchema,
     overrides: PageOverridesSchema,
+    // ADR-049, all optional: older pages and pages added in the studio have none. The kind rides on its base
+    // type; an opener is the first page of a chapter carrying its divider (compact edition); the scene of a
+    // mockup page is chosen by mockup-engine (chooseMockups) and written later, never by compose.
+    kind: PageKindSchema.optional(),
+    chapter: ChapterIdSchema.optional(),
+    opener: z.literal(true).optional(),
+    frame: PageFrameSchema.optional(),
+    composition: PageCompositionSchema.optional(),
+    sceneId: SceneIdSchema.optional(),
   })
   .strict()
   .superRefine((page, context) => {
+    if (page.kind !== undefined && KIND_BASE_TYPE[page.kind] !== page.type) {
+      context.addIssue({
+        code: 'custom',
+        path: ['kind'],
+        message: 'A kind rides on its base type.',
+      });
+    }
+    if (page.opener === true && page.chapter === undefined) {
+      context.addIssue({ code: 'custom', path: ['opener'], message: 'An opener opens a chapter.' });
+    }
+    if (page.sceneId !== undefined && page.type !== 'mockup') {
+      context.addIssue({
+        code: 'custom',
+        path: ['sceneId'],
+        message: 'Only a mockup page has a scene.',
+      });
+    }
     const blocks = page.overrides.blocks;
     if (blocks === undefined) {
       return;
     }
     const slots = Reflect.ownKeys(blocks);
-    if (slots.some((slot) => typeof slot !== 'string' || !isPageSlot(page.type, slot))) {
+    if (slots.some((slot) => typeof slot !== 'string' || !isPageSlot(page.type, slot, page.kind))) {
       context.addIssue({
         code: 'custom',
         path: ['overrides', 'blocks'],
@@ -209,7 +248,7 @@ export const PageSchema = z
     const hidden = Object.values(blocks).filter((block) => block.hidden === true).length;
     if (
       Reflect.getPrototypeOf(blocks) !== Object.prototype ||
-      hidden >= PAGE_SLOTS[page.type].length
+      hidden >= slotsOf(page.type, page.kind).length
     ) {
       context.addIssue({
         code: 'custom',
@@ -288,6 +327,8 @@ export const BrandDocumentSchema = z
           .strict(),
         typography: TypographySchema,
         logo: LogoRulesSchema,
+        // ADR-049: written by compose; optional so that a migrated document and older literals still read.
+        signature: SignatureSchema.optional(),
       })
       .strict(),
     assets: AssetsSchema,

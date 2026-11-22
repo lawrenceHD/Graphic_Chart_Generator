@@ -10,18 +10,18 @@ import { deepFreeze, makeDocument } from './test-fixtures.js';
 
 describe('migrate', () => {
   it('reports a future schema version without inspecting its body', () => {
-    expect(migrate({ schemaVersion: 4, value: 'private' })).toEqual({
+    expect(migrate({ schemaVersion: 5, value: 'private' })).toEqual({
       ok: false,
-      error: { code: 'UNKNOWN_SCHEMA_VERSION', version: 4 },
+      error: { code: 'UNKNOWN_SCHEMA_VERSION', version: 5 },
     });
   });
 
-  it('is at version 3 since ADR-048 (origins, slots, formats, open typography)', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(3);
-    expect(makeDocument().schemaVersion).toBe(3);
+  it('is at version 4 since ADR-049 (signature, page kinds, chapters, frames)', () => {
+    expect(CURRENT_SCHEMA_VERSION).toBe(4);
+    expect(makeDocument().schemaVersion).toBe(4);
   });
 
-  it('migrates a version 1 document to version 3 through version 2', () => {
+  it('migrates a version 1 document to version 4 through versions 2 and 3', () => {
     const current = makeDocument();
     const version1 = deepFreeze({ ...version2Of(current), schemaVersion: 1 });
 

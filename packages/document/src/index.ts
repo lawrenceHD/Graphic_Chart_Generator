@@ -21,12 +21,24 @@ export {
   BlockOverrideSchema,
   GRID_COLUMNS,
   isPageSlot,
+  KIND_SLOTS,
   MAX_BLOCK_ORDER,
   PAGE_SLOTS,
+  slotsOf,
   type BlockOverride,
   type BlockOverrides,
+  type KindSlot,
   type PageSlot,
 } from './slots.js';
+export {
+  COLOR_ROLES,
+  ColorRoleSchema,
+  PatternVariantSchema,
+  SignatureSchema,
+  type ColorRole,
+  type PatternVariant,
+  type Signature,
+} from './signature-schema.js';
 export {
   resolveTypography,
   TypographySchema,
@@ -46,6 +58,7 @@ export {
   PageDataSchema,
   PageOverridesSchema,
   PageSchema,
+  SceneIdSchema,
   MinimumSizeSchema,
   type BrandDocument,
   type MinimumSize,
