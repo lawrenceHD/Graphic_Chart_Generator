@@ -1,5 +1,7 @@
 {
   "id": "perfume-bottle",
+  "universes": ["luxury", "beauty"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

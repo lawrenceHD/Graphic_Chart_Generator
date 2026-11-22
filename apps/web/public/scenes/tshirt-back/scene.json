@@ -1,5 +1,7 @@
 {
   "id": "tshirt-back",
+  "universes": ["fashion", "sport", "culture"],
+  "affinity": 0.9,
   "schemaVersion": 2,
   "category": "apparel",
   "size": {

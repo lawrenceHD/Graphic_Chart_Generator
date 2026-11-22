@@ -1,5 +1,7 @@
 {
   "id": "rope-bag-tissue",
+  "universes": ["luxury", "fashion", "beauty", "retail"],
+  "affinity": 0.9,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

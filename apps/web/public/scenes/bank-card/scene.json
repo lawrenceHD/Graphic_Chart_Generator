@@ -1,5 +1,7 @@
 {
   "id": "bank-card",
+  "universes": ["finance", "tech"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

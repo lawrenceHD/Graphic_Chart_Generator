@@ -1,5 +1,7 @@
 {
   "id": "cosmetic-tube",
+  "universes": ["beauty", "health"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

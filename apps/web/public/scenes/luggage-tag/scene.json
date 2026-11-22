@@ -1,5 +1,7 @@
 {
   "id": "luggage-tag",
+  "universes": ["travel", "hospitality", "luxury"],
+  "affinity": 0.9,
   "schemaVersion": 2,
   "category": "generic",
   "size": {

@@ -1,5 +1,7 @@
 {
   "id": "hoodie-hanger",
+  "universes": ["tech", "fashion", "sport", "education"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "apparel",
   "size": {

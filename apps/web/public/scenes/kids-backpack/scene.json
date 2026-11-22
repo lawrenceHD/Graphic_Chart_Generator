@@ -1,5 +1,7 @@
 {
   "id": "kids-backpack",
+  "universes": ["kids", "education"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "apparel",
   "size": {

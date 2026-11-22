@@ -1,5 +1,7 @@
 {
   "id": "for-sale-sign",
+  "universes": ["real-estate"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "signage",
   "size": {

@@ -1,9 +1,10 @@
 {
-  "universes-note": "universes: provisional kebab-case ids from the 2026-11-22 sector taxonomy (lot-4 §b); the scene.json schema is strict, so the tag lives here until the universes contract lands.",
+  "universes-note": "universes and affinity follow docs/research/2026-11-22-scene-universes.md; scene.json carries them at its root (copied from here after package.py).",
   "scenes": {
     "hoodie-hanger": {
       "category": "apparel",
-      "universes": ["tech-saas", "mode"],
+      "universes": ["tech", "fashion", "sport", "education"],
+      "affinity": 0.8,
       "light": [-0.5, -0.3, 0.81],
       "surfaces": {
         "hoodie": {
@@ -16,7 +17,8 @@
     },
     "conference-badge": {
       "category": "stationery",
-      "universes": ["tech-saas", "culture"],
+      "universes": ["tech", "culture", "education", "any"],
+      "affinity": 0.7,
       "light": [0, -0.3, 0.95],
       "surfaces": {
         "badge": {
@@ -29,7 +31,8 @@
     },
     "rope-bag-tissue": {
       "category": "packaging",
-      "universes": ["luxe", "mode", "beaute"],
+      "universes": ["luxury", "fashion", "beauty", "retail"],
+      "affinity": 0.9,
       "light": [0.5, -0.4, 0.77],
       "surfaces": {
         "bag": {
@@ -42,7 +45,8 @@
     },
     "perfume-bottle": {
       "category": "packaging",
-      "universes": ["luxe", "beaute"],
+      "universes": ["luxury", "beauty"],
+      "affinity": 1,
       "light": [-0.4, -0.4, 0.82],
       "surfaces": {
         "bottle": {
@@ -55,7 +59,8 @@
     },
     "hang-tag-knit": {
       "category": "apparel",
-      "universes": ["mode", "luxe"],
+      "universes": ["fashion", "retail", "luxury"],
+      "affinity": 1,
       "light": [0.4, -0.5, 0.77],
       "surfaces": {
         "tag": {
@@ -68,7 +73,8 @@
     },
     "tshirt-back": {
       "category": "apparel",
-      "universes": ["mode", "sport", "culture"],
+      "universes": ["fashion", "sport", "culture"],
+      "affinity": 0.9,
       "light": [0.5, -0.3, 0.81],
       "surfaces": {
         "shirt": {
@@ -81,7 +87,8 @@
     },
     "cosmetic-tube": {
       "category": "packaging",
-      "universes": ["beaute", "sante"],
+      "universes": ["beauty", "health"],
+      "affinity": 1,
       "light": [-0.5, -0.5, 0.71],
       "surfaces": {
         "tube": {
@@ -100,7 +107,8 @@
     },
     "pharmacy-bag": {
       "category": "packaging",
-      "universes": ["sante"],
+      "universes": ["health"],
+      "affinity": 1,
       "light": [0, -0.4, 0.92],
       "surfaces": {
         "bag": {
@@ -113,7 +121,8 @@
     },
     "for-sale-sign": {
       "category": "signage",
-      "universes": ["immobilier-btp"],
+      "universes": ["real-estate"],
+      "affinity": 1,
       "light": [0.5, -0.4, 0.77],
       "surfaces": {
         "sign": {
@@ -126,7 +135,8 @@
     },
     "water-bottle": {
       "category": "generic",
-      "universes": ["sport", "tech-saas"],
+      "universes": ["sport", "tech"],
+      "affinity": 0.8,
       "light": [0.5, -0.3, 0.81],
       "surfaces": {
         "bottle": {
@@ -140,6 +150,7 @@
     "gym-bag": {
       "category": "apparel",
       "universes": ["sport"],
+      "affinity": 0.9,
       "light": [0, -0.4, 0.92],
       "surfaces": {
         "bag": {
@@ -152,7 +163,8 @@
     },
     "luggage-tag": {
       "category": "generic",
-      "universes": ["hotellerie-voyage", "luxe"],
+      "universes": ["travel", "hospitality", "luxury"],
+      "affinity": 0.9,
       "light": [0.5, -0.5, 0.71],
       "surfaces": {
         "tag": {
@@ -165,7 +177,8 @@
     },
     "event-ticket": {
       "category": "stationery",
-      "universes": ["culture"],
+      "universes": ["culture", "travel", "sport"],
+      "affinity": 0.9,
       "light": [-0.3, -0.4, 0.87],
       "surfaces": {
         "ticket": {
@@ -178,7 +191,8 @@
     },
     "bank-card": {
       "category": "stationery",
-      "universes": ["finance", "tech-saas"],
+      "universes": ["finance", "tech"],
+      "affinity": 1,
       "light": [-0.4, -0.5, 0.77],
       "surfaces": {
         "card": {
@@ -191,7 +205,8 @@
     },
     "kids-backpack": {
       "category": "apparel",
-      "universes": ["enfance", "education"],
+      "universes": ["kids", "education"],
+      "affinity": 1,
       "light": [-0.4, -0.4, 0.82],
       "surfaces": {
         "backpack": {

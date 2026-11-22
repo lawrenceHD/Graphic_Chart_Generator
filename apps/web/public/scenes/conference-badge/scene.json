@@ -1,5 +1,7 @@
 {
   "id": "conference-badge",
+  "universes": ["tech", "culture", "education", "any"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

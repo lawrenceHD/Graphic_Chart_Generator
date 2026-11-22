@@ -1,5 +1,7 @@
 {
   "id": "event-ticket",
+  "universes": ["culture", "travel", "sport"],
+  "affinity": 0.9,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

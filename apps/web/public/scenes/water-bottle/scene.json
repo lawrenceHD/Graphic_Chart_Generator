@@ -1,5 +1,7 @@
 {
   "id": "water-bottle",
+  "universes": ["sport", "tech"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "generic",
   "size": {
