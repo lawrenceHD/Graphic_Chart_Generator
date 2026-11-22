@@ -33,6 +33,21 @@ import stationeryDark from '../../../public/scenes/stationery-dark/scene.json';
 import stationeryFlatlay from '../../../public/scenes/stationery-flatlay/scene.json';
 import storefrontSign from '../../../public/scenes/storefront-sign/scene.json';
 import toteTerracotta from '../../../public/scenes/tote-terracotta/scene.json';
+import bankCard from '../../../public/scenes/bank-card/scene.json';
+import conferenceBadge from '../../../public/scenes/conference-badge/scene.json';
+import cosmeticTube from '../../../public/scenes/cosmetic-tube/scene.json';
+import eventTicket from '../../../public/scenes/event-ticket/scene.json';
+import forSaleSign from '../../../public/scenes/for-sale-sign/scene.json';
+import gymBag from '../../../public/scenes/gym-bag/scene.json';
+import hangTagKnit from '../../../public/scenes/hang-tag-knit/scene.json';
+import hoodieHanger from '../../../public/scenes/hoodie-hanger/scene.json';
+import kidsBackpack from '../../../public/scenes/kids-backpack/scene.json';
+import luggageTag from '../../../public/scenes/luggage-tag/scene.json';
+import perfumeBottle from '../../../public/scenes/perfume-bottle/scene.json';
+import pharmacyBag from '../../../public/scenes/pharmacy-bag/scene.json';
+import ropeBagTissue from '../../../public/scenes/rope-bag-tissue/scene.json';
+import tshirtBack from '../../../public/scenes/tshirt-back/scene.json';
+import waterBottle from '../../../public/scenes/water-bottle/scene.json';
 
 // What the mockup chooser knows of each scene (docs/research/2026-11-22-scene-universes.md), read from the
 // scene files themselves so the pages never need to fetch them to pick. Typed by SceneId: a scene added to
@@ -65,6 +80,21 @@ export const SCENE_FILES: Readonly<Record<SceneId, unknown>> = {
   'stationery-flatlay': stationeryFlatlay,
   'storefront-sign': storefrontSign,
   'tote-terracotta': toteTerracotta,
+  'bank-card': bankCard,
+  'conference-badge': conferenceBadge,
+  'cosmetic-tube': cosmeticTube,
+  'event-ticket': eventTicket,
+  'for-sale-sign': forSaleSign,
+  'gym-bag': gymBag,
+  'hang-tag-knit': hangTagKnit,
+  'hoodie-hanger': hoodieHanger,
+  'kids-backpack': kidsBackpack,
+  'luggage-tag': luggageTag,
+  'perfume-bottle': perfumeBottle,
+  'pharmacy-bag': pharmacyBag,
+  'rope-bag-tissue': ropeBagTissue,
+  'tshirt-back': tshirtBack,
+  'water-bottle': waterBottle,
 };
 
 interface SurfaceFinishes {
