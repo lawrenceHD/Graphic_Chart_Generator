@@ -24,10 +24,14 @@ const pick = (
   palette: [...palette],
 });
 
-// Sixteen real marks picked from the reference library for their drawing (simple, legible in one to three
+// Real marks picked from the reference library and user projects for their drawing (simple, legible in one to three
 // colours, easy to vectorise and to print on a mock-up). Palettes are the colours found in each SVG file.
 export const LOGO_SELECTION: readonly LogoPick[] = [
-  pick('prisma', 'Prisma', 'prisma.svg', 'Données', 'abstract', ['#000000']),
+  pick('people-power', 'People Power', 'people-power.svg', 'Facilitation', 'abstract', [
+    '#E3405F',
+    '#775DE2',
+    '#FFFFFF',
+  ]),
   pick('snowpack', 'Snowpack', 'snowpack.svg', 'Outils de développement', 'pictorial', ['#000000']),
   pick('buck', 'Buck', 'buck.svg', 'Outils de développement', 'pictorial', ['#4A69A5']),
   pick('buffer', 'Buffer', 'buffer.svg', 'Marketing', 'abstract', ['#000000']),
@@ -35,10 +39,6 @@ export const LOGO_SELECTION: readonly LogoPick[] = [
     '#B6DEFF',
     '#66CC66',
     '#17AD49',
-  ]),
-  pick('khan-academy', 'Khan Academy', 'khan_academy-icon.svg', 'Éducation', 'pictorial', [
-    '#14BF96',
-    '#FFFFFF',
   ]),
   pick('dreamhost', 'DreamHost', 'dreamhost.svg', 'Hébergement', 'pictorial', [
     '#1F3244',

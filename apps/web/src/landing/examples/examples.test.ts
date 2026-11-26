@@ -23,9 +23,9 @@ describe('example set', () => {
     expect(new Set(EXAMPLES.map((example) => example.pairingId)).size).toBe(EXAMPLES.length);
   });
 
-  it('covers education, hosting, travel, e-commerce tooling and hospitality, on real logos', () => {
+  it('covers community, hosting, travel, e-commerce tooling and hospitality, on real logos', () => {
     expect(EXAMPLES.map((example) => example.id)).toEqual(
-      expect.arrayContaining(['khan-academy', 'dreamhost', 'getyourguide', 'shogun', 'la-meza']),
+      expect.arrayContaining(['people-power', 'dreamhost', 'getyourguide', 'shogun', 'la-meza']),
     );
     expect(EXAMPLES).toHaveLength(5);
   });
