@@ -340,6 +340,27 @@
       "pages": "Pages",
       "inspector": "Réglages"
     },
+    "rail": {
+      "label": "Colonne de gauche",
+      "tabs": {
+        "copilot": "Copilote",
+        "pages": "Pages"
+      },
+      "pages": {
+        "empty": "Les pages apparaissent ici dès que la charte est prête.",
+        "moved": "Page {title} déplacée en position {position} sur {total}.",
+        "moveUp": "Monter la page {n}, {title}",
+        "moveDown": "Descendre la page {n}, {title}",
+        "remove": "Supprimer la page {n}, {title}",
+        "confirmTitle": "Supprimer {title}",
+        "confirm": "Supprimer la page {title} ? Vous pourrez l’annuler depuis la barre du haut.",
+        "confirmRemove": "Supprimer",
+        "cancel": "Annuler",
+        "add": "Ajouter une page",
+        "addLabel": "Type de page à ajouter",
+        "full": "Ce type montre déjà tout le contenu qu’il peut porter"
+      }
+    },
     "exporting": {
       "title": "Exporter la charte",
       "lead": "Les fichiers sont produits à partir de la charte telle que vous la voyez.",

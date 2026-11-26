@@ -340,6 +340,27 @@
       "pages": "Pages",
       "inspector": "Settings"
     },
+    "rail": {
+      "label": "Left column",
+      "tabs": {
+        "copilot": "Copilot",
+        "pages": "Pages"
+      },
+      "pages": {
+        "empty": "The pages appear here once the guideline is ready.",
+        "moved": "Page {title} moved to position {position} of {total}.",
+        "moveUp": "Move page {n}, {title}, up",
+        "moveDown": "Move page {n}, {title}, down",
+        "remove": "Remove page {n}, {title}",
+        "confirmTitle": "Remove {title}",
+        "confirm": "Remove the page {title}? You can undo it from the top bar.",
+        "confirmRemove": "Remove",
+        "cancel": "Cancel",
+        "add": "Add a page",
+        "addLabel": "Page type to add",
+        "full": "This type already shows all the content it can hold"
+      }
+    },
     "exporting": {
       "title": "Export the guideline",
       "lead": "Files are produced from the guideline as you see it.",

@@ -13,6 +13,9 @@ import { brandView, orderedPages } from './brand-view';
 import { CopilotPanel } from './copilot-panel';
 import { ExportDialog } from './export-dialog';
 import { Inspector } from './inspector';
+import { LeftRail } from './left-rail/left-rail';
+import { PagesPanel } from './left-rail/pages-panel';
+import { jumpToSheet } from './left-rail/sheet-jump';
 import { PageCanvas, type Selection } from './page-canvas';
 import { printContext } from './print-context';
 import { TopBar } from './top-bar';
@@ -133,19 +136,35 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
           <aside
             className={`min-h-0 w-full shrink-0 flex-col border-line bg-surface lg:flex lg:w-[340px] lg:border-r ${tab === 'copilot' ? 'flex' : 'hidden'}`}
           >
-            <CopilotPanel
-              projectId={projectId}
-              phase={studio.phase}
-              timeline={studio.timeline}
-              journal={studio.journal}
-              document={document}
-              brief={view?.brief ?? null}
-              selectedPageId={selection?.kind === 'page' ? selection.id : null}
-              busy={studio.busy}
-              onRun={runAll}
-              onRetry={() => {
-                void studio.analyze();
-              }}
+            <LeftRail
+              copilot={
+                <CopilotPanel
+                  projectId={projectId}
+                  phase={studio.phase}
+                  timeline={studio.timeline}
+                  journal={studio.journal}
+                  document={document}
+                  brief={view?.brief ?? null}
+                  selectedPageId={selection?.kind === 'page' ? selection.id : null}
+                  busy={studio.busy}
+                  onRun={runAll}
+                  onRetry={() => {
+                    void studio.analyze();
+                  }}
+                />
+              }
+              pages={
+                <PagesPanel
+                  pages={pages}
+                  selectedId={selection?.kind === 'page' ? selection.id : null}
+                  busy={studio.busy}
+                  onSelect={(id) => {
+                    setSelection({ kind: 'page', id });
+                    jumpToSheet(id);
+                  }}
+                  onRun={runOne}
+                />
+              }
             />
           </aside>
           <div className={`min-w-0 flex-1 lg:flex ${tab === 'pages' ? 'flex' : 'hidden'}`}>
