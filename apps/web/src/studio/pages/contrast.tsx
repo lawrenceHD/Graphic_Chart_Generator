@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, Minus, X } from 'lucide-react';
-import { contrastRatio, contrastVerdict, inkOn } from '../../brand/color';
+import { contrastRatio, contrastVerdict } from '../../brand/color';
 import { COLOR_ROLES } from '../workspace/brand-view';
 import { Measure, SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';

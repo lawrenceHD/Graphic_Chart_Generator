@@ -26,17 +26,20 @@ describe('frames of the page (spec §4.1)', () => {
     for (const frame of PAGE_FRAMES) expect(framePaint(view, frame).paper).not.toBe('#FFFFFF');
   });
 
-  it.each(PALETTES)('sets text that passes AA on every frame and on its watermark (%o)', (palette) => {
-    const { view } = composeCharter({ palette });
-    for (const frame of PAGE_FRAMES) {
-      const paint = framePaint(view, frame);
-      expect(contrastRatio(paint.ink, paint.paper), `${frame} ink`).toBeGreaterThanOrEqual(4.5);
-      if (paint.watermark !== null) {
-        const under = overPaper(paint.watermark, paint.paper);
-        expect(contrastRatio(paint.ink, under), `${frame} watermark`).toBeGreaterThanOrEqual(4.5);
+  it.each(PALETTES)(
+    'sets text that passes AA on every frame and on its watermark (%o)',
+    (palette) => {
+      const { view } = composeCharter({ palette });
+      for (const frame of PAGE_FRAMES) {
+        const paint = framePaint(view, frame);
+        expect(contrastRatio(paint.ink, paint.paper), `${frame} ink`).toBeGreaterThanOrEqual(4.5);
+        if (paint.watermark !== null) {
+          const under = overPaper(paint.watermark, paint.paper);
+          expect(contrastRatio(paint.ink, under), `${frame} watermark`).toBeGreaterThanOrEqual(4.5);
+        }
       }
-    }
-  });
+    },
+  );
 
   it('prefers a brand neutral as ink when it reads', () => {
     const { view } = composeCharter();

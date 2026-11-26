@@ -1,7 +1,6 @@
 'use client';
 
 import type { GuidelineSection } from '@app/contracts';
-import { inkOn } from '../../brand/color';
 import { hairline } from './common';
 import { Label, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { SECTION_WORDS } from './section-words';

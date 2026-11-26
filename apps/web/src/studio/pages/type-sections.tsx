@@ -1,6 +1,5 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
 import { hairline } from './common';
 import { Label, Measure, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { fallbackOf, typeScale } from './section';

@@ -1,6 +1,5 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
 import { briefLead } from '../workspace/brand-view';
 import { SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';

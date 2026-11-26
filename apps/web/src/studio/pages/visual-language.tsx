@@ -1,6 +1,5 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
 import { MotifGrid } from './art/mark';
 import { hairline } from './common';
 import { Label, SheetFrame, inkOf, u, type SheetContext } from './sheet';

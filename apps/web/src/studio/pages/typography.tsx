@@ -1,15 +1,7 @@
 'use client';
 
 import { contrastRatio } from '../../brand/color';
-import {
-  Measure,
-  SheetFrame,
-  inkOf,
-  occurrenceOf,
-  paperOf,
-  u,
-  type SheetContext,
-} from './sheet';
+import { Measure, SheetFrame, inkOf, occurrenceOf, paperOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { typeView, type GlyphSet } from './variant';
@@ -79,7 +71,9 @@ function TypeSheet({
               lineHeight: 0.8,
               color:
                 // Large text (AA 3:1) in the primary when it reads on the page's paper.
-                contrastRatio(view.colors.primary, paperOf(context)) >= 3 ? view.colors.primary : ink,
+                contrastRatio(view.colors.primary, paperOf(context)) >= 3
+                  ? view.colors.primary
+                  : ink,
               fontWeight: 700,
               letterSpacing: '-0.03em',
             }}
