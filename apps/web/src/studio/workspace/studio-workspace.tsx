@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 import { MAIN_ID } from '../../components/skip-link-id';
+import { renderEveryStage } from '../mockups/mockup-stage';
 import { useDirecting } from '../mockups/use-directing';
 import { RENDERERS } from '../pages/pages';
 import { sectionOfData } from '../pages/section';
@@ -264,8 +265,9 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
             setExporting(false);
           }}
           onPrint={() => {
-            // The sheets print with their own fonts: wait for them before opening the print window.
-            void window.document.fonts.ready.then(() => {
+            // The sheets print with their own fonts and their mockups (only rendered near the view on
+            // screen): wait for both before opening the print window.
+            void Promise.all([window.document.fonts.ready, renderEveryStage()]).then(() => {
               window.print();
             });
           }}
