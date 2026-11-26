@@ -7,7 +7,9 @@ import { contrastRatio, inkOn, isDark } from '../../brand/color';
 import type { BrandView } from '../workspace/brand-view';
 import { framePaint, type FramePaint } from './frames';
 import { PageHeading } from './heading';
-import { layoutAt, type PageLayout } from './layout';
+import { ChapterFolio } from './chapter-folio';
+import { chapterFolio, layoutAt, type PageLayout } from './layout';
+import { TabBand, rankOf } from './signature';
 import { formatAspect, formatUnit, isPortraitFormat } from './page-format';
 import { MAIN_SLOT, SlotGrid } from './slot-grid';
 import { u } from './units';
@@ -139,9 +141,10 @@ export function SheetFrame({
           >
             {children}
           </SlotGrid>
-          <Folio context={context} />
+          <Folio context={context} paint={paint} />
         </div>
       )}
+      {bleed ? null : <ChapterTab context={context} paint={paint} />}
       <span className="sr-only">{context.words.guideline}</span>
     </article>
   );
@@ -173,9 +176,10 @@ function SectionHead({ context, ink }: { readonly context: SheetContext; readonl
   );
 }
 
-function Folio({ context }: { readonly context: SheetContext }) {
+function Folio({ context, paint }: { readonly context: SheetContext; readonly paint: FramePaint }) {
   const pad = (value: number): string => String(value).padStart(2, '0');
   const proof = evidenceLine(context.words.evidence, context.evidence ?? []);
+  const folio = chapterFolio(context.view.outline, context.number);
   return (
     <footer
       className="flex items-baseline justify-between"
@@ -187,9 +191,26 @@ function Folio({ context }: { readonly context: SheetContext }) {
       {proof === null ? null : (
         <span className="min-w-0 flex-1 truncate text-right normal-case">{proof}</span>
       )}
-      <span className="tabular shrink-0">{pad(context.number)}</span>
+      {folio === null ? (
+        <span className="tabular shrink-0">{pad(context.number)}</span>
+      ) : (
+        <ChapterFolio view={context.view} paint={paint} folio={folio} />
+      )}
     </footer>
   );
+}
+
+/** The tab of the chapter on the outer edge (spec §3.4); nothing outside the chapters. */
+function ChapterTab({
+  context,
+  paint,
+}: {
+  readonly context: SheetContext;
+  readonly paint: FramePaint;
+}) {
+  const { chapter } = layoutOf(context);
+  if (chapter === undefined || context.view.signature === undefined) return null;
+  return <TabBand paint={paint} rank={rankOf(chapter)} />;
 }
 
 /** Small uppercase label above a block (the printed guideline's "SUR FOND FONCÉ"). */
