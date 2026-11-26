@@ -11,6 +11,8 @@ export async function publicMetadata(page: {
   readonly path: string;
   readonly indexable?: boolean;
   readonly image?: string;
+  /** Text alternative of the share image (02-seo §7). */
+  readonly imageAlt?: string;
 }): Promise<Metadata> {
   return buildPageMetadata({
     ...page,

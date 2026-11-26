@@ -32,6 +32,8 @@ export type PageSeo = {
   readonly indexable?: boolean;
   /** Absolute or site-relative URL of a 1200x630 image; omitted when none exists yet. */
   readonly image?: string;
+  /** Text alternative of the image (og:image:alt, twitter:image:alt). */
+  readonly imageAlt?: string;
 };
 
 /**
@@ -40,7 +42,11 @@ export type PageSeo = {
  */
 export function buildPageMetadata(seo: PageSeo): Metadata {
   const url = new URL(seo.path, parseSiteOrigin(seo.siteOrigin)).toString();
-  const images = seo.image === undefined ? undefined : [new URL(seo.image, url).toString()];
+  const imageUrl = seo.image === undefined ? undefined : new URL(seo.image, url).toString();
+  const images =
+    imageUrl === undefined
+      ? undefined
+      : [seo.imageAlt === undefined ? imageUrl : { url: imageUrl, alt: seo.imageAlt }];
   const other = LOCALES.filter((l) => l !== seo.locale);
 
   return {
@@ -66,4 +72,102 @@ export function buildPageMetadata(seo: PageSeo): Metadata {
       ...(images === undefined ? {} : { images }),
     },
   };
+}
+
+/** The questions of the home FAQ, in display order: the page and its FAQPage data read the same keys. */
+export const HOME_FAQ_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'] as const;
+
+/** Charter blocks named in the application's featureList (labels from `homePage.inside.blocks`). */
+export const HOME_FEATURE_BLOCKS = [
+  'logo',
+  'logo-variants',
+  'clear-space',
+  'misuse',
+  'palette',
+  'color-ratio',
+  'typography',
+  'type-hierarchy',
+  'pattern',
+  'stationery',
+  'tokens',
+] as const;
+
+/** A translator scoped to `homePage`, such as `getTranslations('homePage')`. */
+type HomeTranslator = (key: string) => string;
+
+export type FaqEntry = { readonly question: string; readonly answer: string };
+
+export function homeFaq(t: HomeTranslator): readonly FaqEntry[] {
+  return HOME_FAQ_KEYS.map((key) => ({
+    question: t(`faq.items.${key}.q`),
+    answer: t(`faq.items.${key}.a`),
+  }));
+}
+
+export function homeFeatures(t: HomeTranslator): readonly string[] {
+  return HOME_FEATURE_BLOCKS.map((id) => t(`inside.blocks.${id}.label`));
+}
+
+export type HomeJsonLdInput = {
+  /** Absolute URL of the home page. */
+  readonly url: string;
+  readonly description: string;
+  /** Language of the rendered page, hence of the FAQ texts. */
+  readonly locale: Locale;
+  /** The FAQ shown in the page HTML; empty when the page shows none. */
+  readonly faq: readonly FaqEntry[];
+  readonly features: readonly string[];
+};
+
+/**
+ * Structured data of the home page (02-seo §5): organisation, website, application and, only when the page
+ * shows it, the FAQ. No rating, review, user count or sameAs: none exists. The only offer is the real free
+ * plan; paid prices are indicative and stay out.
+ */
+export function buildHomeJsonLd(input: HomeJsonLdInput): Record<string, unknown> {
+  const { url } = input;
+  const graph: Record<string, unknown>[] = [
+    { '@type': 'Organization', '@id': `${url}#organisation`, name: 'Charta', url },
+    {
+      '@type': 'WebSite',
+      '@id': `${url}#site`,
+      name: 'Charta',
+      url,
+      inLanguage: 'fr',
+      publisher: { '@id': `${url}#organisation` },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Charta',
+      url,
+      description: input.description,
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'Web',
+      inLanguage: [...LOCALES],
+      featureList: [...input.features],
+      publisher: { '@id': `${url}#organisation` },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    },
+  ];
+  if (input.faq.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      inLanguage: input.locale,
+      mainEntity: input.faq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    });
+  }
+  return { '@context': 'https://schema.org', '@graph': graph };
+}
+
+/** JSON for a script element: `<`, `>` and `&` are escaped, so no text can close the element. */
+export function serialiseJsonLd(value: unknown): string {
+  const backslash = String.fromCharCode(92);
+  return JSON.stringify(value).replace(
+    /[<>&]/gu,
+    (char) => `${backslash}u${char.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  );
 }
