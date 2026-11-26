@@ -8,14 +8,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { MAIN_ID } from '../../components/skip-link-id';
 import { useDirecting } from '../mockups/use-directing';
 import { RENDERERS } from '../pages/pages';
-import { sectionOfData } from '../pages/section';
-import { SHEET_WORDS } from '../pages/sheet-words';
-import { evidenceOf, occurrencesOf } from '../pages/variant';
+import { occurrencesOf } from '../pages/variant';
 import { brandView, orderedPages } from './brand-view';
 import { CopilotPanel } from './copilot-panel';
 import { ExportDialog } from './export-dialog';
 import { Inspector } from './inspector';
 import { PageCanvas, type Selection } from './page-canvas';
+import { printContext } from './print-context';
 import { TopBar } from './top-bar';
 import { useStudio, type StudioFailure } from './use-studio';
 
@@ -271,28 +270,25 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
           }}
         />
       </div>
-      {view === null ? null : (
+      {view === null || document === null ? null : (
         <div className="print-only" aria-hidden="true">
           {pages.map((page, index) => {
             const Renderer = RENDERERS[page.type];
-            const portrait = page.overrides.format === 'portrait';
+            const context = printContext({
+              document,
+              page,
+              view,
+              number: index + 1,
+              total: pages.length,
+              year,
+              occurrence: occurrences[index] ?? { index: 0, count: 1 },
+            });
             return (
-              <div key={page.id} className={portrait ? 'print-page print-portrait' : 'print-page'}>
-                <Renderer
-                  context={{
-                    view,
-                    words: SHEET_WORDS[view.language],
-                    number: index + 1,
-                    total: pages.length,
-                    portrait,
-                    title: page.title,
-                    background: page.overrides.background,
-                    year,
-                    occurrence: occurrences[index] ?? { index: 0, count: 1 },
-                    evidence: evidenceOf(page.data),
-                    section: sectionOfData(page.data),
-                  }}
-                />
+              <div
+                key={page.id}
+                className={context.portrait ? 'print-page print-portrait' : 'print-page'}
+              >
+                <Renderer context={context} />
               </div>
             );
           })}
