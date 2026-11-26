@@ -21,3 +21,17 @@
 @import '@fontsource/libre-baskerville/700.css';
 @import '@fontsource/lato';
 @import '@fontsource/lato/700.css';
+
+/*
+ * The display and body faces of the first screen are preloaded by next/font in app/layout.tsx (02-seo §8),
+ * from the same latin files as above. Its families come first, with their size-adjusted fallback; the
+ * Fontsource families follow for the other subsets. Unlayered, so it wins over the @theme values.
+ */
+:root {
+  --font-display:
+    var(--font-display-preloaded, 'Bricolage Grotesque Variable'), 'Bricolage Grotesque Variable',
+    ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    var(--font-sans-preloaded, 'Geist Variable'), 'Geist Variable', ui-sans-serif, system-ui,
+    sans-serif;
+}
