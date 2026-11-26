@@ -77,17 +77,17 @@ describe('jump to a sheet of the drafting table', () => {
 
   it('finds an id that needs escaping', () => {
     const { scrollTo } = table('a"b c');
-    jumpToSheet('a"b c');
+    expect(jumpToSheet('a"b c')).toBe(true);
     expect(scrollTo).toHaveBeenCalledOnce();
   });
 
   it('does nothing for an unknown sheet or a sheet outside the table', () => {
     const { scrollTo } = table('p-1');
-    jumpToSheet('p-2');
+    expect(jumpToSheet('p-2')).toBe(false);
     const loose = document.createElement('article');
     loose.dataset.sheet = 'p-3';
     document.body.append(loose);
-    jumpToSheet('p-3');
+    expect(jumpToSheet('p-3')).toBe(false);
     expect(scrollTo).not.toHaveBeenCalled();
   });
 });

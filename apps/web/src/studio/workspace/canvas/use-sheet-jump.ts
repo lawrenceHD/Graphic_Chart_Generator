@@ -1,6 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
+import { bringToTop } from '../left-rail/sheet-jump';
 import type { Selection } from './selection';
 
 /**
@@ -15,14 +16,7 @@ export function useSheetJump(
   const bring = (node: Element | null | undefined): boolean => {
     const table = area.current;
     if (node === null || node === undefined || table === null) return false;
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Under the table's CSS zoom the box is measured in screen pixels, the margin in CSS pixels: scaled.
-    const box = node.getBoundingClientRect();
-    const scale =
-      node instanceof HTMLElement && node.offsetHeight > 0 ? box.height / node.offsetHeight : 1;
-    const margin = (Number.parseFloat(getComputedStyle(node).scrollMarginTop) || 0) * scale;
-    const top = table.scrollTop + box.top - table.getBoundingClientRect().top - margin;
-    table.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
+    bringToTop(table, node);
     return true;
   };
   return {
