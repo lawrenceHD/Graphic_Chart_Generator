@@ -18,7 +18,59 @@
     "close": "Close the menu"
   },
   "homePage": {
-    "metaTitle": "Charta · A complete brand guideline from your logo",
+    "metaTitle": "Create brand guidelines from your logo · Charta",
+    "ogImageAlt": "A brand guideline page and a mockup composed by Charta from a logo",
+    "cover": {
+      "eyebrow": "Brand guidelines, from your logo",
+      "title": "Your logo already holds your brand guidelines.",
+      "lead": "Charta measures them, lays them out and stages them: construction, colours, type, usage rules, mockups and files. Page by page, before your eyes.",
+      "cta": "Drop your logo",
+      "ctaSecondary": "See a sample guideline",
+      "micro": "Try without an account. Free account to export. Your logo is never redrawn.",
+      "examplesNotice": "Existing brands shown as examples, neither customers nor partners.",
+      "pageAlt": "Cover of the {brand} brand guidelines"
+    },
+    "brand": {
+      "eyebrow": "Example brand",
+      "lead": "Pick an example brand: the whole page changes with it.",
+      "current": "Example: {brand}",
+      "micro": "Example, no affiliation",
+      "examplesNotice": "Existing brands shown as examples: they belong to their owners and are neither customers nor partners of Charta."
+    },
+    "demo": {
+      "eyebrow": "Live demo",
+      "title": "A real guideline. Not a mock-up.",
+      "lead": "This example brand is built by the same engines as yours. Switch brands: colours, contrasts, pages and files recompute.",
+      "micro": "Demo example, not a customer.",
+      "counter": "Page {n} of {pages}",
+      "cta": "Build mine"
+    },
+    "inSitu": {
+      "eyebrow": "In context",
+      "title": "Your brand, already out in the world.",
+      "lead": "Stationery, signage, screens, objects: the logo is placed to the pixel, with computed perspective and shading. Every scene can be edited in the studio.",
+      "micro": "{scenes, plural, one {# scene available} other {# scenes available}}. Brands shown as examples, no affiliation.",
+      "cta": "See my brand in context",
+      "alt": "{scene} with the {brand} logo",
+      "animate": "Animate the scene"
+    },
+    "deliverables": {
+      "eyebrow": "Ready to hand over",
+      "title": "Files, not promises.",
+      "lead": "The guideline as a PDF, the logo kit in SVG and PNG, and your colours as CSS, Tailwind and DTCG tokens Figma can read.",
+      "micro": "Reference PDF in RGB: not presented as print-ready.",
+      "pricing": "The free plan gives you {count, plural, one {# project} other {# projects}}, the PDF guideline, the logo kit, the tokens and the copilot. Pro and Agency plans are not open yet; their prices are indicative.",
+      "ctaSecondary": "See pricing",
+      "notProvided": "not provided",
+      "tokensLabel": "{brand} tokens"
+    },
+    "colophon": {
+      "lead": "Brand guidelines composed from a logo, measured by engines and adjustable page by page.",
+      "fonts": "Set in {fonts}.",
+      "examplesNotice": "Existing brands shown as examples, no affiliation.",
+      "micro": "Reference PDF in RGB.",
+      "toTop": "Back to the top of the page"
+    },
     "hero": {
       "title": "Your logo becomes a complete brand guideline.",
       "lead": "Drop the file and a short brief. Charta measures the colours, checks every contrast, and composes the pages and mockups. You then take over each page, by hand or by talking to the copilot.",
@@ -47,39 +99,31 @@
       "chipFavicon": "favicon.svg"
     },
     "atelier": {
-      "title": "The studio, with a real guideline",
-      "lead": "A sample brand composed by the same engines as yours. Switch pages, read the measurements.",
-      "region": "Studio preview",
-      "example": "Sample brand",
-      "current": "Example: {brand}",
-      "pages": "Guideline pages",
-      "page": {
-        "cover": "Cover",
-        "palette": "Palette",
-        "contrast": "Contrast",
-        "typography": "Typography"
-      },
-      "demoNote": "Demonstration sample, not a customer.",
-      "colorsTitle": "Colours measured on the logo",
-      "contrastTitle": "Contrast",
-      "tokensTitle": "Exported tokens",
-      "fontsTitle": "Typography",
-      "role": {
-        "primary": "Primary",
-        "accent": "Accent",
-        "neutralLight": "Paper",
-        "neutralDark": "Ink"
-      },
       "level": {
         "aaa": "AAA",
         "aa": "AA",
         "large-ui": "Large text",
         "fail": "Too low"
-      },
-      "pair": "{foreground} on {background}"
+      }
     },
     "method": {
-      "title": "Three moves, one guideline.",
+      "eyebrow": "How it works",
+      "title": "Three moves. A whole identity.",
+      "steps": {
+        "drop": {
+          "title": "Drop.",
+          "body": "The logo, its variants if you have them, a brief if you like. SVG, AI, EPS, PDF, PNG, WebP or JPEG; the file is checked and sanitised before it is read."
+        },
+        "watch": {
+          "title": "Watch.",
+          "body": "The analysis runs live: logo reading, sector, palette and contrasts, type, then pages land one by one."
+        },
+        "sign": {
+          "title": "Sign off.",
+          "body": "Edit any page by hand or in one sentence to the copilot. Every change can be undone."
+        }
+      },
+      "cta": "Drop your logo",
       "drop": {
         "title": "Drop",
         "text": "SVG, PNG, WebP or JPEG. The file is checked and sanitised before it is read, the original stays private."
@@ -93,37 +137,14 @@
         "text": "A colour, a font, a format, or one sentence to the copilot. Every change is a command you can undo."
       }
     },
-    "promise": {
-      "logo": "The logo is never redrawn by an AI.",
-      "measured": "Every value shown is computed, with its source.",
-      "undo": "Every change can be undone and redone.",
-      "export": "PDF export, logo files and CSS tokens.",
-      "label": "Verifiable promises"
-    },
     "final": {
-      "title": "Drop your logo.",
-      "lead": "The first guideline takes a few minutes, no account needed.",
+      "title": "Your guideline is waiting inside your logo.",
+      "lead": "Drop it. Watch it take shape. Keep control of every page.",
+      "cta": "Drop your logo",
+      "micro": "No account to try · free account to export · your logo stays private",
       "account": "Create an account",
       "button": "Try without an account",
       "note": "No credit card · your logo stays private"
-    },
-    "story": {
-      "file": "{name} · logo dropped",
-      "role": {
-        "primary": "Primary",
-        "accent": "Accent",
-        "neutralLight": "Paper",
-        "neutralDark": "Ink"
-      },
-      "level": {
-        "aaa": "AAA",
-        "aa": "AA",
-        "large-ui": "Large text",
-        "fail": "Fails"
-      },
-      "say": "Make the contrast page easier to read.",
-      "done": "Page recomposed.",
-      "undoable": "Undoable command"
     },
     "wall": {
       "title": "Your logo, placed on <em>real</em> objects.",
@@ -144,59 +165,74 @@
       "pill": "real objects"
     },
     "proof": {
-      "title": "Every number is measured, not guessed.",
-      "lead": "Palette, contrasts, variants and tokens come out of the same engines as the studio. Switch brand: everything is recomputed.",
-      "variants": "Logo variants",
-      "noVariant": "Not provided",
-      "variant": {
-        "color": "Colour",
-        "black": "Black",
-        "white": "White"
+      "eyebrow": "Verifiable",
+      "title": "Measured, not guessed.",
+      "lead": "Engines compute; the AI reads, classifies and explains. Every value shown says where it comes from.",
+      "pledges": {
+        "p1": "The logo is never redrawn by an AI.",
+        "p2": "Every contrast is computed to WCAG 2.2.",
+        "p3": "Every choice cites its source: measurement, brief or reference.",
+        "p4": "Every change can be undone and redone."
       },
-      "matrix": "Contrast matrix",
-      "matrixNote": "Each colour as text on each background, WCAG ratio.",
-      "files": "Tokens and files",
-      "kind": {
-        "pdf": "PDF guideline",
-        "svg": "SVG logo",
-        "css": "CSS tokens"
-      }
-    },
-    "brands": {
-      "title": "Example brands",
-      "note": "Existing brands shown as examples: they belong to their owners and are neither customers nor partners of Charta."
+      "commandLabel": "Command to the copilot",
+      "command": "Complementary accent",
+      "apply": "Apply",
+      "undo": "Undo",
+      "demoTag": "Demonstration"
     },
     "problem": {
-      "title": "Judgement is your <em>craft</em>. The rest is repetition.",
-      "text": "Palette in five formats, contrast matrix, black and white variants, clear space, layout, mockups, files to deliver: with every brand, the same steps again. Charta handles them so your time goes to direction."
-    },
-    "outputs": {
-      "title": "Files you can actually <em>hand over</em>.",
-      "lead": "Every output comes from the brand on screen: switch example and the excerpts change with it.",
-      "pdf": {
-        "title": "PDF guideline",
-        "text": "Every page, vector."
-      },
-      "kit": {
-        "title": "Logo kit",
-        "text": "Colour, black and white, as SVG and PNG, with usage rules."
-      },
-      "css": {
-        "title": "CSS variables",
-        "text": "Ready to paste into a stylesheet."
-      },
-      "tailwind": {
-        "title": "Tailwind theme",
-        "text": "The same values, as @theme."
-      },
-      "dtcg": {
-        "title": "DTCG tokens",
-        "text": "The W3C format Figma can read."
-      },
-      "note": "The PDF is an RGB reference document: it is not presented as print-ready."
+      "eyebrow": "The problem",
+      "title": "You are paid for judgement. Not for repetition.",
+      "lead": "Colours in four systems, contrast matrix, black and white variants, clear space, minimum sizes, grid, mockups, files to deliver. Every brand, the same moves, the same days. Charta takes the systematic part; direction stays yours.",
+      "micro": "For freelance designers, small studios and founders who already have a logo.",
+      "audience": {
+        "designers": {
+          "title": "Freelance designers",
+          "body": "You deliver the guideline with the logo. Charta lays down the measurable part: palette, contrasts, variants, clear space, files. Your time goes to direction and to making the case to your client."
+        },
+        "studios": {
+          "title": "Small studios",
+          "body": "The same guideline structure for every client, verifiable rules and delivered tokens. The team reworks each page; the studio signs it."
+        },
+        "founders": {
+          "title": "Founders and small businesses",
+          "body": "You have a logo, not yet the rules. Charta turns it into a guideline you can hand to your printer, your web agency or your suppliers, with the exact colour codes."
+        }
+      }
     },
     "faq": {
+      "eyebrow": "Frequent questions",
       "title": "The questions we get, answered plainly.",
+      "items": {
+        "q1": {
+          "q": "What are brand guidelines?",
+          "a": "The document that sets how a visual identity is used: how to apply the logo, with which colours and typefaces, on which media. It keeps the brand recognisable, whoever lays it out."
+        },
+        "q2": {
+          "q": "What do brand guidelines contain?",
+          "a": "The logo and its variants, clear space and minimum sizes, misuse, colours with their codes and proportions, typefaces and their hierarchy, the grid, graphic elements and applications. Charta builds these pages from your logo, then the ones your sector calls for."
+        },
+        "q3": {
+          "q": "Will an AI redraw my logo?",
+          "a": "No. No generative model touches it: variants and mockups are computed from your file."
+        },
+        "q4": {
+          "q": "Is it designer-grade?",
+          "a": "Charta produces the systematic part and justifies it; direction stays yours. Every page can be reworked, and you sign it."
+        },
+        "q5": {
+          "q": "Can I export without an account?",
+          "a": "No. Trying is open; exporting needs a free account, and your guest project moves into it."
+        },
+        "q6": {
+          "q": "Can the PDF go straight to print?",
+          "a": "No. It is a vector reference PDF in RGB; CMYK values are indicative. Have your print files checked by your printer."
+        },
+        "q7": {
+          "q": "What happens to my logo?",
+          "a": "It is checked and sanitised, stays private and is only readable from your project. You keep all your rights."
+        }
+      },
       "q1": {
         "q": "Will an AI redraw my logo?",
         "a": "No. The logo is never redrawn by a generative model. Variants and mockups are computed from your file."
@@ -222,7 +258,7 @@
         "a": "Yes: a guest session lets you test. The free plan offers 3 projects. Paid plans are not open yet and their prices are indicative."
       }
     },
-    "metaDescription": "Drop your logo: Charta measures its colors, checks every contrast and builds the brand guideline, the mockups and the files.",
+    "metaDescription": "Upload your logo: Charta builds complete brand guidelines with a measured palette, WCAG contrast checks, a logo kit and mockups. Try it without an account.",
     "metrics": {
       "label": "What a guideline produces",
       "pages": "guideline pages composed",
@@ -264,7 +300,84 @@
       "alt": "{page} page of the {brand} guideline"
     },
     "inside": {
-      "title": "Everything a guideline holds.",
+      "eyebrow": "Inside the guideline",
+      "title": "{pages} pages. None of them filler.",
+      "lead": "A foundation every brand needs, then the pages your sector calls for. Each page carries one idea and a value that is computed or supplied.",
+      "micro": "Size floors are agency conventions, labelled as such next to the measurement.",
+      "pageAlt": "Page {n} of the {brand} brand guidelines",
+      "open": "Enlarge page {n}",
+      "close": "Close the page",
+      "blocks": {
+        "cover": {
+          "label": "Cover"
+        },
+        "contents": {
+          "label": "Contents and how to use"
+        },
+        "brand-story": {
+          "label": "Brand platform"
+        },
+        "tone-of-voice": {
+          "label": "Tone"
+        },
+        "logo": {
+          "label": "Logo and construction"
+        },
+        "logo-variants": {
+          "label": "Variants and approved backgrounds"
+        },
+        "clear-space": {
+          "label": "Clear space and minimum sizes"
+        },
+        "misuse": {
+          "label": "Do and don’t"
+        },
+        "palette": {
+          "label": "Colours HEX, RGB, indicative CMYK"
+        },
+        "color-ratio": {
+          "label": "Proportions and contrast"
+        },
+        "typography": {
+          "label": "Typefaces"
+        },
+        "type-hierarchy": {
+          "label": "Type hierarchy"
+        },
+        "pattern": {
+          "label": "Patterns and iconography"
+        },
+        "stationery": {
+          "label": "Applications and grid"
+        },
+        "tokens": {
+          "label": "Deliverables and tokens"
+        },
+        "menu": {
+          "label": "Menu"
+        },
+        "packaging": {
+          "label": "Packaging"
+        },
+        "signage": {
+          "label": "Signage"
+        },
+        "social-media": {
+          "label": "Social media"
+        },
+        "website": {
+          "label": "Website"
+        },
+        "merchandise": {
+          "label": "Merchandise"
+        },
+        "uniform": {
+          "label": "Uniforms"
+        },
+        "vehicle": {
+          "label": "Vehicles"
+        }
+      },
       "palette": "Palette measured on the logo",
       "paletteNote": "Roles assigned by the engine: primary, accent, neutrals.",
       "contrast": "Measured contrasts",
@@ -275,9 +388,6 @@
       "tokensNote": "CSS variables, Tailwind theme, DTCG tokens.",
       "pick": "Example brand",
       "pickNote": "Brands shown as examples only. They belong to their owners and have no link with Charta."
-    },
-    "showcase": {
-      "photo": "photo"
     },
     "footer": {
       "tagline": "Brand guidelines composed from a logo, measured by engines and adjustable page by page.",
@@ -292,7 +402,12 @@
       "mockups": "Mockups",
       "faq": "Questions",
       "menu": "Menu",
-      "close": "Close"
+      "close": "Close",
+      "label": "Home page sections",
+      "demo": "Sample guideline",
+      "pricing": "Pricing",
+      "cta": "Drop a logo",
+      "progress": "Reading progress"
     },
     "motion": {
       "pause": "Pause animations",

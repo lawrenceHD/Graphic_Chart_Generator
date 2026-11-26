@@ -18,7 +18,59 @@
     "close": "Fermer le menu"
   },
   "homePage": {
-    "metaTitle": "Charta · Une charte graphique complète à partir de votre logo",
+    "metaTitle": "Créer une charte graphique à partir de votre logo · Charta",
+    "ogImageAlt": "Une planche de charte graphique et un mockup composés par Charta à partir d’un logo",
+    "cover": {
+      "eyebrow": "Charte graphique, à partir de votre logo",
+      "title": "Votre logo contient déjà votre charte.",
+      "lead": "Charta la mesure, la compose et la met en scène : construction, couleurs, typographies, règles d’usage, mockups et fichiers. Page après page, sous vos yeux.",
+      "cta": "Déposer mon logo",
+      "ctaSecondary": "Voir une charte d’exemple",
+      "micro": "Essai sans compte. Compte gratuit pour exporter. Votre logo n’est jamais redessiné.",
+      "examplesNotice": "Marques existantes citées en exemple, ni clientes ni partenaires.",
+      "pageAlt": "Couverture de la charte graphique de {brand}"
+    },
+    "brand": {
+      "eyebrow": "Marque d’exemple",
+      "lead": "Choisissez une marque d’exemple : toute la page change avec elle.",
+      "current": "Exemple : {brand}",
+      "micro": "Exemple, sans affiliation",
+      "examplesNotice": "Marques existantes citées en exemple : elles appartiennent à leurs propriétaires et ne sont ni clientes ni partenaires de Charta."
+    },
+    "demo": {
+      "eyebrow": "Démonstration",
+      "title": "Une vraie charte. Pas une maquette.",
+      "lead": "Cette marque d’exemple est composée par les mêmes moteurs que la vôtre. Changez de marque : couleurs, contrastes, pages et fichiers se recalculent.",
+      "micro": "Exemple de démonstration, pas un client.",
+      "counter": "Page {n} sur {pages}",
+      "cta": "Composer la mienne"
+    },
+    "inSitu": {
+      "eyebrow": "En situation",
+      "title": "Votre marque, déjà dans le monde.",
+      "lead": "Papeterie, signalétique, écrans, objets : le logo est placé au pixel près, avec perspective et ombres calculées. Chaque scène se modifie dans le studio.",
+      "micro": "{scenes, plural, one {# scène disponible} other {# scènes disponibles}}. Marques citées en exemple, sans affiliation.",
+      "cta": "Voir ma marque en situation",
+      "alt": "{scene} avec le logo de {brand}",
+      "animate": "Animer la scène"
+    },
+    "deliverables": {
+      "eyebrow": "À livrer",
+      "title": "Des fichiers, pas des promesses.",
+      "lead": "La charte en PDF, le kit logo en SVG et PNG, et vos couleurs en tokens CSS, Tailwind et DTCG lisibles par Figma.",
+      "micro": "PDF de référence en RVB : il n’est pas présenté comme prêt pour l’impression.",
+      "pricing": "Le plan gratuit donne {count, plural, one {# projet} other {# projets}}, la charte PDF, le kit logo, les tokens et le copilote. Les plans Pro et Agence ne sont pas encore ouverts ; leurs prix sont indicatifs.",
+      "ctaSecondary": "Voir les tarifs",
+      "notProvided": "non fourni",
+      "tokensLabel": "Tokens de {brand}"
+    },
+    "colophon": {
+      "lead": "Des chartes graphiques composées à partir d’un logo, mesurées par des moteurs et ajustables page par page.",
+      "fonts": "Composé en {fonts}.",
+      "examplesNotice": "Marques existantes citées en exemple, sans affiliation.",
+      "micro": "PDF de référence en RVB.",
+      "toTop": "Revenir en haut de la page"
+    },
     "hero": {
       "title": "Votre logo devient une charte complète.",
       "lead": "Déposez le fichier et un court brief. Charta mesure les couleurs, vérifie chaque contraste, compose les pages et les mises en situation. Vous reprenez ensuite chaque page, à la main ou en parlant au copilote.",
@@ -47,39 +99,31 @@
       "chipFavicon": "favicon.svg"
     },
     "atelier": {
-      "title": "L’atelier, avec une vraie charte",
-      "lead": "Une marque d’exemple composée par les mêmes moteurs que la vôtre. Changez de page, lisez les mesures.",
-      "region": "Aperçu de l’atelier",
-      "example": "Marque d’exemple",
-      "current": "Exemple : {brand}",
-      "pages": "Pages de la charte",
-      "page": {
-        "cover": "Couverture",
-        "palette": "Palette",
-        "contrast": "Contrastes",
-        "typography": "Typographie"
-      },
-      "demoNote": "Exemple de démonstration, pas un client.",
-      "colorsTitle": "Couleurs mesurées sur le logo",
-      "contrastTitle": "Contrastes",
-      "tokensTitle": "Tokens exportés",
-      "fontsTitle": "Typographie",
-      "role": {
-        "primary": "Principale",
-        "accent": "Accent",
-        "neutralLight": "Papier",
-        "neutralDark": "Encre"
-      },
       "level": {
         "aaa": "AAA",
         "aa": "AA",
         "large-ui": "Grand texte",
         "fail": "Insuffisant"
-      },
-      "pair": "{foreground} sur {background}"
+      }
     },
     "method": {
-      "title": "Trois gestes, une charte.",
+      "eyebrow": "La méthode",
+      "title": "Trois gestes. Une identité entière.",
+      "steps": {
+        "drop": {
+          "title": "Déposez.",
+          "body": "Le logo, ses variantes si vous les avez, un brief si vous voulez. SVG, AI, EPS, PDF, PNG, WebP ou JPEG ; le fichier est vérifié et assaini avant toute lecture."
+        },
+        "watch": {
+          "title": "Regardez.",
+          "body": "L’analyse avance en direct : lecture du logo, secteur, palette et contrastes, typographies, puis les pages se posent une à une."
+        },
+        "sign": {
+          "title": "Signez.",
+          "body": "Reprenez chaque page à la main ou en une phrase au copilote. Chaque modification s’annule."
+        }
+      },
+      "cta": "Déposer mon logo",
       "drop": {
         "title": "Déposez",
         "text": "SVG, PNG, WebP ou JPEG. Le fichier est vérifié et assaini avant toute lecture, l’original reste privé."
@@ -93,37 +137,14 @@
         "text": "Une couleur, une police, un format, ou une phrase au copilote. Chaque modification est une commande que vous pouvez annuler."
       }
     },
-    "promise": {
-      "logo": "Le logo n’est jamais redessiné par une IA.",
-      "measured": "Chaque valeur affichée est calculée, avec sa source.",
-      "undo": "Chaque modification s’annule et se rétablit.",
-      "export": "Export PDF, fichiers du logo et tokens CSS.",
-      "label": "Promesses vérifiables"
-    },
     "final": {
-      "title": "Déposez votre logo.",
-      "lead": "La première charte se compose en quelques minutes, sans compte.",
+      "title": "Votre charte vous attend dans votre logo.",
+      "lead": "Déposez-le. Regardez-la se composer. Gardez la main sur chaque page.",
+      "cta": "Déposer mon logo",
+      "micro": "Essai sans compte · compte gratuit pour exporter · logo privé",
       "account": "Créer un compte",
       "button": "Essayer sans compte",
       "note": "Sans carte bancaire · votre logo reste privé"
-    },
-    "story": {
-      "file": "{name} · logo déposé",
-      "role": {
-        "primary": "Principale",
-        "accent": "Accent",
-        "neutralLight": "Papier",
-        "neutralDark": "Encre"
-      },
-      "level": {
-        "aaa": "AAA",
-        "aa": "AA",
-        "large-ui": "Grand texte",
-        "fail": "Insuffisant"
-      },
-      "say": "Rends la page des contrastes plus lisible.",
-      "done": "Page recomposée.",
-      "undoable": "Commande annulable"
     },
     "wall": {
       "title": "Votre logo, posé sur de <em>vrais</em> objets.",
@@ -144,59 +165,74 @@
       "pill": "vrais objets"
     },
     "proof": {
-      "title": "Chaque chiffre est mesuré, pas deviné.",
-      "lead": "La palette, les contrastes, les variantes et les tokens sortent des mêmes moteurs que le studio. Changez de marque : tout se recalcule.",
-      "variants": "Variantes du logo",
-      "noVariant": "Non fournie",
-      "variant": {
-        "color": "Couleur",
-        "black": "Noir",
-        "white": "Blanc"
+      "eyebrow": "Vérifiable",
+      "title": "Mesuré, pas deviné.",
+      "lead": "Les moteurs calculent ; l’IA lit, classe et explique. Chaque valeur affichée dit d’où elle vient.",
+      "pledges": {
+        "p1": "Le logo n’est jamais redessiné par une IA.",
+        "p2": "Chaque contraste est calculé selon WCAG 2.2.",
+        "p3": "Chaque choix cite sa source : mesure, brief ou référence.",
+        "p4": "Chaque modification s’annule et se rétablit."
       },
-      "matrix": "Matrice de contrastes",
-      "matrixNote": "Texte de chaque couleur sur chaque fond, rapport WCAG.",
-      "files": "Tokens et fichiers",
-      "kind": {
-        "pdf": "Charte PDF",
-        "svg": "Logo SVG",
-        "css": "Tokens CSS"
-      }
-    },
-    "brands": {
-      "title": "Marques d’exemple",
-      "note": "Marques existantes citées en exemple : elles appartiennent à leurs propriétaires et ne sont ni clientes ni partenaires de Charta."
+      "commandLabel": "Commande au copilote",
+      "command": "Accent complémentaire",
+      "apply": "Appliquer",
+      "undo": "Annuler",
+      "demoTag": "Démonstration"
     },
     "problem": {
-      "title": "Le jugement, c’est votre <em>métier</em>. Le reste est répétitif.",
-      "text": "Palette en cinq formats, matrice de contrastes, variantes noir et blanc, zone d’exclusion, mise en page, mockups, fichiers à livrer : à chaque marque, on refait les mêmes gestes. Charta s’en charge, pour que votre temps aille à la direction."
-    },
-    "outputs": {
-      "title": "Des fichiers que vous pouvez <em>livrer</em>.",
-      "lead": "Chaque sortie vient de la marque affichée : changez d’exemple, les extraits changent avec elle.",
-      "pdf": {
-        "title": "Charte PDF",
-        "text": "Toutes les pages, en vectoriel."
-      },
-      "kit": {
-        "title": "Kit logo",
-        "text": "Couleur, noir et blanc, en SVG et PNG, avec les règles d’usage."
-      },
-      "css": {
-        "title": "Variables CSS",
-        "text": "Prêtes à coller dans une feuille de style."
-      },
-      "tailwind": {
-        "title": "Thème Tailwind",
-        "text": "Les mêmes valeurs, au format @theme."
-      },
-      "dtcg": {
-        "title": "Tokens DTCG",
-        "text": "Le format W3C que Figma sait lire."
-      },
-      "note": "Le PDF est un document de référence en RVB : il n’est pas présenté comme prêt pour l’impression."
+      "eyebrow": "Le constat",
+      "title": "Vous êtes payé pour juger. Pas pour décliner.",
+      "lead": "Palette en quatre systèmes, matrice de contrastes, variantes noir et blanc, zone de protection, tailles minimales, grille, mockups, fichiers à livrer. À chaque marque, les mêmes gestes, les mêmes jours. Charta prend la part systématique ; la direction reste la vôtre.",
+      "micro": "Pour les designers indépendants, les petites agences et les entrepreneurs qui ont déjà un logo.",
+      "audience": {
+        "designers": {
+          "title": "Designers indépendants",
+          "body": "Vous livrez la charte avec le logo. Charta pose la part mesurable : palette, contrastes, déclinaisons, protection, fichiers. Votre temps va à la direction et à l’argumentaire devant le client."
+        },
+        "studios": {
+          "title": "Petites agences",
+          "body": "Le même plan de charte pour chaque client, des règles vérifiables et des tokens livrés. L’équipe reprend chaque page ; l’agence signe."
+        },
+        "founders": {
+          "title": "Entrepreneurs et PME",
+          "body": "Vous avez un logo, pas encore de règles. Charta en tire une charte à transmettre à votre imprimeur, à votre agence web ou à vos prestataires, avec les codes couleur exacts."
+        }
+      }
     },
     "faq": {
+      "eyebrow": "Questions fréquentes",
       "title": "Les questions qu’on nous pose, sans détour.",
+      "items": {
+        "q1": {
+          "q": "Qu’est-ce qu’une charte graphique ?",
+          "a": "C’est le document qui fixe l’usage d’une identité visuelle : comment employer le logo, avec quelles couleurs et quelles typographies, sur quels supports. Elle garde la marque reconnaissable, quelle que soit la personne qui la met en page."
+        },
+        "q2": {
+          "q": "Que contient une charte graphique ?",
+          "a": "Le logo et ses déclinaisons, la zone de protection et les tailles minimales, les usages interdits, les couleurs avec leurs codes et leurs proportions, les typographies et leur hiérarchie, la grille, les éléments graphiques et les applications. Charta compose ces pages à partir de votre logo, puis celles que votre secteur demande."
+        },
+        "q3": {
+          "q": "Une IA va-t-elle redessiner mon logo ?",
+          "a": "Non. Aucun modèle génératif ne touche au logo : variantes et mockups sont calculés à partir de votre fichier."
+        },
+        "q4": {
+          "q": "Le résultat est-il au niveau d’un designer ?",
+          "a": "Charta produit la part systématique et la justifie ; la direction reste la vôtre. Chaque page se reprend, et c’est vous qui signez."
+        },
+        "q5": {
+          "q": "Puis-je exporter sans compte ?",
+          "a": "Non. L’essai est libre ; l’export demande un compte gratuit, et votre projet invité y est rattaché."
+        },
+        "q6": {
+          "q": "Le PDF part-il tel quel chez l’imprimeur ?",
+          "a": "Non. C’est un PDF de référence en RVB, vectoriel ; les valeurs CMJN sont indicatives. Faites valider vos fichiers d’impression par votre imprimeur."
+        },
+        "q7": {
+          "q": "Que devient mon logo ?",
+          "a": "Il est vérifié et assaini, reste privé et n’est lisible que depuis votre projet. Vous gardez tous vos droits."
+        }
+      },
       "q1": {
         "q": "Une IA va-t-elle redessiner mon logo ?",
         "a": "Non. Le logo n’est jamais redessiné par un modèle génératif. Variantes et mises en situation sont calculées à partir de votre fichier."
@@ -222,7 +258,7 @@
         "a": "Oui : une session invitée permet de tester. Le plan gratuit offre 3 projets. Les plans payants ne sont pas encore ouverts et leurs prix sont indicatifs."
       }
     },
-    "metaDescription": "Déposez votre logo : Charta mesure les couleurs, vérifie les contrastes et compose la charte graphique, les mises en situation et les fichiers.",
+    "metaDescription": "Déposez votre logo : Charta compose une charte graphique complète, avec palette mesurée, contrastes WCAG, kit logo et mockups. Essai sans compte.",
     "metrics": {
       "label": "Ce que produit une charte",
       "pages": "pages de charte composées",
@@ -264,7 +300,84 @@
       "alt": "Page {page} de la charte de {brand}"
     },
     "inside": {
-      "title": "Tout ce que contient la charte.",
+      "eyebrow": "Dans la charte",
+      "title": "{pages} pages. Aucune pour faire du volume.",
+      "lead": "Un socle commun à toute marque, puis les pages que votre secteur exige. Chaque page porte une idée et une valeur calculée ou fournie.",
+      "micro": "Les planchers de taille sont des conventions d’agence, affichées comme telles à côté de la mesure.",
+      "pageAlt": "Page {n} de la charte graphique de {brand}",
+      "open": "Agrandir la page {n}",
+      "close": "Fermer la page",
+      "blocks": {
+        "cover": {
+          "label": "Couverture"
+        },
+        "contents": {
+          "label": "Sommaire et mode d’emploi"
+        },
+        "brand-story": {
+          "label": "Plateforme de marque"
+        },
+        "tone-of-voice": {
+          "label": "Ton"
+        },
+        "logo": {
+          "label": "Logo et construction"
+        },
+        "logo-variants": {
+          "label": "Déclinaisons et fonds autorisés"
+        },
+        "clear-space": {
+          "label": "Zone de protection et tailles minimales"
+        },
+        "misuse": {
+          "label": "À faire, à éviter"
+        },
+        "palette": {
+          "label": "Couleurs HEX, RVB, CMJN indicatif"
+        },
+        "color-ratio": {
+          "label": "Proportions et contrastes"
+        },
+        "typography": {
+          "label": "Typographies"
+        },
+        "type-hierarchy": {
+          "label": "Hiérarchie typographique"
+        },
+        "pattern": {
+          "label": "Motifs et iconographie"
+        },
+        "stationery": {
+          "label": "Applications et grille"
+        },
+        "tokens": {
+          "label": "Livrables et tokens"
+        },
+        "menu": {
+          "label": "Menu"
+        },
+        "packaging": {
+          "label": "Emballage"
+        },
+        "signage": {
+          "label": "Signalétique"
+        },
+        "social-media": {
+          "label": "Réseaux sociaux"
+        },
+        "website": {
+          "label": "Site web"
+        },
+        "merchandise": {
+          "label": "Objets de marque"
+        },
+        "uniform": {
+          "label": "Tenues"
+        },
+        "vehicle": {
+          "label": "Véhicules"
+        }
+      },
       "palette": "Palette mesurée sur le logo",
       "paletteNote": "Rôles attribués par le moteur : principale, accent, neutres.",
       "contrast": "Contrastes mesurés",
@@ -275,9 +388,6 @@
       "tokensNote": "Variables CSS, thème Tailwind, tokens DTCG.",
       "pick": "Marque d’exemple",
       "pickNote": "Marques citées à titre d’exemple. Elles appartiennent à leurs propriétaires, sans lien avec Charta."
-    },
-    "showcase": {
-      "photo": "photo"
     },
     "footer": {
       "tagline": "Des chartes graphiques composées à partir d’un logo, mesurées par des moteurs et ajustables page par page.",
@@ -292,7 +402,12 @@
       "mockups": "Mockups",
       "faq": "Questions",
       "menu": "Menu",
-      "close": "Fermer"
+      "close": "Fermer",
+      "label": "Sections de l’accueil",
+      "demo": "Exemple de charte",
+      "pricing": "Tarifs",
+      "cta": "Déposer un logo",
+      "progress": "Progression de la lecture"
     },
     "motion": {
       "pause": "Figer les animations",
