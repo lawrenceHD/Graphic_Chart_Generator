@@ -1,0 +1,290 @@
+{
+  "charter": {
+    "label": {
+      "illustration": "Illustration image, not supplied by the brand",
+      "toComplete": "To be completed",
+      "chapter": "Chapter {number}"
+    },
+    "chapters": {
+      "brand": "The <em>brand</em>",
+      "logo": "The <em>logo</em>",
+      "color": "<em>Colour</em>",
+      "typography": "<em>Typography</em>",
+      "graphic-language": "Graphic <em>language</em>",
+      "applications": "<em>Applications</em>"
+    },
+    "titles": {
+      "logoOnPhoto": "The logo on <em>photography</em>",
+      "appIcon": "The <em>favicon</em> and app icon",
+      "proportions": "Colour <em>proportions</em>",
+      "combinations": "Colour <em>combinations</em>",
+      "pattern": "The <em>pattern</em>",
+      "iconography": "<em>Iconography</em>",
+      "photography": "<em>Photography</em>",
+      "brandInAction": "The brand in <em>action</em>",
+      "governance": "<em>Governance</em>",
+      "closing": "End"
+    },
+    "photo": {
+      "good": "Calm area, enough contrast",
+      "busy": "Refused: busy background",
+      "lowContrast": "Refused: contrast {ratio} : 1, below 3 : 1",
+      "lead": "The logo sits on the calmest area of the image, never on a detail."
+    },
+    "icon": {
+      "lead": "The symbol alone, at 62 % of the side of the icon, from 16 to 512 pixels.",
+      "browser": "Browser tab",
+      "home": "Home screen",
+      "proposal": "Proposal to approve: a crop of the logo, not a new drawing"
+    },
+    "proportions": {
+      "lead": "The document applies the proportions it teaches.",
+      "dominant": "Dominant",
+      "secondary": "Secondary",
+      "accent": "Accent"
+    },
+    "combinations": {
+      "lead": "Every pair is measured; a struck-out pair carries no text.",
+      "allowed": "Allowed",
+      "largeOnly": "Large text only",
+      "forbidden": "Forbidden"
+    },
+    "pattern": {
+      "lead": "The pattern repeats the symbol on a fixed cell, in two colours at most.",
+      "cell": "Cell: symbol and a {gap} % margin",
+      "variants": "Colour variants",
+      "tiling": {
+        "checker": "Checkerboard",
+        "brick": "Brick bond",
+        "column": "Offset columns",
+        "ribbon": "Ribbon"
+      }
+    },
+    "iconography": {
+      "lead": "Pictograms drawn with the logo's stroke on a 24 grid, a single icon in colour.",
+      "grid": "24 grid · {stroke} px stroke",
+      "subjects": {
+        "identity": "Identity",
+        "place": "Place",
+        "time": "Opening hours",
+        "contact": "Contact",
+        "service": "Service",
+        "route": "Route",
+        "favourite": "Favourite",
+        "help": "Help"
+      }
+    },
+    "photography": {
+      "lead": "One grading for every image: shadows towards the dark neutral, highlights towards the light neutral.",
+      "before": "Before",
+      "after": "After",
+      "shadows": "Shadows tinted at 15 %",
+      "highlights": "Highlights at 10 %",
+      "saturation": "Saturation capped at 60 %"
+    },
+    "governance": {
+      "lead": "Who approves, who keeps the brand, and what is delivered.",
+      "owner": "Brand guardian",
+      "contact": "Contact",
+      "version": "Version",
+      "date": "Date",
+      "deliverables": "Deliverables",
+      "files": {
+        "logo": "Logo pack: SVG, PNG, PDF, versions and favicon",
+        "tokens": "Design tokens: colours and typography",
+        "fonts": "Typefaces and licences",
+        "guideline": "This guideline, as a PDF"
+      }
+    },
+    "closing": {
+      "edition": "{year} edition"
+    },
+    "action": {
+      "lead": "The brand on several media at once: the pattern, the colours and the logo together."
+    },
+    "object": {
+      "name": "Name",
+      "format": "Format",
+      "material": "Material",
+      "finish": "Finish",
+      "version": "Logo version",
+      "color": "Colour",
+      "why": "Why this object",
+      "missing": "No scene of the brand's universe for this page.",
+      "materials": {
+        "paper": "Paper",
+        "card": "Board",
+        "fabric": "Fabric",
+        "ceramic": "Ceramic",
+        "stone": "Stone",
+        "wood": "Wood",
+        "metal": "Metal",
+        "screen": "Screen"
+      },
+      "finishes": {
+        "flat": "Flat colour",
+        "emboss": "Embossing",
+        "deboss": "Debossing",
+        "foil": "Hot foil",
+        "print": "Print",
+        "embroidery": "Embroidery",
+        "engrave": "Engraving",
+        "screen": "Screen display"
+      },
+      "versions": {
+        "color": "Colour",
+        "white": "White, reversed",
+        "black": "Black"
+      }
+    },
+    "objects": {
+      "a4-sheet": {
+        "name": "The <em>letterhead</em>",
+        "why": "The first document the brand sends."
+      },
+      "apron": {
+        "name": "The <em>apron</em>",
+        "why": "The brand worn by the team, close to the customer."
+      },
+      "bank-card": {
+        "name": "The bank <em>card</em>",
+        "why": "An object the customer carries every day."
+      },
+      "blade-sign-street": {
+        "name": "The <em>blade</em> sign",
+        "why": "Seen from afar, along the street."
+      },
+      "brochure-grey": {
+        "name": "The <em>brochure</em>",
+        "why": "Telling the offer in a few pages."
+      },
+      "business-cards-sage": {
+        "name": "The business <em>card</em>",
+        "why": "The identity object handed over in person."
+      },
+      "cards-floating": {
+        "name": "The business <em>cards</em>",
+        "why": "Front and back, the identity in hand."
+      },
+      "cards-stack": {
+        "name": "The <em>stack</em> of cards",
+        "why": "The identity printed in series, ready to hand out."
+      },
+      "conference-badge": {
+        "name": "The <em>badge</em>",
+        "why": "Recognised at first sight at an event."
+      },
+      "cosmetic-tube": {
+        "name": "The <em>tube</em>",
+        "why": "The product itself carries the brand."
+      },
+      "event-ticket": {
+        "name": "The <em>ticket</em>",
+        "why": "The first touch of the promised experience."
+      },
+      "for-sale-sign": {
+        "name": "The <em>sign</em>",
+        "why": "Pointing out a place of the brand from the street."
+      },
+      "gift-box": { "name": "The gift <em>box</em>", "why": "A case opened with care." },
+      "gym-bag": {
+        "name": "The gym <em>bag</em>",
+        "why": "The brand that goes along with the effort."
+      },
+      "hang-tag-knit": {
+        "name": "The hang <em>tag</em>",
+        "why": "The brand's last word before the purchase."
+      },
+      "hoodie-hanger": {
+        "name": "The <em>hoodie</em>",
+        "why": "The brand worn outside its walls."
+      },
+      "invitation": {
+        "name": "The <em>invitation</em>",
+        "why": "Announcing a moment of the brand with care."
+      },
+      "kids-backpack": {
+        "name": "The <em>backpack</em>",
+        "why": "An everyday object for the youngest."
+      },
+      "laptop-desk": { "name": "The <em>screen</em>", "why": "The brand where people work." },
+      "luggage-tag": {
+        "name": "The luggage <em>tag</em>",
+        "why": "The brand that travels with the customer."
+      },
+      "mailer-box-blue": {
+        "name": "The mailer <em>box</em>",
+        "why": "The parcel opened at home, the first physical contact."
+      },
+      "menu-table": { "name": "The <em>menu</em>", "why": "What the customer reads at the table." },
+      "mug-stripes": { "name": "The <em>cup</em>", "why": "An everyday object on the desk." },
+      "mug-white": { "name": "The <em>mug</em>", "why": "An everyday object on the desk." },
+      "napkin-plate": { "name": "The <em>napkin</em>", "why": "A table detail people notice." },
+      "notebook-flatlay": {
+        "name": "The <em>notebook</em>",
+        "why": "An object people take along and keep."
+      },
+      "paper-bag": {
+        "name": "The paper <em>bag</em>",
+        "why": "The brand leaving the shop with the customer."
+      },
+      "perfume-bottle": {
+        "name": "The <em>bottle</em>",
+        "why": "The product and its gesture, at the heart of the brand."
+      },
+      "pharmacy-bag": { "name": "The <em>pouch</em>", "why": "A simple, reassuring package." },
+      "phone-table": {
+        "name": "The <em>phone</em>",
+        "why": "The brand in hand, every time it is opened."
+      },
+      "place-cards": {
+        "name": "The place <em>card</em>",
+        "why": "A welcoming detail naming each guest."
+      },
+      "poster-frame-console": {
+        "name": "The framed <em>poster</em>",
+        "why": "The brand on the wall of a living space."
+      },
+      "poster-hanging": {
+        "name": "The <em>poster</em>",
+        "why": "Announcing it large, at eye level."
+      },
+      "poster-held": {
+        "name": "The <em>poster</em> in hand",
+        "why": "A poster at the scale of whoever holds it."
+      },
+      "poster-living": {
+        "name": "The living-room <em>poster</em>",
+        "why": "The brand in the customer's home."
+      },
+      "rope-bag-tissue": {
+        "name": "The rope-handle <em>bag</em>",
+        "why": "A rigid package people keep."
+      },
+      "stationery-dark": {
+        "name": "The <em>stationery</em>",
+        "why": "Every document, in a single voice."
+      },
+      "stationery-flatlay": {
+        "name": "The <em>stationery</em>",
+        "why": "The brand's documents, laid out together."
+      },
+      "storefront-sign": {
+        "name": "The shop <em>sign</em>",
+        "why": "The frontage, the first image of the place."
+      },
+      "tote-terracotta": {
+        "name": "The <em>tote</em> bag",
+        "why": "A bag carried in town, a moving display."
+      },
+      "tshirt-back": {
+        "name": "The <em>T-shirt</em>",
+        "why": "The brand worn by the team or the customers."
+      },
+      "water-bottle": {
+        "name": "The water <em>bottle</em>",
+        "why": "An object that follows the customer everywhere."
+      }
+    }
+  }
+}
