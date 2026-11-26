@@ -53,6 +53,14 @@
   --text-5xl: clamp(3rem, 9vw, 6rem);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Motion scale (ADR-039), mirrored by src/ui/motion-tokens.ts and checked by its test. */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-instant: 100ms;
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 480ms;
+  --dur-stage: 800ms;
+  --stagger: 60ms;
 }
 
 /* The tailwind colour aliases are substituted where they are declared, so a night band re-points them itself. */
