@@ -35,3 +35,35 @@ describe('cells of the pattern (spec §3.2)', () => {
     expect(cells.every((cell) => cell.rotation === 0)).toBe(true);
   });
 });
+
+describe('cells of the pattern, edges and positions (spec §3.2)', () => {
+  it('never turns a cell in brick bond or offset columns, whatever the signature gives', () => {
+    for (const tiling of ['brick', 'column'] as const) {
+      const cells = patternCells({ tiling, rotations: [90, 180, 270], cols: 3, rows: 3 });
+      expect(cells.every((cell) => cell.rotation === 0), tiling).toBe(true);
+    }
+  });
+
+  it('keeps column 0 in place and adds one cell at the bottom of every offset column', () => {
+    const cells = patternCells({ tiling: 'column', rotations: [], cols: 3, rows: 2 });
+    expect(cells.filter((cell) => cell.col === 0).map((cell) => cell.y)).toEqual([0.5, 1.5]);
+    expect(cells.filter((cell) => cell.col === 2).map((cell) => cell.y)).toEqual([0.5, 1.5]);
+    const added = cells.filter((cell) => cell.row === 2);
+    expect(added).toEqual([{ col: 1, row: 2, x: 1.5, y: 2, rotation: 0 }]);
+    expect(cells).toHaveLength(7);
+  });
+
+  it('centres each cell of a brick row and of the ribbon on its column', () => {
+    const brick = patternCells({ tiling: 'brick', rotations: [], cols: 3, rows: 1 });
+    expect(brick.map((cell) => [cell.col, cell.x, cell.y])).toEqual([
+      [0, 0.5, 0.5],
+      [1, 1.5, 0.5],
+      [2, 2.5, 0.5],
+    ]);
+    const ribbon = patternCells({ tiling: 'ribbon', rotations: [], cols: 2, rows: 4 });
+    expect(ribbon.map((cell) => [cell.x, cell.y])).toEqual([
+      [0.5, 2.5],
+      [1.5, 2.5],
+    ]);
+  });
+});
