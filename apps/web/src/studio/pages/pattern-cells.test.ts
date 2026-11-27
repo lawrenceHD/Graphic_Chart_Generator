@@ -40,7 +40,10 @@ describe('cells of the pattern, edges and positions (spec §3.2)', () => {
   it('never turns a cell in brick bond or offset columns, whatever the signature gives', () => {
     for (const tiling of ['brick', 'column'] as const) {
       const cells = patternCells({ tiling, rotations: [90, 180, 270], cols: 3, rows: 3 });
-      expect(cells.every((cell) => cell.rotation === 0), tiling).toBe(true);
+      expect(
+        cells.every((cell) => cell.rotation === 0),
+        tiling,
+      ).toBe(true);
     }
   });
 
