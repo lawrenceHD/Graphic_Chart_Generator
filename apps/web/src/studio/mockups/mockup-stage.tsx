@@ -22,7 +22,14 @@ import type { BrandView } from '../workspace/brand-view';
 import { drawArtwork, loadLogos, type ArtworkWords } from './artwork';
 import { computedSlots, slotAspect, type ComputedSlot } from './curved-slots';
 import { availableLogos } from './objects';
-import { createRenderQueue, onceVisible, type ObserverFactory } from './render-pacing';
+import {
+  createRenderQueue,
+  deferred,
+  onceVisible,
+  scrollRootOf,
+  settleEvery,
+  type ObserverFactory,
+} from './render-pacing';
 import { registerCanvas, unregisterCanvas } from './scene-export';
 import { SceneOverlay } from './scene-overlay';
 import { maskOf, photoHits, psdHits, rememberObjects, type SceneHits } from './scene-hits';
@@ -266,22 +273,40 @@ function sharedCanvas(width: number, height: number): HTMLCanvasElement {
   return psdCanvas;
 }
 // One render at a time, each in its own task: the page answers between two renders (render-pacing.ts).
-const paced = createRenderQueue(
-  () =>
-    new Promise<void>((resolve) => {
-      setTimeout(resolve, 0);
-    }),
-);
-/** An IntersectionObserver that sees a stage half a screen before it scrolls into view. */
-const nearView: ObserverFactory<Element> | undefined =
-  typeof IntersectionObserver === 'undefined'
-    ? undefined
-    : (callback) => new IntersectionObserver(callback, { rootMargin: '50% 0px' });
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+const paced = createRenderQueue(nextTask);
+const scrollsY = (node: Element) => /auto|scroll/u.test(getComputedStyle(node).overflowY);
+/**
+ * An IntersectionObserver that sees a stage half a screen before it scrolls into view. Its root is the
+ * scrolling canvas: with the viewport as root, the canvas would clip the stage and cancel the margin.
+ */
+function nearView(node: Element): ObserverFactory<Element> | undefined {
+  if (typeof IntersectionObserver === 'undefined') return undefined;
+  const root = scrollRootOf(node, (child) => child.parentElement, scrollsY);
+  return (callback) => new IntersectionObserver(callback, { root, rootMargin: '50% 0px' });
+}
+
+interface MountedStage {
+  /** Starts the render if not started; settles once React has committed the picture (or the failure). */
+  readonly drawn: () => Promise<void>;
+  /** The stage the person directs (its picture is exported). */
+  readonly exported: () => boolean;
+}
 /** Every mounted stage, to render them all before printing (the print copy of the pages is never seen). */
-const waiting = new Set<() => Promise<void>>();
-/** Renders every mounted stage not drawn yet (still paced) and settles once all are drawn or failed. */
-export async function renderEveryStage(): Promise<void> {
-  await Promise.all([...waiting].map((render) => render()));
+const mounted = new Set<MountedStage>();
+/**
+ * Renders every mounted stage (or only the exported ones) not drawn yet, still paced, including the stages
+ * mounted meanwhile, and settles once each has committed its picture or its failure.
+ */
+export function renderEveryStage(only: 'all' | 'exported' = 'all'): Promise<void> {
+  return settleEvery(
+    () => [...mounted].filter((stage) => only === 'all' || stage.exported()),
+    (stage) => stage.drawn(),
+    nextTask,
+  );
 }
 function sharedCompositor(width: number, height: number) {
   if (shared === null) {
@@ -370,6 +395,11 @@ export function MockupStage({
   const [failure, setFailure] = useState<string | null>(null);
   const [sceneHits, setSceneHits] = useState<SceneHits | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [committed, setCommitted] = useState<{ readonly resolve: () => void } | null>(null);
+  // Effects run after the commit: the canvas is opaque in the DOM when the print is told it is drawn.
+  useEffect(() => {
+    committed?.resolve();
+  }, [committed]);
   const key = `${renderKey(view)}#${JSON.stringify(choices)}`;
   const latestChoices = useRef(choices);
   const told = useRef(onDirected);
@@ -396,6 +426,8 @@ export function MockupStage({
       address: a('address'),
       dear: a('dear'),
     };
+    // Resolved by the effect below, once React has committed this render's picture (or its failure).
+    const drawn = deferred();
     // A stage off screen (the other pages of the chart) waits until it comes near the view.
     const watch = onceVisible(
       node,
@@ -408,6 +440,7 @@ export function MockupStage({
               setSize({ width: node.width, height: node.height });
               setDirections(done);
               setStage('ready');
+              setCommitted(drawn);
             }
           })
           .catch((error: unknown) => {
@@ -416,15 +449,24 @@ export function MockupStage({
             // The reason stays readable on the figure (data-failure) for QA; the person sees the retry.
             setFailure(error instanceof Error ? error.message : 'render failed');
             setStage('failed');
+            setCommitted(drawn);
           }),
-      nearView,
+      nearView(node),
     );
-    const forced = () => watch.now() ?? Promise.resolve();
-    waiting.add(forced);
+    const entry: MountedStage = {
+      drawn: () => {
+        watch.now();
+        return drawn.promise;
+      },
+      exported: () => exported.current,
+    };
+    mounted.add(entry);
     return () => {
       alive = false;
-      waiting.delete(forced);
+      mounted.delete(entry);
       watch.stop();
+      // A stage gone (or re-rendering under a new key, registered again) never holds the print back.
+      drawn.resolve();
       unregisterCanvas(id, node);
     };
   }, [id, attempt, key, a]);

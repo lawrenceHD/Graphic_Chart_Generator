@@ -1,5 +1,107 @@
-import { describe, expect, it } from 'vitest';
-import { createRenderQueue, onceVisible, type VisibilityObserver } from './render-pacing';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  DeadlineExceeded,
+  createRenderQueue,
+  deferred,
+  exclusive,
+  onceVisible,
+  scrollRootOf,
+  settleEvery,
+  withDeadline,
+  type VisibilityObserver,
+} from './render-pacing';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('withDeadline — printing never waits forever', () => {
+  it('rejects once the deadline passes (a logo that never loads)', async () => {
+    vi.useFakeTimers();
+    const never = new Promise<void>(() => undefined);
+    const bounded = withDeadline(never, 30_000);
+    const seen = bounded.catch((error: unknown) => error);
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(await seen).toBeInstanceOf(DeadlineExceeded);
+  });
+
+  it('passes the result and the failure of the work through, before the deadline', async () => {
+    await expect(withDeadline(Promise.resolve('drawn'), 1000)).resolves.toBe('drawn');
+    await expect(withDeadline(Promise.reject(new Error('fonts')), 1000)).rejects.toThrow('fonts');
+  });
+});
+
+describe('exclusive — one print at a time', () => {
+  it('refuses a second run while the first is going, accepts one after it ended', async () => {
+    const gate = deferred();
+    let runs = 0;
+    const run = exclusive(() => {
+      runs += 1;
+      return gate.promise;
+    });
+    const first = run();
+
+    expect(run()).toBeUndefined();
+    gate.resolve();
+    await first;
+    expect(run()).toBeDefined();
+    expect(runs).toBe(2);
+  });
+
+  it('frees itself after a failed run', async () => {
+    const run = exclusive(() => Promise.reject(new Error('timeout')));
+    await expect(run()).rejects.toThrow('timeout');
+
+    const again = run();
+    expect(again).toBeDefined();
+    await expect(again).rejects.toThrow('timeout');
+  });
+});
+
+describe('settleEvery — waits for the stages mounted while it waits', () => {
+  it('settles the late stage too, each stage once', async () => {
+    const stages = new Set<string>(['a', 'b']);
+    const settled: string[] = [];
+    await settleEvery(
+      () => stages,
+      (stage) => {
+        settled.push(stage);
+        // A page added while the first stages draw.
+        if (stage === 'b') stages.add('c');
+        return Promise.resolve();
+      },
+      () => Promise.resolve(),
+    );
+
+    expect(settled).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('scrollRootOf — the observer watches the canvas that scrolls, not the window', () => {
+  it('finds the nearest scrolling ancestor', () => {
+    const parents = new Map([
+      ['stage', 'sheet'],
+      ['sheet', 'drafting'],
+      ['drafting', 'body'],
+    ]);
+    const scrolls = new Set(['drafting', 'body']);
+    const root = scrollRootOf(
+      'stage',
+      (node) => parents.get(node) ?? null,
+      (node) => scrolls.has(node),
+    );
+
+    expect(root).toBe('drafting');
+    expect(
+      scrollRootOf(
+        'stage',
+        () => null,
+        () => true,
+      ),
+    ).toBeNull();
+  });
+});
 
 // The studio froze the browser for 20 to 36 s at a time: every mockup stage of every page rendered at
 // mount, chained in microtasks, each copy of the WebGL picture blocking the main thread (profile of
