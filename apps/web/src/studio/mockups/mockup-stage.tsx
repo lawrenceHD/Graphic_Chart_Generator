@@ -22,6 +22,14 @@ import type { BrandView } from '../workspace/brand-view';
 import { drawArtwork, loadLogos, type ArtworkWords } from './artwork';
 import { computedSlots, slotAspect, type ComputedSlot } from './curved-slots';
 import { availableLogos } from './objects';
+import {
+  createRenderQueue,
+  deferred,
+  onceVisible,
+  scrollRootOf,
+  settleEvery,
+  type ObserverFactory,
+} from './render-pacing';
 import { registerCanvas, unregisterCanvas } from './scene-export';
 import { SceneOverlay } from './scene-overlay';
 import { maskOf, photoHits, psdHits, rememberObjects, type SceneHits } from './scene-hits';
@@ -201,17 +209,15 @@ async function renderPsd(
     }
   }
   if (!alive()) return null;
-  const run = queue.then(() => {
+  // This render's own failure is not swallowed: `await` rethrows it to the caller.
+  await paced(() => {
+    if (!alive()) return;
     const gl = sharedCanvas(scene.size.width, scene.size.height);
     if (!renderPsdScene(gl, layers)) throw new Error('webgl2');
     node.width = scene.size.width;
     node.height = scene.size.height;
     node.getContext('2d')?.drawImage(gl, 0, 0);
   });
-  // The queue only needs to stay alive for the next render: this render's own failure is not swallowed,
-  // `await run` below rethrows it to the caller.
-  queue = run.catch(() => undefined);
-  await run;
   return [];
 }
 
@@ -262,17 +268,15 @@ async function renderScene(
   }
   if (!alive()) return null;
   // One WebGL context for every stage (browsers cap them): renders take turns, each result is copied
-  // onto the stage's own 2D canvas.
-  const run = queue.then(() => {
+  // onto the stage's own 2D canvas. Same as the PSD path: this render's failure is rethrown by `await`.
+  await paced(() => {
+    if (!alive()) return;
     const gl = sharedCompositor(scene.size.width, scene.size.height);
     gl.compositor.render(base, layers);
     node.width = scene.size.width;
     node.height = scene.size.height;
     node.getContext('2d')?.drawImage(gl.canvas, 0, 0);
   });
-  // Same as the PSD path: the chain survives, this render's failure is rethrown by `await run`.
-  queue = run.catch(() => undefined);
-  await run;
   return directions;
 }
 
@@ -284,7 +288,42 @@ function sharedCanvas(width: number, height: number): HTMLCanvasElement {
   psdCanvas.height = height;
   return psdCanvas;
 }
-let queue: Promise<void> = Promise.resolve();
+// One render at a time, each in its own task: the page answers between two renders (render-pacing.ts).
+const nextTask = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+const paced = createRenderQueue(nextTask);
+const scrollsY = (node: Element) => /auto|scroll/u.test(getComputedStyle(node).overflowY);
+/**
+ * An IntersectionObserver that sees a stage half a screen before it scrolls into view. Its root is the
+ * scrolling canvas: with the viewport as root, the canvas would clip the stage and cancel the margin.
+ */
+function nearView(node: Element): ObserverFactory<Element> | undefined {
+  if (typeof IntersectionObserver === 'undefined') return undefined;
+  const root = scrollRootOf(node, (child) => child.parentElement, scrollsY);
+  return (callback) => new IntersectionObserver(callback, { root, rootMargin: '50% 0px' });
+}
+
+interface MountedStage {
+  /** Starts the render if not started; settles once React has committed the picture (or the failure). */
+  readonly drawn: () => Promise<void>;
+  /** The stage the person directs (its picture is exported). */
+  readonly exported: () => boolean;
+}
+/** Every mounted stage, to render them all before printing (the print copy of the pages is never seen). */
+const mounted = new Set<MountedStage>();
+/**
+ * Renders every mounted stage (or only the exported ones) not drawn yet, still paced, including the stages
+ * mounted meanwhile, and settles once each has committed its picture or its failure.
+ */
+export function renderEveryStage(only: 'all' | 'exported' = 'all'): Promise<void> {
+  return settleEvery(
+    () => [...mounted].filter((stage) => only === 'all' || stage.exported()),
+    (stage) => stage.drawn(),
+    nextTask,
+  );
+}
 function sharedCompositor(width: number, height: number) {
   if (shared === null) {
     const canvas = document.createElement('canvas');
@@ -372,6 +411,11 @@ export function MockupStage({
   const [failure, setFailure] = useState<string | null>(null);
   const [sceneHits, setSceneHits] = useState<SceneHits | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [committed, setCommitted] = useState<{ readonly resolve: () => void } | null>(null);
+  // Effects run after the commit: the canvas is opaque in the DOM when the print is told it is drawn.
+  useEffect(() => {
+    committed?.resolve();
+  }, [committed]);
   const key = `${renderKey(view)}#${JSON.stringify(choices)}`;
   const latestChoices = useRef(choices);
   const told = useRef(onDirected);
@@ -398,24 +442,47 @@ export function MockupStage({
       address: a('address'),
       dear: a('dear'),
     };
-    renderScene(id, latest.current, words, node, () => alive, latestChoices.current)
-      .then((done) => {
-        if (alive && done !== null) {
-          if (exported.current) registerCanvas(id, node);
-          told.current?.(id, done);
-          setSize({ width: node.width, height: node.height });
-          setDirections(done);
-          setStage('ready');
-        }
-      })
-      .catch((error: unknown) => {
-        if (!alive) return;
-        // The reason stays readable on the figure (data-failure) for QA; the person sees the retry.
-        setFailure(error instanceof Error ? error.message : 'render failed');
-        setStage('failed');
-      });
+    // Resolved by the effect below, once React has committed this render's picture (or its failure).
+    const drawn = deferred();
+    // A stage off screen (the other pages of the chart) waits until it comes near the view.
+    const watch = onceVisible(
+      node,
+      () =>
+        renderScene(id, latest.current, words, node, () => alive, latestChoices.current)
+          .then((done) => {
+            if (alive && done !== null) {
+              if (exported.current) registerCanvas(id, node);
+              told.current?.(id, done);
+              setSize({ width: node.width, height: node.height });
+              setDirections(done);
+              setStage('ready');
+              setCommitted(drawn);
+            }
+          })
+          .catch((error: unknown) => {
+            // After unmount nobody shows the failure: the next mount renders again.
+            if (!alive) return;
+            // The reason stays readable on the figure (data-failure) for QA; the person sees the retry.
+            setFailure(error instanceof Error ? error.message : 'render failed');
+            setStage('failed');
+            setCommitted(drawn);
+          }),
+      nearView(node),
+    );
+    const entry: MountedStage = {
+      drawn: () => {
+        watch.now();
+        return drawn.promise;
+      },
+      exported: () => exported.current,
+    };
+    mounted.add(entry);
     return () => {
       alive = false;
+      mounted.delete(entry);
+      watch.stop();
+      // A stage gone (or re-rendering under a new key, registered again) never holds the print back.
+      drawn.resolve();
       unregisterCanvas(id, node);
     };
   }, [id, attempt, key, a]);
