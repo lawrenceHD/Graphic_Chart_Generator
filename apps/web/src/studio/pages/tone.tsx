@@ -1,12 +1,11 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
-import { PAPER, SheetFrame, u, type SheetContext } from './sheet';
+import { SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';
 
 export function Tone({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const examples = view.tone.examples.filter((example) => example.trim() !== '');
   return (
     <SheetFrame context={context} lead={words.lead.tone}>

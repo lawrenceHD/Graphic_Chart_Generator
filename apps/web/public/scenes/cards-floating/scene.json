@@ -1,5 +1,8 @@
 {
   "id": "cards-floating",
+  "category": "stationery",
+  "universes": ["any"],
+  "affinity": 0.7,
   "kind": "psd",
   "schemaVersion": 3,
   "size": {

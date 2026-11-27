@@ -3,7 +3,7 @@
 import { buildScale, cmykOf, formatOklch, inkOn, rgbOf } from '../../brand/color';
 import { COLOR_ROLES, type BrandView, type ColorRole } from '../workspace/brand-view';
 import { SECTION_WORDS } from './section-words';
-import { PAPER, SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
+import { SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { paletteView, type PaletteView } from './variant';
@@ -186,7 +186,7 @@ function Detail({
 // about one colour group (primary, accent, neutrals) and adds the tint scale of every colour it shows.
 export function Palette({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   // The dense palette page shows every role in its proportion, whatever the other palette pages are.
   const shown: PaletteView =
     sectionOf(context, 'palette') === 'palette'

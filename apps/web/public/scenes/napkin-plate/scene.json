@@ -1,5 +1,7 @@
 {
   "id": "napkin-plate",
+  "universes": ["restaurant", "hospitality"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "hospitality",
   "size": {

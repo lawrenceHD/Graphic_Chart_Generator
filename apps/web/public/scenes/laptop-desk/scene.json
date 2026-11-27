@@ -1,5 +1,7 @@
 {
   "id": "laptop-desk",
+  "universes": ["tech", "finance", "education", "any"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "digital",
   "size": {

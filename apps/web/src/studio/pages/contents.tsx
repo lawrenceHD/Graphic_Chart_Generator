@@ -1,9 +1,8 @@
 'use client';
 
 import type { GuidelineSection } from '@app/contracts';
-import { inkOn } from '../../brand/color';
 import { hairline } from './common';
-import { Label, PAPER, SheetFrame, u, type SheetContext } from './sheet';
+import { Label, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { SECTION_WORDS } from './section-words';
 
 // The rules every producer must follow: the pages the contents sends them to.
@@ -25,7 +24,7 @@ const pad = (value: number): string => String(value).padStart(2, '0');
 export function Contents({ context }: { readonly context: SheetContext }) {
   const { view, year } = context;
   const words = SECTION_WORDS[view.language].contents;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const outline = view.outline ?? [];
   const required = outline.flatMap((entry, index) =>
     entry.section !== null && REQUIRED.includes(entry.section) ? [index + 1] : [],

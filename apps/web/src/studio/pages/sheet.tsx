@@ -2,12 +2,14 @@
 
 import type { GuidelineSection, PageType } from '@app/contracts';
 import type { BlockOverrides, PageFormat } from '@app/document';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { contrastRatio, inkOn, isDark } from '../../brand/color';
-import { svgDataUrl, tintSvg } from '../../brand/logo-tint';
-import { fallbackOn } from '../soft-failure';
 import type { BrandView } from '../workspace/brand-view';
+import { framePaint, type FramePaint } from './frames';
 import { PageHeading } from './heading';
+import { ChapterFolio } from './chapter-folio';
+import { chapterFolio, layoutAt, type PageLayout } from './layout';
+import { TabBand, rankOf } from './signature';
 import { formatAspect, formatUnit, isPortraitFormat } from './page-format';
 import { MAIN_SLOT, SlotGrid } from './slot-grid';
 import { u } from './units';
@@ -18,7 +20,9 @@ import { SINGLE, evidenceLine, type Occurrence } from './variant';
 // request. Every size is a multiple of --u, one hundredth of the sheet width in landscape and a larger step in
 // portrait, so the same page reads at any zoom of the canvas, in print and in the PDF.
 export { u } from './units';
+export { useImageAspect, useTintedLogo } from './sheet-hooks';
 
+/** Pure white: the field of a logo version shown "on white", never the paper of a page (frames.ts). */
 export const PAPER = '#FFFFFF';
 
 export interface SheetContext {
@@ -49,12 +53,30 @@ export const formatOf = (context: SheetContext): PageFormat =>
 
 export const occurrenceOf = (context: SheetContext): Occurrence => context.occurrence ?? SINGLE;
 
+/** Kind, chapter, frame and composition of the page (ADR-049); empty for an older page. */
+export const layoutOf = (context: SheetContext): PageLayout =>
+  layoutAt(context.view.outline, context.number, context.title);
+
 /** Ink of the sheet: the brand's dark neutral when it reads on the paper, near-black otherwise. */
 export function sheetInk(view: BrandView, paper: string): string {
   return contrastRatio(view.colors.neutralDark, paper) >= 7
     ? view.colors.neutralDark
     : inkOn(paper);
 }
+
+/**
+ * Paper, ink, tab and watermark of the page: its frame (white by default), unless the user painted the
+ * page, in which case the paint is theirs and the watermark goes.
+ */
+export function paintOf(context: SheetContext): FramePaint {
+  const paint = framePaint(context.view, layoutOf(context).frame ?? 'white');
+  const painted = context.background;
+  if (painted === undefined) return paint;
+  return { ...paint, paper: painted, ink: sheetInk(context.view, painted), watermark: null };
+}
+
+export const paperOf = (context: SheetContext): string => paintOf(context).paper;
+export const inkOf = (context: SheetContext): string => paintOf(context).ink;
 
 export function SheetFrame({
   context,
@@ -82,23 +104,23 @@ export function SheetFrame({
   const { view } = context;
   const format = formatOf(context);
   const portrait = isPortraitFormat(format);
-  const paper = context.background ?? PAPER;
-  const ink = sheetInk(view, paper);
+  const paint = paintOf(context);
   const unit = formatUnit(format);
   const style: CSSProperties & Record<'--u' | '--u-page', string> = {
     '--u': unit,
     '--u-page': unit,
     aspectRatio: formatAspect(format),
-    background: paper,
-    color: ink,
+    background: paint.paper,
+    color: paint.ink,
     fontFamily: view.pairing.text.css,
   };
-  // The page of a printed guideline (references: État, Data Terra, Slack, Nevers): white paper, a hairline
-  // and a small section title at the top, the content set in wide margins, folio at the foot. No boxes.
+  // The page of a printed guideline (references: État, Data Terra, Slack, Nevers): the brand's paper, a
+  // hairline and a small section title at the top, the content set in wide margins, folio at the foot.
   return (
     <article
       className={`@container relative w-full overflow-hidden ${className}`}
       data-format={format}
+      data-frame={paint.frame}
       style={style}
     >
       {bleed ? (
@@ -108,7 +130,7 @@ export function SheetFrame({
           className="absolute inset-0 flex flex-col"
           style={{ padding: `${u(4.2)} ${u(portrait ? 5.5 : 5)} ${u(3)}` }}
         >
-          <SectionHead context={context} ink={ink} />
+          <SectionHead context={context} ink={paint.ink} />
           <SlotGrid
             context={context}
             portrait={portrait}
@@ -119,9 +141,10 @@ export function SheetFrame({
           >
             {children}
           </SlotGrid>
-          <Folio context={context} />
+          <Folio context={context} paint={paint} />
         </div>
       )}
+      {bleed ? null : <ChapterTab context={context} paint={paint} />}
       <span className="sr-only">{context.words.guideline}</span>
     </article>
   );
@@ -153,9 +176,10 @@ function SectionHead({ context, ink }: { readonly context: SheetContext; readonl
   );
 }
 
-function Folio({ context }: { readonly context: SheetContext }) {
+function Folio({ context, paint }: { readonly context: SheetContext; readonly paint: FramePaint }) {
   const pad = (value: number): string => String(value).padStart(2, '0');
   const proof = evidenceLine(context.words.evidence, context.evidence ?? []);
+  const folio = chapterFolio(context.view.outline, context.number);
   return (
     <footer
       className="flex items-baseline justify-between"
@@ -167,9 +191,26 @@ function Folio({ context }: { readonly context: SheetContext }) {
       {proof === null ? null : (
         <span className="min-w-0 flex-1 truncate text-right normal-case">{proof}</span>
       )}
-      <span className="tabular shrink-0">{pad(context.number)}</span>
+      {folio === null ? (
+        <span className="tabular shrink-0">{pad(context.number)}</span>
+      ) : (
+        <ChapterFolio view={context.view} paint={paint} folio={folio} />
+      )}
     </footer>
   );
+}
+
+/** The tab of the chapter on the outer edge (spec §3.4); nothing outside the chapters. */
+function ChapterTab({
+  context,
+  paint,
+}: {
+  readonly context: SheetContext;
+  readonly paint: FramePaint;
+}) {
+  const { chapter } = layoutOf(context);
+  if (chapter === undefined || context.view.signature === undefined) return null;
+  return <TabBand paint={paint} rank={rankOf(chapter)} />;
 }
 
 /** Small uppercase label above a block (the printed guideline's "SUR FOND FONCÉ"). */
@@ -223,33 +264,6 @@ export function LogoImage({
   );
 }
 
-/**
- * The black monochrome variant repainted in a brand colour (a data: URL), or null while it loads, when
- * the project has no monochrome variant or when the file does not load.
- */
-export function useTintedLogo(mono: string | null, hex: string): string | null {
-  const [tinted, setTinted] = useState<{ readonly key: string; readonly url: string } | null>(null);
-  const key = `${mono ?? ''}|${hex}`;
-  useEffect(() => {
-    if (mono === null) return;
-    let alive = true;
-    void fetch(mono)
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${String(response.status)} for ${mono}`);
-        return response.text();
-      })
-      .then((svg) => {
-        const painted = tintSvg(svg, hex);
-        if (alive && painted !== null) setTinted({ key, url: svgDataUrl(painted) });
-      })
-      .catch(fallbackOn('tinted logo load (the untinted logo is kept)', undefined));
-    return () => {
-      alive = false;
-    };
-  }, [mono, hex, key]);
-  return tinted?.key === key ? tinted.url : null;
-}
-
 /** Logo version that reads on a background: white on dark, black on light colour, colour otherwise. */
 export function logoOn(view: BrandView, background: string, neutral = false): string {
   // A brand field takes the mark reversed in white as soon as it holds at 2.2:1 (a mark, not body text).
@@ -257,39 +271,4 @@ export function logoOn(view: BrandView, background: string, neutral = false): st
     return view.logo['mono-white'] ?? view.logo.color;
   if (!neutral) return view.logo['mono-black'] ?? view.logo.color;
   return view.logo.color;
-}
-
-/**
- * Width / height of an image once loaded (the clear-space drawing and the mockups need the logo's real
- * proportions); 'failed' when the file does not load, so callers can say so instead of drawing nothing.
- */
-export function useImageAspect(src: string): number | 'failed' | null {
-  const [aspect, setAspect] = useState<{
-    readonly src: string;
-    readonly value: number | 'failed';
-  } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const image = new Image();
-    image.onload = () => {
-      if (!alive) return;
-      setAspect({
-        src,
-        value:
-          image.naturalWidth > 0 && image.naturalHeight > 0
-            ? image.naturalWidth / image.naturalHeight
-            : 'failed',
-      });
-    };
-    image.onerror = () => {
-      if (alive) setAspect({ src, value: 'failed' });
-    };
-    image.src = src;
-    return () => {
-      alive = false;
-      image.onload = null;
-      image.onerror = null;
-    };
-  }, [src]);
-  return aspect !== null && aspect.src === src ? aspect.value : null;
 }

@@ -1,8 +1,7 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
 import { briefLead } from '../workspace/brand-view';
-import { PAPER, SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
+import { SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { manifestoView, type ManifestoView } from './variant';
@@ -11,7 +10,7 @@ import { manifestoBySection, sectionOf } from './section';
 
 export function Manifesto({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const bySection = manifestoBySection(sectionOf(context, 'manifesto'));
   if (bySection === 'contents') return <Contents context={context} />;
   const shown: ManifestoView =
@@ -130,7 +129,7 @@ function Focus({
   readonly kind: 'mission' | 'vision' | 'values';
 }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const label = words.manifesto[kind];
   const statement = kind === 'mission' ? view.mission : kind === 'vision' ? view.vision : '';
   const caption = (

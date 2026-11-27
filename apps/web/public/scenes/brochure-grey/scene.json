@@ -1,5 +1,7 @@
 {
   "id": "brochure-grey",
+  "universes": ["finance", "real-estate", "education", "any"],
+  "affinity": 0.6,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

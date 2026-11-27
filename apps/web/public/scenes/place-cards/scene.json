@@ -1,5 +1,7 @@
 {
   "id": "place-cards",
+  "universes": ["restaurant", "hospitality"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "hospitality",
   "size": {

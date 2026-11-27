@@ -1,5 +1,7 @@
 {
   "id": "apron",
+  "universes": ["restaurant", "craft-food", "retail"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "apparel",
   "size": {

@@ -1,0 +1,35 @@
+{
+  "id": "event-ticket",
+  "universes": ["culture", "travel", "sport"],
+  "affinity": 0.9,
+  "schemaVersion": 2,
+  "category": "stationery",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "ticket",
+      "quad": [
+        [506, 268],
+        [1419, 276],
+        [1415, 817],
+        [490, 809]
+      ],
+      "logoBox": {
+        "aspect": 1.698,
+        "fit": "contain",
+        "paddingRatio": 0.24
+      },
+      "baseTint": [0.902, 0.914, 0.925],
+      "light": {
+        "direction": [-0.299, -0.3986, 0.867]
+      },
+      "finishes": ["print", "foil"],
+      "mask": "mask-ticket.png",
+      "material": "card",
+      "paint": ["primary", "accent", "neutralLight"]
+    }
+  ]
+}

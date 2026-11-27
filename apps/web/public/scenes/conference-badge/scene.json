@@ -1,0 +1,35 @@
+{
+  "id": "conference-badge",
+  "universes": ["tech", "culture", "education", "any"],
+  "affinity": 0.7,
+  "schemaVersion": 2,
+  "category": "stationery",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "badge",
+      "quad": [
+        [625, 120],
+        [1152, 120],
+        [1152, 982],
+        [625, 982]
+      ],
+      "logoBox": {
+        "aspect": 0.611,
+        "fit": "contain",
+        "paddingRatio": 0.22
+      },
+      "baseTint": [0.894, 0.894, 0.898],
+      "light": {
+        "direction": [0.0, -0.3011, 0.9536]
+      },
+      "finishes": ["print"],
+      "mask": "mask-badge.png",
+      "material": "card",
+      "paint": ["primary", "neutralLight", "neutralDark"]
+    }
+  ]
+}

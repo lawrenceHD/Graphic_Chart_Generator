@@ -2,13 +2,14 @@
 
 import type { CSSProperties } from 'react';
 import { FullPage, M, T, caps } from './art/chrome';
-import { inkOn } from '../../brand/color';
+import { hexToOklch, inkOn, withLightness } from '../../brand/color';
 import {
   LogoImage,
   Measure,
-  PAPER,
   SheetFrame,
+  inkOf,
   occurrenceOf,
+  paperOf,
   u,
   useImageAspect,
   type SheetContext,
@@ -83,7 +84,9 @@ function Drawing({
   // Logo box in units of the logo's height: height 1, width = aspect, margin = ratio on every side.
   const totalWidth = aspect + 2 * ratio;
   const totalHeight = 1 + 2 * ratio;
-  const panel = view.colors.neutralLight;
+  // The page's paper is the light neutral: the drawing's panel sits one step darker so it still reads.
+  const paper = paperOf(context);
+  const panel = withLightness(paper, hexToOklch(paper).L - 0.045);
   const guide = `color-mix(in oklch, ${view.colors.accent} 55%, ${inkOn(panel)})`;
   const pctX = (ratio / totalWidth) * 100;
   const pctY = (ratio / totalHeight) * 100;
@@ -105,7 +108,7 @@ function Drawing({
     </span>
   );
   return (
-    <FullPage context={context} field={PAPER} box={{ left: M.side, right: 64 }}>
+    <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 64 }}>
       <div
         className="absolute inset-y-0 right-0"
         style={{ width: '62%', background: panel, containerType: 'size' }}
@@ -186,7 +189,7 @@ function Drawing({
             className="m-0"
             style={{
               ...caps(),
-              borderTop: `1px solid color-mix(in oklch, ${inkOn(PAPER)} 30%, transparent)`,
+              borderTop: `1px solid color-mix(in oklch, ${inkOf(context)} 30%, transparent)`,
               paddingTop: u(0.9),
             }}
           >

@@ -1,5 +1,8 @@
 {
   "id": "poster-hanging",
+  "category": "generic",
+  "universes": ["culture", "any"],
+  "affinity": 0.4,
   "kind": "psd",
   "schemaVersion": 3,
   "size": {

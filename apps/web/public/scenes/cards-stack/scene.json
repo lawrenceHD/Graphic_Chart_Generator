@@ -1,5 +1,8 @@
 {
   "id": "cards-stack",
+  "category": "stationery",
+  "universes": ["any"],
+  "affinity": 0.6,
   "kind": "psd",
   "schemaVersion": 3,
   "size": {

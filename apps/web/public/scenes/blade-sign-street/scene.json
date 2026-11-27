@@ -1,5 +1,7 @@
 {
   "id": "blade-sign-street",
+  "universes": ["restaurant", "craft-food", "retail", "beauty", "fashion", "hospitality"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "signage",
   "size": {

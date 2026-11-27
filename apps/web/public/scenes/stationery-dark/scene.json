@@ -1,5 +1,7 @@
 {
   "id": "stationery-dark",
+  "universes": ["finance", "luxury", "real-estate", "any"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

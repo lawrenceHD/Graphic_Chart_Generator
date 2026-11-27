@@ -1,5 +1,7 @@
 {
   "id": "business-cards-sage",
+  "universes": ["any"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {

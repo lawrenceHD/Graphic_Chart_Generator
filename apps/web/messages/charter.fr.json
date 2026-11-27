@@ -1,0 +1,299 @@
+{
+  "charter": {
+    "label": {
+      "illustration": "Image d’illustration, non fournie par la marque",
+      "toComplete": "À compléter",
+      "chapter": "Chapitre {number}"
+    },
+    "chapters": {
+      "brand": "La <em>marque</em>",
+      "logo": "Le <em>logo</em>",
+      "color": "La <em>couleur</em>",
+      "typography": "La <em>typographie</em>",
+      "graphic-language": "Le langage <em>graphique</em>",
+      "applications": "Les <em>applications</em>"
+    },
+    "titles": {
+      "logoOnPhoto": "Le logo sur <em>photographie</em>",
+      "appIcon": "Le <em>favicon</em> et l’icône d’application",
+      "proportions": "Les <em>proportions</em> de couleur",
+      "combinations": "Les <em>combinaisons</em> de couleur",
+      "pattern": "Le <em>motif</em>",
+      "iconography": "L’<em>iconographie</em>",
+      "photography": "La <em>photographie</em>",
+      "brandInAction": "La marque en <em>action</em>",
+      "governance": "La <em>gouvernance</em>",
+      "closing": "Fin"
+    },
+    "photo": {
+      "good": "Zone calme, contraste suffisant",
+      "busy": "Refusé : fond chargé",
+      "lowContrast": "Refusé : contraste {ratio} : 1, sous 3 : 1",
+      "lead": "Le logo se pose sur la zone la plus calme de l’image, jamais sur un détail."
+    },
+    "icon": {
+      "lead": "Le symbole, seul, à 62 % du côté de l’icône, de 16 à 512 pixels.",
+      "browser": "Onglet du navigateur",
+      "home": "Écran d’accueil",
+      "proposal": "Proposition à valider : recadrage du logo, pas un dessin nouveau"
+    },
+    "proportions": {
+      "lead": "Le document applique les proportions qu’il enseigne.",
+      "dominant": "Dominante",
+      "secondary": "Secondaire",
+      "accent": "Accent"
+    },
+    "combinations": {
+      "lead": "Chaque paire est mesurée ; une paire barrée ne porte pas de texte.",
+      "allowed": "Autorisée",
+      "largeOnly": "Grands textes seulement",
+      "forbidden": "Interdite"
+    },
+    "pattern": {
+      "lead": "Le motif répète le symbole sur une cellule fixe, en deux couleurs au plus.",
+      "cell": "Cellule : symbole et marge de {gap} %",
+      "variants": "Variantes de couleur",
+      "tiling": {
+        "checker": "Damier",
+        "brick": "Appareil en briques",
+        "column": "Colonnes décalées",
+        "ribbon": "Ruban"
+      }
+    },
+    "iconography": {
+      "lead": "Des pictogrammes au trait du logo, sur une grille de 24, une seule icône en couleur.",
+      "grid": "Grille de 24 · trait {stroke} px",
+      "subjects": {
+        "identity": "Identité",
+        "place": "Lieu",
+        "time": "Horaires",
+        "contact": "Contact",
+        "service": "Service",
+        "route": "Itinéraire",
+        "favourite": "Favori",
+        "help": "Aide"
+      }
+    },
+    "photography": {
+      "lead": "Un seul étalonnage pour toutes les images : ombres vers le neutre sombre, hautes lumières vers le neutre clair.",
+      "before": "Avant",
+      "after": "Après",
+      "shadows": "Ombres teintées à 15 %",
+      "highlights": "Hautes lumières à 10 %",
+      "saturation": "Saturation plafonnée à 60 %"
+    },
+    "governance": {
+      "lead": "Qui valide, qui garde la marque, et ce qui est livré.",
+      "owner": "Gardien de la marque",
+      "contact": "Contact",
+      "version": "Version",
+      "date": "Date",
+      "deliverables": "Livrables",
+      "files": {
+        "logo": "Pack logo : SVG, PNG, PDF, versions et favicon",
+        "tokens": "Jetons de design : couleurs et typographie",
+        "fonts": "Polices et licences",
+        "guideline": "Cette charte, en PDF"
+      }
+    },
+    "closing": {
+      "edition": "Édition {year}"
+    },
+    "action": {
+      "lead": "La marque sur plusieurs supports à la fois : le motif, les couleurs et le logo ensemble."
+    },
+    "object": {
+      "name": "Nom",
+      "format": "Format",
+      "material": "Support",
+      "finish": "Finition",
+      "version": "Version du logo",
+      "color": "Couleur",
+      "why": "Pourquoi cet objet",
+      "missing": "Aucune scène de l’univers de la marque pour cette page.",
+      "materials": {
+        "paper": "Papier",
+        "card": "Carton",
+        "fabric": "Textile",
+        "ceramic": "Céramique",
+        "stone": "Pierre",
+        "wood": "Bois",
+        "metal": "Métal",
+        "screen": "Écran"
+      },
+      "finishes": {
+        "flat": "Aplat",
+        "emboss": "Gaufrage",
+        "deboss": "Débossage",
+        "foil": "Dorure à chaud",
+        "print": "Impression",
+        "embroidery": "Broderie",
+        "engrave": "Gravure",
+        "screen": "Affichage écran"
+      },
+      "versions": {
+        "color": "Couleur",
+        "white": "Blanc, en réserve",
+        "black": "Noir"
+      }
+    },
+    "objects": {
+      "a4-sheet": {
+        "name": "Le papier à <em>en-tête</em>",
+        "why": "Le premier document que la marque envoie."
+      },
+      "apron": {
+        "name": "Le <em>tablier</em>",
+        "why": "La marque portée par l’équipe, au plus près du client."
+      },
+      "bank-card": {
+        "name": "La <em>carte</em> bancaire",
+        "why": "Un objet que le client garde sur lui chaque jour."
+      },
+      "blade-sign-street": {
+        "name": "L’<em>enseigne</em> en drapeau",
+        "why": "Se voir de loin, dans l’axe de la rue."
+      },
+      "brochure-grey": {
+        "name": "La <em>brochure</em>",
+        "why": "Raconter l’offre en quelques pages."
+      },
+      "business-cards-sage": {
+        "name": "La carte de <em>visite</em>",
+        "why": "L’objet d’identité que l’on tend la main ouverte."
+      },
+      "cards-floating": {
+        "name": "Les <em>cartes</em> de visite",
+        "why": "Le recto et le verso, l’identité en main."
+      },
+      "cards-stack": {
+        "name": "La pile de <em>cartes</em>",
+        "why": "L’identité imprimée en série, prête à donner."
+      },
+      "conference-badge": {
+        "name": "Le <em>badge</em>",
+        "why": "Être reconnu au premier regard lors d’un événement."
+      },
+      "cosmetic-tube": {
+        "name": "Le <em>tube</em>",
+        "why": "Le produit lui-même porte la marque."
+      },
+      "event-ticket": {
+        "name": "Le <em>billet</em>",
+        "why": "Le premier contact avec l’expérience promise."
+      },
+      "for-sale-sign": {
+        "name": "Le <em>panneau</em>",
+        "why": "Signaler un lieu de la marque depuis la rue."
+      },
+      "gift-box": { "name": "Le <em>coffret</em>", "why": "Un écrin que l’on ouvre avec soin." },
+      "gym-bag": {
+        "name": "Le <em>sac</em> de sport",
+        "why": "La marque qui accompagne l’effort."
+      },
+      "hang-tag-knit": {
+        "name": "L’<em>étiquette</em> suspendue",
+        "why": "Le dernier mot de la marque avant l’achat."
+      },
+      "hoodie-hanger": {
+        "name": "Le <em>sweat</em>",
+        "why": "La marque portée, hors de ses murs."
+      },
+      "invitation": {
+        "name": "L’<em>invitation</em>",
+        "why": "Annoncer un moment de la marque avec soin."
+      },
+      "kids-backpack": {
+        "name": "Le <em>sac</em> à dos",
+        "why": "Un objet du quotidien des plus jeunes."
+      },
+      "laptop-desk": { "name": "L’<em>écran</em>", "why": "La marque là où l’on travaille." },
+      "luggage-tag": {
+        "name": "L’étiquette de <em>bagage</em>",
+        "why": "La marque qui voyage avec le client."
+      },
+      "mailer-box-blue": {
+        "name": "La boîte d’<em>expédition</em>",
+        "why": "Le colis ouvert à la maison, premier contact physique."
+      },
+      "menu-table": { "name": "Le <em>menu</em>", "why": "Ce que le client lit à table." },
+      "mug-stripes": {
+        "name": "La <em>tasse</em>",
+        "why": "Un objet de tous les jours, posé sur le bureau."
+      },
+      "mug-white": {
+        "name": "Le <em>mug</em>",
+        "why": "Un objet de tous les jours, posé sur le bureau."
+      },
+      "napkin-plate": {
+        "name": "La <em>serviette</em>",
+        "why": "Un détail de table que l’on remarque."
+      },
+      "notebook-flatlay": {
+        "name": "Le <em>carnet</em>",
+        "why": "Un objet que l’on emporte et que l’on garde."
+      },
+      "paper-bag": {
+        "name": "Le sac en <em>papier</em>",
+        "why": "La marque qui sort de la boutique avec le client."
+      },
+      "perfume-bottle": {
+        "name": "Le <em>flacon</em>",
+        "why": "Le produit et son geste, au centre de la marque."
+      },
+      "pharmacy-bag": { "name": "Le <em>sachet</em>", "why": "Un emballage simple qui rassure." },
+      "phone-table": {
+        "name": "Le <em>téléphone</em>",
+        "why": "La marque dans la main, à chaque consultation."
+      },
+      "place-cards": {
+        "name": "Le <em>marque-place</em>",
+        "why": "Un détail d’accueil qui nomme chaque invité."
+      },
+      "poster-frame-console": {
+        "name": "L’<em>affiche</em> encadrée",
+        "why": "La marque au mur, dans un lieu de vie."
+      },
+      "poster-hanging": {
+        "name": "L’<em>affiche</em>",
+        "why": "Annoncer en grand, à hauteur de regard."
+      },
+      "poster-held": {
+        "name": "L’<em>affiche</em> en main",
+        "why": "Une affiche à l’échelle de celui qui la tient."
+      },
+      "poster-living": {
+        "name": "L’<em>affiche</em> au salon",
+        "why": "La marque chez le client."
+      },
+      "rope-bag-tissue": {
+        "name": "Le sac à <em>cordon</em>",
+        "why": "Un emballage rigide qui se garde."
+      },
+      "stationery-dark": {
+        "name": "La <em>papeterie</em>",
+        "why": "L’ensemble des documents, en une seule voix."
+      },
+      "stationery-flatlay": {
+        "name": "La <em>papeterie</em>",
+        "why": "Les documents de la marque, posés ensemble."
+      },
+      "storefront-sign": {
+        "name": "L’<em>enseigne</em>",
+        "why": "La façade, première image du lieu."
+      },
+      "tote-terracotta": {
+        "name": "Le <em>tote</em> bag",
+        "why": "Un sac porté en ville, un affichage mobile."
+      },
+      "tshirt-back": {
+        "name": "Le <em>tee-shirt</em>",
+        "why": "La marque portée par l’équipe ou les clients."
+      },
+      "water-bottle": {
+        "name": "La <em>gourde</em>",
+        "why": "Un objet qui suit le client partout."
+      }
+    }
+  }
+}

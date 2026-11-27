@@ -1,6 +1,6 @@
 import { GuidelineSectionSchema, type GuidelineSection, type PageType } from '@app/contracts';
 import { z } from 'zod';
-import type { SceneId } from '../mockups/mockup-stage';
+import { layoutOfPage, type PageLayout } from './layout';
 
 // A page drawn by its guideline section (ADR-035), read from `page.data.section`. Older documents have
 // none: their pages keep the views chosen by rank (variant.ts).
@@ -16,13 +16,27 @@ export interface OutlineEntry {
   readonly type: PageType;
   readonly title: string;
   readonly section: GuidelineSection | null;
+  /** Kind, chapter, frame, composition and scene of the page (ADR-049); absent on an older page. */
+  readonly layout?: PageLayout;
 }
 
 /** The pages of the document in reading order, as the contents page and the renderers read them. */
 export function outlineOf(
-  pages: readonly { readonly type: PageType; readonly title: string; readonly data: unknown }[],
+  pages: readonly (Parameters<typeof layoutOfPage>[0] & {
+    readonly type: PageType;
+    readonly title: string;
+    readonly data: unknown;
+  })[],
 ): readonly OutlineEntry[] {
-  return pages.map(({ type, title, data }) => ({ type, title, section: sectionOfData(data) }));
+  return pages.map((page) => {
+    const layout = layoutOfPage(page);
+    return {
+      type: page.type,
+      title: page.title,
+      section: sectionOfData(page.data),
+      ...(layout === undefined ? {} : { layout }),
+    };
+  });
 }
 
 /**
@@ -58,29 +72,12 @@ export function typeBySection(section: GuidelineSection | null): 'families' | 'h
   return section === 'type-hierarchy' ? 'hierarchy' : null;
 }
 
-export type MockupSectionView =
-  | { readonly kind: 'scenes'; readonly scenes: readonly [SceneId, SceneId, SceneId] }
-  | { readonly kind: 'pattern' }
-  | { readonly kind: 'missing' };
+export type MockupSectionView = { readonly kind: 'pattern' } | { readonly kind: 'missing' };
 
-// Each application section shows scenes of its own subject. The library has no vehicle: that page says
-// so instead of showing a sign in its place.
-const SCENES: Partial<Record<GuidelineSection, readonly [SceneId, SceneId, SceneId]>> = {
-  stationery: ['business-cards-sage', 'a4-sheet', 'stationery-flatlay'],
-  menu: ['menu-table', 'place-cards', 'napkin-plate'],
-  packaging: ['paper-bag', 'gift-box', 'mailer-box-blue'],
-  signage: ['storefront-sign', 'blade-sign-street', 'poster-frame-console'],
-  'social-media': ['phone-table', 'cards-floating', 'laptop-desk'],
-  website: ['laptop-desk', 'phone-table', 'notebook-flatlay'],
-  merchandise: ['mug-white', 'tote-terracotta', 'notebook-flatlay'],
-  uniform: ['apron', 'tote-terracotta', 'invitation'],
-};
-
+// The pages of a section drawn without scenes; every other mockup page takes the brand's own scenes
+// (mockup-plan.ts). The library has no vehicle: that page says so instead of showing a sign in its place.
 export function mockupBySection(section: GuidelineSection | null): MockupSectionView | null {
-  if (section === null) return null;
   if (section === 'pattern') return { kind: 'pattern' };
-  const scenes = SCENES[section];
-  if (scenes !== undefined) return { kind: 'scenes', scenes };
   return section === 'vehicle' ? { kind: 'missing' } : null;
 }
 

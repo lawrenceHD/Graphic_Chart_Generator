@@ -7,7 +7,6 @@ import {
   evidenceOf,
   logoView,
   manifestoView,
-  mockupScenes,
   occurrencesOf,
   paletteView,
   typeView,
@@ -77,7 +76,6 @@ describe('non-repetition up to 11 pages of a type', () => {
     ['palette', paletteView],
     ['typography', typeView],
     ['do-dont', doDontView],
-    ['mockup', mockupScenes],
   ] as const)('%s never repeats a page', (_type, view) => {
     expect(same(ranks(11).map((occurrence) => view(occurrence)))).toBe(11);
   });
@@ -109,15 +107,6 @@ describe('non-repetition up to 11 pages of a type', () => {
     expect(paletteView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
     expect(typeView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
     expect(doDontView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
-  });
-});
-
-describe('mockupScenes', () => {
-  it('keeps the historical trio on a single page', () => {
-    expect(mockupScenes({ index: 0, count: 1 })).toEqual({
-      kind: 'scenes',
-      scenes: ['cards-floating', 'a4-sheet', 'mug-white'],
-    });
   });
 });
 

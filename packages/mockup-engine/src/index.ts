@@ -10,3 +10,5 @@ export * from './geometry/revolution.js';
 export * from './geometry/mesh.js';
 export * from './geometry/uv-map.js';
 export * from './render/uv-pass.js';
+export * from './universe.js';
+export * from './choose.js';

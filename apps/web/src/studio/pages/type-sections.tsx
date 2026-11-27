@@ -1,8 +1,7 @@
 'use client';
 
-import { inkOn } from '../../brand/color';
 import { hairline } from './common';
-import { Label, Measure, PAPER, SheetFrame, u, type SheetContext } from './sheet';
+import { Label, Measure, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { fallbackOf, typeScale } from './section';
 import { SECTION_WORDS } from './section-words';
 
@@ -18,7 +17,7 @@ const numberIn = (language: 'fr' | 'en') =>
 export function Families({ context }: { readonly context: SheetContext }) {
   const { view } = context;
   const words = SECTION_WORDS[view.language].families;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const faces = (['display', 'text'] as const).map((role) => ({ role, face: view.pairing[role] }));
   return (
     <SheetFrame context={context} lead={words.lead} wide>
@@ -79,7 +78,7 @@ export function Families({ context }: { readonly context: SheetContext }) {
 export function Hierarchy({ context }: { readonly context: SheetContext }) {
   const { view } = context;
   const words = SECTION_WORDS[view.language].hierarchy;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const numbers = numberIn(view.language);
   const format = (value: number): string => numbers.format(value);
   return (

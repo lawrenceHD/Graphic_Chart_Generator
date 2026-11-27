@@ -1,5 +1,7 @@
 {
   "id": "menu-table",
+  "universes": ["restaurant", "craft-food", "hospitality"],
+  "affinity": 1,
   "schemaVersion": 2,
   "category": "hospitality",
   "size": {

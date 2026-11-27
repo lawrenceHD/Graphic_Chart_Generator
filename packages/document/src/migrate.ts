@@ -98,6 +98,15 @@ function from2(input: object): Result<object, MigrationError> {
   return ok({ ...input, schemaVersion: 3, tokens: { ...tokens, colors: migrated } });
 }
 
+// 3 → 4 (ADR-049): every field of version 4 is optional; only the number changes. A page of version 3 has
+// no kind and is drawn by its type and section as before; it has no signature until it is composed again.
+// A field of version 4 already present is kept, not refused: a version 4 document relabelled with an older
+// number (rollback, a tab left open) must still open, as for the colour origin (ADR-048 §4). Each such
+// field is a closed value the strict schema checks below, so nothing unchecked passes.
+function from3(input: object): Result<object, MigrationError> {
+  return ok({ ...input, schemaVersion: 4 });
+}
+
 function isBrandDocument(input: unknown): input is BrandDocument {
   return BrandDocumentSchema.safeParse(input).success;
 }
@@ -132,6 +141,13 @@ export function migrate(input: unknown): Result<BrandDocument, MigrationError> {
     }
     if (version <= 2) {
       const step = from2(body);
+      if (!step.ok) {
+        return step;
+      }
+      body = step.value;
+    }
+    if (version <= 3) {
+      const step = from3(body);
       if (!step.ok) {
         return step;
       }

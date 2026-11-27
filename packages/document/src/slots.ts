@@ -1,4 +1,4 @@
-import type { PageType } from '@app/contracts';
+import type { PageKind, PageType } from '@app/contracts';
 import { z } from 'zod';
 
 // ADR-045: each page type is an archetype with named slots placed on a 12-column grid. A page may override
@@ -24,9 +24,32 @@ export const PAGE_SLOTS = {
 
 export type PageSlot<T extends PageType = PageType> = (typeof PAGE_SLOTS)[T][number];
 
-export function isPageSlot(type: PageType, slot: string): boolean {
-  const slots: readonly string[] = PAGE_SLOTS[type];
-  return slots.includes(slot);
+// ADR-049: the slots of each page kind of the signature charter (spec 2026-11-22-charte-signature §5). A
+// page with a kind is laid out by them, not by the slots of its base type.
+export const KIND_SLOTS = {
+  divider: ['number', 'title', 'watermark', 'tab'],
+  'logo-on-photo': ['lead', 'photos', 'refused', 'aside'],
+  'app-icon': ['lead', 'sizes', 'screen', 'aside'],
+  'color-proportions': ['lead', 'ratio', 'layout', 'aside'],
+  'forbidden-combinations': ['lead', 'matrix', 'aside'],
+  pattern: ['lead', 'pattern', 'variants', 'cell'],
+  iconography: ['lead', 'icons', 'grid', 'aside'],
+  photography: ['lead', 'photos', 'grading', 'aside'],
+  'brand-in-action': ['title', 'scene', 'aside'],
+  governance: ['lead', 'owner', 'deliverables', 'aside'],
+  closing: ['logo', 'pattern', 'meta'],
+  object: ['title', 'object', 'spec', 'aside'],
+} as const satisfies Record<PageKind, readonly string[]>;
+
+export type KindSlot<K extends PageKind = PageKind> = (typeof KIND_SLOTS)[K][number];
+
+/** Slots of a page: those of its kind when it has one, else those of its type. */
+export function slotsOf(type: PageType, kind?: PageKind): readonly string[] {
+  return kind === undefined ? PAGE_SLOTS[type] : KIND_SLOTS[kind];
+}
+
+export function isPageSlot(type: PageType, slot: string, kind?: PageKind): boolean {
+  return slotsOf(type, kind).includes(slot);
 }
 
 const GridIndexSchema = z.number().int().min(1).max(GRID_COLUMNS);

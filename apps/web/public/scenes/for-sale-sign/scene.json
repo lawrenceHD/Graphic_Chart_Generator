@@ -1,0 +1,35 @@
+{
+  "id": "for-sale-sign",
+  "universes": ["real-estate"],
+  "affinity": 1,
+  "schemaVersion": 2,
+  "category": "signage",
+  "size": {
+    "width": 1920,
+    "height": 1088
+  },
+  "surfaces": [
+    {
+      "id": "sign",
+      "quad": [
+        [548, 332],
+        [1357, 340],
+        [1361, 875],
+        [552, 905]
+      ],
+      "logoBox": {
+        "aspect": 1.461,
+        "fit": "contain",
+        "paddingRatio": 0.18
+      },
+      "baseTint": [0.945, 0.898, 0.831],
+      "light": {
+        "direction": [0.4993, -0.3994, 0.7689]
+      },
+      "finishes": ["print", "engrave"],
+      "mask": "mask-sign.png",
+      "material": "wood",
+      "paint": ["primary", "neutralDark", "neutralLight"]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # P-005 — Intégration Figma (import automatique + plugin)
 
-Statut : proposition (aucun code). Auteur : Kamdem. Date : 2026-11-20. À relire par hayatou (§6) et njoya (ADR si adoptée).
+Statut : proposition ; **F-8 première tranche livrée le 2026-11-22** (voir §5.1). Auteur : Kamdem. Date : 2026-11-20. À relire par hayatou (§6) et njoya (ADR si adoptée).
 Décision propriétaire reçue : connexion OAuth 2 configurée une seule fois, processus entièrement automatisé, plus de jeton collé.
 
 ## 1. Faits vérifiés (documentation officielle Figma)
@@ -91,6 +91,17 @@ Resynchronisation : le worker interroge `GET /meta` (Tier 3) à l'ouverture du p
 - Lecture : `GET /api/v1/projects/{id}/export/tokens` (JSON DTCG existant) + SVG du logo. Liste des projets : `GET /api/v1/projects`.
 - Création : `createPaintStyle` par rôle de couleur ; `createTextStyle` après `loadFontAsync` (repli Inter + avertissement si police absente chez le designer) ; collection de variables « Charta » (couleurs, tailles) ; une page Figma « Charta » avec un frame par page de la charte, logo par `createNodeFromSvg`. Idempotent : nom + `setPluginData('charta:id')`, la 2e exécution met à jour.
 - Publication : compte Figma du propriétaire, soumission en revue (délai non vérifié).
+
+### 5.1 État au 2026-11-22 : première tranche (F-8 partiel, sans réseau)
+
+Décision du lead : le plugin d'export passe avant l'import REST. Livré dans `apps/figma-plugin/` :
+- **Entrée** : le fichier `<marque>-tokens.json` que le studio exporte déjà (`dtcgTokens()`, dialogue d'export, carte Figma) et, en option, le SVG du logo, choisis par le designer dans la fenêtre du plugin. Aucun appel réseau (`allowedDomains: ["none"]`).
+- **Sortie, idempotente** (`setPluginData('charta:id', '<slug>:<id>')`, la 2e exécution met à jour, les styles non marqués ne sont jamais touchés) : collection de variables « Charta — <marque> » (couleurs de rôle, nuancier du primaire, zone de protection et taille minimale du logo) ; un PaintStyle par couleur, lié à sa variable ; deux TextStyles (titres, texte) après `loadFontAsync`, repli Inter + avertissement ; une page « Charta — <marque> » avec un frame auto-layout A4 paysage par page (couverture, logo, couleurs, typographie), logo par `createNodeFromSvg`.
+- **Écarts assumés** : (1) pas de `package.json` dans `apps/figma-plugin` : le glob `apps/*` de `pnpm-workspace.yaml` en ferait un importeur et `pnpm install --frozen-lockfile` échoue sans entrée de lockfile (essayé). Le package est donc hors workspace ; il utilise le `typescript` et le `vitest` de la racine. (2) Pas de Zod (non résoluble hors workspace) : gardes de type écrites à la main sur `unknown`, plafonds de longueur (tokens 1 000 000, logo 500 000 caractères ; taille du fichier contrôlée dans l'iframe avant lecture), logo refusé s'il contient `<script`, `<foreignObject`, `<!ENTITY` ou un `href` non local (seul `#…`), codes d'erreur stables. (3) Types de l'API Figma déclarés localement (`src/figma.d.ts`, sous-ensemble utilisé). (4) Bundler : aucun n'est autorisé ; `build.config.mjs` transpile chaque module par l'API TypeScript et les relie en un script (imports relatifs seulement).
+- **Commandes** : `pnpm exec vitest run --root apps/figma-plugin` (tests), `pnpm exec tsc -p apps/figma-plugin/tsconfig.json` (types), `node apps/figma-plugin/build.config.mjs` (produit `dist/code.js` et `dist/ui.html`). `pnpm verify` couvre le format et le lint du package, **pas** ses tests ni ses types (hors turbo).
+- **Charger dans Figma** (application de bureau) : construire, puis Plugins → Development → Import plugin from manifest… → `apps/figma-plugin/manifest.json`. L'`id` `charta-dev` est provisoire : le remplacer par celui que Figma attribue (§7.7) avant publication.
+- **Reporté** : routes `session/poll` et jeton de plugin (F-7). Raison : il faut deux tables (code de session haché, jeton haché révocable) et leur migration dans `packages/db`, la page d'approbation `/plugin/connect`, et la route `export/tokens` côté serveur, qui n'existe pas encore (l'export est calculé dans le navigateur) : bien au-delà de 250 lignes et hors du périmètre de cette tranche. Contrat de sécurité inchangé (§5). Pour l'activer : ajouter le domaine de prod à `allowedDomains`.
+- **À faire pour F-8 complet** : entrée en workspace (entrée de lockfile, Zod, `@figma/plugin-typings`, esbuild) par ADR ; pages de la charte réelles (aujourd'hui quatre pages fixes, faute de plan de pages dans l'export DTCG) ; images des mockups ; essai manuel dans Figma.
 
 ## 6. Tickets, tests, risques
 

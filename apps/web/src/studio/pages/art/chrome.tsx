@@ -1,8 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
-import { inkOn } from '../../../brand/color';
-import { SheetFrame, u, type SheetContext } from '../sheet';
+import { SheetFrame, sheetInk, u, type SheetContext } from '../sheet';
 import { evidenceLine } from '../variant';
 
 // Type scale of the sheets, in sheet units (u = one hundredth of the width). Measured on Instacart,
@@ -109,7 +108,8 @@ export function FullPage({
   readonly chrome?: boolean;
   readonly box?: { readonly left: number; readonly right: number };
 }) {
-  const ink = inkOn(field);
+  // The brand's ink when it reads on the field (dark neutral on the light paper), else near-black or white.
+  const ink = sheetInk(context.view, field);
   return (
     <SheetFrame context={{ ...context, background: field }} bleed>
       <div className="absolute inset-0">{children}</div>

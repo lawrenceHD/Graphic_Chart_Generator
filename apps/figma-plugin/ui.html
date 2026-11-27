@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /* Figma theme variables (showUI themeColors): the window follows the light or dark editor. */
+      body {
+        margin: 0;
+        padding: 16px;
+        font:
+          12px/1.5 Inter,
+          system-ui,
+          sans-serif;
+        color: var(--figma-color-text);
+        background: var(--figma-color-bg);
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 14px;
+      }
+      p {
+        margin: 0 0 16px;
+        color: var(--figma-color-text-secondary);
+      }
+      label {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin-bottom: 16px;
+      }
+      button {
+        width: 100%;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--figma-color-text-onbrand);
+        background: var(--figma-color-bg-brand);
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: progress;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--figma-color-border-selected);
+        outline-offset: 2px;
+      }
+      #charta-status {
+        margin-top: 16px;
+      }
+      ul {
+        padding-left: 16px;
+        color: var(--figma-color-text-warning);
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="charta-title"></h1>
+    <p id="charta-intro"></p>
+    <form id="charta-form">
+      <label id="charta-tokens-label" for="charta-tokens"></label>
+      <input id="charta-tokens" type="file" accept=".json,application/json" required />
+      <label id="charta-logo-label" for="charta-logo"></label>
+      <input id="charta-logo" type="file" accept=".svg,image/svg+xml" />
+      <button id="charta-submit" type="submit"></button>
+    </form>
+    <div id="charta-status" role="status" aria-live="polite"></div>
+    <ul id="charta-warnings"></ul>
+    <script>
+      /* charta:ui-script */
+    </script>
+  </body>
+</html>

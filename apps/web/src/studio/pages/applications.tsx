@@ -1,23 +1,24 @@
 'use client';
 
-import { MockupStage, type SceneId } from '../mockups/mockup-stage';
+import { MockupStage } from '../mockups/mockup-stage';
 import { SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
-import { BeyondPage } from './beyond';
-import { mockupScenes, type MockupView } from './variant';
+import { mockupPageScenes, type PageScene } from './mockup-plan';
 import { mockupBySection, sectionOf } from './section';
 import { SECTION_WORDS } from './section-words';
 import { VisualLanguage } from './visual-language';
 
 // Applications (R17 of 16_GUIDELINE_RULES.md): the brand on its collateral, in designers' Photoshop
 // mockups replayed with the brand's own artwork — the page every reference guideline ends its logo part on.
+// The scenes are the brand's own (mockup-plan.ts): a travel agency never receives a restaurant menu.
 export function Applications({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
   const section = sectionOf(context, 'mockup');
   const bySection = mockupBySection(section);
   const sectionWords = SECTION_WORDS[view.language].applications;
-  const scene = (id: SceneId, className: string) => (
+  const scene = ({ id, choices }: PageScene, className: string) => (
     <MockupStage
       scene={id}
+      choices={choices}
       view={view}
       label={`${view.name} — ${words.applications.alt}`}
       failedLabel={words.applications.failed}
@@ -26,7 +27,18 @@ export function Applications({ context }: { readonly context: SheetContext }) {
     />
   );
   if (bySection?.kind === 'pattern') return <VisualLanguage context={context} />;
-  if (bySection?.kind === 'missing')
+  const scenes =
+    bySection === null
+      ? mockupPageScenes(view, {
+          number: context.number,
+          title: context.title,
+          section,
+          occurrence: occurrenceOf(context),
+        })
+      : null;
+  const [lead, top, bottom] = scenes ?? [];
+  // No scene fits the subject, or the brand's scenes are all shown on earlier pages: the page says so.
+  if (lead === undefined || top === undefined || bottom === undefined)
     return (
       <SheetFrame context={context} lead={words.lead.applications}>
         <p
@@ -37,9 +49,6 @@ export function Applications({ context }: { readonly context: SheetContext }) {
         </p>
       </SheetFrame>
     );
-  const shown: MockupView = bySection ?? mockupScenes(occurrenceOf(context));
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
-  const [lead, top, bottom] = shown.scenes;
   return (
     <SheetFrame
       context={context}

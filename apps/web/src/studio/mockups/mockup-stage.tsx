@@ -62,6 +62,22 @@ export const SCENES = [
   'napkin-plate',
   'phone-table',
   'stationery-flatlay',
+  // Generated photographs of the brand-universe pack: one object per universe, tinted whole.
+  'bank-card',
+  'conference-badge',
+  'cosmetic-tube',
+  'event-ticket',
+  'for-sale-sign',
+  'gym-bag',
+  'hang-tag-knit',
+  'hoodie-hanger',
+  'kids-backpack',
+  'luggage-tag',
+  'perfume-bottle',
+  'pharmacy-bag',
+  'rope-bag-tissue',
+  'tshirt-back',
+  'water-bottle',
 ] as const;
 /** Judged weak: left out of the default order, their files and ids stay for the pages that still name them. */
 export const RETIRED_SCENES = [
@@ -418,6 +434,7 @@ export function MockupStage({
   return (
     <figure
       className={`m-0 ${className}`}
+      data-scene={id}
       data-failure={stage === 'failed' ? (failure ?? undefined) : undefined}
     >
       <div

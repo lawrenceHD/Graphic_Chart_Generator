@@ -1,5 +1,7 @@
 {
   "id": "paper-bag",
+  "universes": ["restaurant", "craft-food", "retail", "fashion", "beauty"],
+  "affinity": 0.8,
   "schemaVersion": 2,
   "category": "packaging",
   "size": {

@@ -3,7 +3,16 @@
 import { Check, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { inkOn, isDark } from '../../brand/color';
-import { LogoImage, PAPER, SheetFrame, logoOn, occurrenceOf, u, type SheetContext } from './sheet';
+import {
+  LogoImage,
+  PAPER,
+  SheetFrame,
+  inkOf,
+  logoOn,
+  occurrenceOf,
+  u,
+  type SheetContext,
+} from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { doDontView } from './variant';
@@ -84,7 +93,7 @@ function colourPanels(context: SheetContext): readonly Misuse[] {
 
 export function DoDont({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const ink = inkOn(context.background ?? PAPER);
+  const ink = inkOf(context);
   const light = view.colors.neutralLight;
   const shown = doDontView(occurrenceOf(context));
   const logo = logoPanels(context);

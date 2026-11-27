@@ -1,5 +1,5 @@
 import type { PageType, VariantKind } from '@app/contracts';
-import type { BrandDocument, Page } from '@app/document';
+import type { BrandDocument, Page, Signature } from '@app/document';
 import { PAIRINGS, type Pairing } from '../../brand/pairings';
 import { outlineOf, type OutlineEntry } from '../pages/section';
 import { assetUrl, type ProjectSummary } from './document-client';
@@ -43,6 +43,8 @@ export interface BrandView {
   readonly outline?: readonly OutlineEntry[];
   /** Share of the logo in each role colour, when measured at extraction (absent: not measured). */
   readonly shares?: Readonly<Partial<Record<ColorRole, number>>>;
+  /** The signature derived from the logo (ADR-049), drawn on every page; absent on an older document. */
+  readonly signature?: Signature;
 }
 
 export function brandView(document: BrandDocument, project: ProjectSummary): BrandView {
@@ -98,6 +100,7 @@ export function brandView(document: BrandDocument, project: ProjectSummary): Bra
         return share === undefined ? [] : [[role, share]];
       }),
     ),
+    ...(document.tokens.signature === undefined ? {} : { signature: document.tokens.signature }),
   };
 }
 

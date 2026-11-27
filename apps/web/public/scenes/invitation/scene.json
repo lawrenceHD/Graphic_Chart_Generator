@@ -1,5 +1,7 @@
 {
   "id": "invitation",
+  "universes": ["hospitality", "culture", "luxury", "restaurant", "fashion"],
+  "affinity": 0.7,
   "schemaVersion": 2,
   "category": "stationery",
   "size": {
