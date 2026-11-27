@@ -471,7 +471,8 @@ export function MockupStage({
     );
     const entry: MountedStage = {
       drawn: () => {
-        watch.now();
+        // The render handles its own failure (catch above); the print waits on `drawn`.
+        void watch.now();
         return drawn.promise;
       },
       exported: () => exported.current,
