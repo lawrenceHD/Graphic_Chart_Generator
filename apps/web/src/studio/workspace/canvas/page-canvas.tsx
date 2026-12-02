@@ -21,6 +21,7 @@ import { INITIAL_PAGES, PendingSheet, stepState } from './pending-sheet';
 import type { Selection } from './selection';
 import { SheetLabel } from './sheet-label';
 import { SheetSlot } from './sheet-slot';
+import { useSheetFollow } from './use-sheet-follow';
 import { useSheetJump } from './use-sheet-jump';
 import { useTableView } from './use-table-view';
 
@@ -60,6 +61,13 @@ export function PageCanvas({
   const [year] = useState(() => new Date().getFullYear());
   const { area, zoom, cols, gridWidth, nudge, fitTo, setColumns } = useTableView();
   const { goTo, goToMockups } = useSheetJump(area, onSelect);
+  useSheetFollow(
+    area,
+    document === null ? [] : orderedPages(document).map((page) => page.id),
+    (id) => {
+      onSelect({ kind: 'page', id });
+    },
+  );
 
   const view = document !== null && project !== null ? brandView(document, project) : null;
   const pages = document === null ? [] : orderedPages(document);
@@ -86,7 +94,7 @@ export function PageCanvas({
             sending={sending}
           />
         ) : (
-          <div className="w-max p-14" style={{ zoom }}>
+          <div className="w-max p-14 pb-28" style={{ zoom }}>
             <div
               className={`grid gap-x-14 gap-y-12 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
               style={{ width: gridWidth }}

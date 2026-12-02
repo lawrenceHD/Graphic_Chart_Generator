@@ -3,7 +3,8 @@
 import type { SurfaceDirection } from '@app/mockup-engine';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import { MockupStage, SCENES, type SceneId } from '../../mockups/mockup-stage';
+import { MockupStage, type SceneId } from '../../mockups/mockup-stage';
+import { sectionScenes } from '../../pages/mockup-plan';
 import type { BrandView } from '../brand-view';
 import type { Directing } from '../mockup-inspector';
 import { SheetLabel } from './sheet-label';
@@ -40,7 +41,7 @@ export function MockupSection({
         className={`grid gap-x-14 gap-y-10 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
         style={{ width: gridWidth }}
       >
-        {SCENES.map((scene, index) => {
+        {sectionScenes(view).map((scene, index) => {
           const selected = selection?.kind === 'mockup' && selection.id === scene;
           const style: CSSProperties & Record<'--d', string> = {
             '--d': `${String(0.7 + index * 0.08)}s`,

@@ -62,6 +62,7 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [exporting, setExporting] = useState(false);
   const [tab, setTab] = useState<Tab>('pages');
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [year] = useState(() => new Date().getFullYear());
   const { directing, onDirected } = useDirecting();
 
@@ -124,6 +125,10 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
           }}
           onRedo={() => {
             void studio.redo();
+          }}
+          inspectorOpen={inspectorOpen}
+          onInspector={() => {
+            setInspectorOpen((open) => !open);
           }}
           onExport={() => {
             setExporting(true);
@@ -191,7 +196,7 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
           </div>
           <aside
             aria-label={t('inspector.label')}
-            className={`min-h-0 w-full shrink-0 overflow-y-auto border-line bg-surface lg:block lg:w-[312px] lg:border-l ${tab === 'inspector' ? 'block' : 'hidden'}`}
+            className={`min-h-0 w-full shrink-0 overflow-y-auto border-line bg-surface lg:w-[312px] lg:border-l ${tab === 'inspector' ? 'block' : 'hidden'} ${inspectorOpen ? 'lg:block' : 'lg:hidden'}`}
           >
             <Inspector
               brand={name}

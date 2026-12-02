@@ -559,7 +559,7 @@ export function MockupStage({
                 direction.foil === undefined
                   ? t(`finish.${direction.finish}`)
                   : `${t(`finish.${direction.finish}`)} ${t(`foil.${direction.foil}`)}`,
-                direction.paint ?? t('stock'),
+                direction.paint === null ? t('stock') : t('paint', { value: direction.paint }),
                 // Foil, relief and engraving take the logo's shape only, not its colours.
                 ...(SHAPE_ONLY.has(direction.finish) ? [] : [t(`logo.${direction.logo}`)]),
               ].join(' · ')}

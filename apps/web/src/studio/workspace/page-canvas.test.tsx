@@ -12,6 +12,7 @@ vi.mock('../mockups/mockup-stage', () => ({
   SCENES: ['mug-white', 'cards-desk'],
   MockupStage: () => <div data-testid="stage" />,
 }));
+vi.mock('../pages/mockup-plan', () => ({ sectionScenes: () => ['mug-white', 'cards-desk'] }));
 vi.mock('./inspirations-panel', () => ({ InspirationsPanel: () => <div data-testid="inspi" /> }));
 // Light renderers: the zoom tests re-render every sheet on each click.
 vi.mock('../pages/pages', () => {

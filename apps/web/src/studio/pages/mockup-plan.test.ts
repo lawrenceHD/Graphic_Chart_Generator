@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { builtExample } from '../../landing/examples/build';
 import { SCENE_CATALOGUE } from '../mockups/scene-catalogue';
 import type { BrandView } from '../workspace/brand-view';
-import { allocatePages, brandMockups, mockupPageScenes } from './mockup-plan';
+import {
+  MAX_SECTION_SCENES,
+  allocatePages,
+  brandMockups,
+  mockupPageScenes,
+  sectionScenes,
+} from './mockup-plan';
 import type { OutlineEntry } from './section';
 
 const TABLE = new Set(
@@ -93,5 +99,25 @@ describe('allocatePages', () => {
     const pages = allocatePages(['packaging', 'stationery'], chosen, 3);
     expect(pages[0]?.map((scene) => scene.sceneId)).toEqual(['b', 'a', 'c']);
     expect(pages[1]).toBeNull();
+  });
+});
+
+describe('mockups of the studio section (a ceiling and the brand universe)', () => {
+  const travel = builtExample('getyourguide').view;
+  const restaurant = builtExample('la-meza').view;
+
+  it('shows at most eight scenes, never the whole library', () => {
+    expect(sectionScenes(restaurant).length).toBeLessThanOrEqual(MAX_SECTION_SCENES);
+    expect(MAX_SECTION_SCENES).toBe(8);
+    expect(sectionScenes(restaurant).length).toBeGreaterThan(0);
+  });
+
+  it('keeps a travel brand away from the table scenes', () => {
+    for (const id of sectionScenes(travel)) expect(TABLE.has(id)).toBe(false);
+  });
+
+  it('leads a restaurant with the scenes of its own universe', () => {
+    const chosen = brandMockups(restaurant).scenes.map((scene) => scene.sceneId);
+    expect(sectionScenes(restaurant)).toEqual(chosen.slice(0, MAX_SECTION_SCENES));
   });
 });

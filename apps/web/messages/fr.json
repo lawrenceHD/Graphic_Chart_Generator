@@ -290,7 +290,22 @@
       "cards-desk": "Cartes sur le bureau",
       "poster-hanging": "Affiche suspendue",
       "mug-stripes": "Mug",
-      "cup-pink": "Gobelet"
+      "cup-pink": "Gobelet",
+      "bank-card": "Carte bancaire",
+      "conference-badge": "Badge de conférence",
+      "cosmetic-tube": "Tube cosmétique",
+      "event-ticket": "Billet d’événement",
+      "for-sale-sign": "Panneau à vendre",
+      "gym-bag": "Sac de sport",
+      "hang-tag-knit": "Étiquette sur tricot",
+      "hoodie-hanger": "Sweat sur cintre",
+      "kids-backpack": "Sac à dos enfant",
+      "luggage-tag": "Étiquette de bagage",
+      "perfume-bottle": "Flacon de parfum",
+      "pharmacy-bag": "Sac de pharmacie",
+      "rope-bag-tissue": "Sac à cordon et papier de soie",
+      "tshirt-back": "T-shirt, dos",
+      "water-bottle": "Gourde"
     },
     "inspector": {
       "label": "Inspecteur",
@@ -436,6 +451,7 @@
         "black": "logo noir",
         "white": "logo blanc"
       },
+      "paint": "fond {value}",
       "stock": "support d’origine"
     },
     "artwork": {

@@ -29,15 +29,17 @@ function Row({
   readonly children: ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 border-t border-line py-3 first:border-t-0">
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-3 first:border-t-0">
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-elevated text-ink-2">
         {icon}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-40">
         <span className="block text-sm font-medium text-ink">{title}</span>
         <span className="block text-xs text-ink-3">{detail}</span>
       </span>
-      <span className="flex shrink-0 gap-1.5">{children}</span>
+      <span className="flex shrink-0 flex-wrap gap-1.5 max-[480px]:w-full max-[480px]:pl-[52px]">
+        {children}
+      </span>
     </li>
   );
 }

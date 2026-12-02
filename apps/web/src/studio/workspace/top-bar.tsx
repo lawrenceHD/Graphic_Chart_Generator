@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Download, Redo2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Download, PanelRight, Redo2, Undo2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -90,6 +90,8 @@ export function TopBar({
   onUndo,
   onRedo,
   onExport,
+  inspectorOpen,
+  onInspector,
 }: {
   readonly name: string;
   readonly sector: string | null;
@@ -101,6 +103,9 @@ export function TopBar({
   readonly onUndo: () => void;
   readonly onRedo: () => void;
   readonly onExport: () => void;
+  /** Wide screens: the inspector is folded away until asked for, so the sheets keep the room. */
+  readonly inspectorOpen: boolean;
+  readonly onInspector: () => void;
 }) {
   const t = useTranslations('workspace');
   return (
@@ -131,6 +136,14 @@ export function TopBar({
           <Redo2 aria-hidden="true" className="size-[18px]" />
         </IconButton>
       </div>
+      <IconButton
+        label={t('inspector.label')}
+        pressed={inspectorOpen}
+        onClick={onInspector}
+        className="max-lg:hidden"
+      >
+        <PanelRight aria-hidden="true" className="size-[18px]" />
+      </IconButton>
       <ThemeSwitch className="hidden sm:flex" />
       <motion.button
         type="button"

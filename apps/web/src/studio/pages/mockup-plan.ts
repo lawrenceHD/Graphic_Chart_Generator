@@ -113,3 +113,13 @@ export function mockupPageScenes(
       : [],
   );
 }
+
+/** What the studio's mockup section shows: a handful of scenes, not the whole library. */
+export const MAX_SECTION_SCENES = 8;
+
+/** The scenes of the brand's universe (then the neutral ones), best first, capped. */
+export function sectionScenes(view: BrandView): readonly SceneId[] {
+  return brandMockups(view)
+    .scenes.flatMap((scene) => (isSceneId(scene.sceneId) ? [scene.sceneId] : []))
+    .slice(0, MAX_SECTION_SCENES);
+}

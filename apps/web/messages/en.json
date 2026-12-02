@@ -290,7 +290,22 @@
       "cards-desk": "Cards on the desk",
       "poster-hanging": "Hanging poster",
       "mug-stripes": "Mug",
-      "cup-pink": "Takeaway cup"
+      "cup-pink": "Takeaway cup",
+      "bank-card": "Bank card",
+      "conference-badge": "Conference badge",
+      "cosmetic-tube": "Cosmetic tube",
+      "event-ticket": "Event ticket",
+      "for-sale-sign": "For sale sign",
+      "gym-bag": "Gym bag",
+      "hang-tag-knit": "Hang tag on knitwear",
+      "hoodie-hanger": "Hoodie on a hanger",
+      "kids-backpack": "Kids backpack",
+      "luggage-tag": "Luggage tag",
+      "perfume-bottle": "Perfume bottle",
+      "pharmacy-bag": "Pharmacy bag",
+      "rope-bag-tissue": "Rope bag with tissue paper",
+      "tshirt-back": "T-shirt, back",
+      "water-bottle": "Water bottle"
     },
     "inspector": {
       "label": "Inspector",
@@ -436,6 +451,7 @@
         "black": "black logo",
         "white": "white logo"
       },
+      "paint": "paint {value}",
       "stock": "original stock"
     },
     "artwork": {
