@@ -313,3 +313,16 @@ reprises de `PROJECT_HANDOFF.md` (dossier de reprise du 2026-10-13).
   **base d'inspiration interne** (analyse par l'IA, jamais redistribuée ni montrée comme notre travail, pas
   nécessairement présentée au jury). Outil : `tools/references/` (`pinterest-dl`, secteurs dans `sectors.json`),
   sortie privée `corpus-reel/pinterest/` (ignorée par Git).
+
+## Studio : fonctionnalités P0 (propriétaire, 2026-11-30)
+Réponse à `docs/team/redesign/studio/01-fonctionnalites-ngono.md` §7. Plan du 2026-11-29 et liste P0/P1/P2 validés.
+- **O-A tranchée** : la charte passe de 15 pages à **24 à 32 pages**.
+- **PDF** : généré côté serveur (voie principale) ; l'impression du navigateur est aussi améliorée, en secours.
+- **Partage par lien** : retenu, pour que le designer montre la charte à son client ; la version partagée porte un **filigrane**.
+- **Import dans le studio** : pas de remplacement du logo. Le designer importe, depuis le studio, des éléments liés à la marque (variantes du logo, palettes, fichiers d'orientation). Le studio détecte la nature de chaque fichier et demande confirmation en cas de doute ; ces fichiers guident la génération.
+
+## Photos, présélection et droits (propriétaire, 2026-12-02)
+- **Unsplash retiré de l'application** : il n'aide pas les mockups (pas de zone de pose ni de perspective connues) ; Pexels reste pour les pages d'ambiance de la charte. Clé Pexels pas encore fournie.
+- **Présélection GDG Fest : 2026-12-12.**
+- **Push autorisé** pour l'équipe (jamais en force). Résidus de worktrees supprimés le 2026-12-02.
+- **Essais réels (P-003)** : faits par le propriétaire une fois la version stabilisée.

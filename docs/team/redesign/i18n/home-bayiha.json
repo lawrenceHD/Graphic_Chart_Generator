@@ -1,0 +1,54 @@
+{
+  "fr": {
+    "homePage": {
+      "live": {
+        "open": "Agrandir la page {n} sur {pages}",
+        "close": "Fermer la page",
+        "animate": "Animer la scène",
+        "scenes": "Scènes d’application de {brand}",
+        "showScene": "Afficher la scène {n}",
+        "sceneLabel": "Scène d’application calculée pour {brand}",
+        "sceneFailed": "La scène n’a pas pu être calculée : l’image fixe reste affichée.",
+        "retry": "Réessayer",
+        "stage": "Étape {n} sur {count}",
+        "recolor": {
+          "label": "Commande au copilote",
+          "apply": "Appliquer",
+          "undo": "Annuler",
+          "demo": "Démonstration",
+          "board": "Planche de marque de {brand}",
+          "done": "Palette recolorée, en démonstration. Les contrastes sont recalculés.",
+          "undone": "Palette d’origine rétablie.",
+          "contrasts": "Contrastes recalculés",
+          "unknown": "Cette démonstration comprend « plus chaude », « plus froide », « plus sombre », « plus claire », « plus vive » et « plus douce ». Le copilote du studio comprend le reste."
+        }
+      }
+    }
+  },
+  "en": {
+    "homePage": {
+      "live": {
+        "open": "Enlarge page {n} of {pages}",
+        "close": "Close the page",
+        "animate": "Animate the scene",
+        "scenes": "Application scenes of {brand}",
+        "showScene": "Show scene {n}",
+        "sceneLabel": "Application scene computed for {brand}",
+        "sceneFailed": "The scene could not be computed: the still image stays on screen.",
+        "retry": "Try again",
+        "stage": "Step {n} of {count}",
+        "recolor": {
+          "label": "Command to the copilot",
+          "apply": "Apply",
+          "undo": "Undo",
+          "demo": "Demonstration",
+          "board": "Brand board of {brand}",
+          "done": "Palette recoloured, as a demonstration. Contrasts are computed again.",
+          "undone": "Original palette restored.",
+          "contrasts": "Contrasts computed again",
+          "unknown": "This demonstration understands “warmer”, “cooler”, “darker”, “lighter”, “more vivid” and “softer”. The studio copilot understands the rest."
+        }
+      }
+    }
+  }
+}
