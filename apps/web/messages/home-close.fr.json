@@ -1,0 +1,78 @@
+{
+  "homeClose": {
+    "pipeline": {
+      "title": "Un seul fil, du logo aux jetons.",
+      "lead": "Le logo entre à gauche. Au milieu, Charta mesure ses couleurs, accorde deux typographies et vérifie chaque contraste. À droite sort la charte, page après page, avec des jetons prêts pour votre code et pour Figma.",
+      "note": "Exemple de démonstration, pas un client : tout ce que montre l’éditeur est calculé à partir de son logo.",
+      "editorLabel": "Éditeur de charte de {brand}",
+      "tabsLabel": "Marques d’exemple",
+      "tabSelect": "Afficher l’exemple {brand}",
+      "pages": "{count} pages",
+      "prev": "Page précédente",
+      "next": "Page suivante",
+      "play": "Lire la frise des pages",
+      "pause": "Mettre la frise en pause",
+      "export": "Créer la mienne",
+      "nodes": {
+        "brief": "Brief",
+        "logo": "Logo",
+        "settings": "Réglages",
+        "contrast": "Contraste"
+      },
+      "rows": {
+        "primary": "Primaire",
+        "accent": "Accent",
+        "paper": "Papier",
+        "display": "Titres",
+        "text": "Texte"
+      },
+      "logoAlt": "Logo de {brand}",
+      "contrastPair": "Texte sur fond, {level}",
+      "preview": "Aperçu : {page}, page {n} sur {total}",
+      "timeline": "Frise des pages de la charte",
+      "shares": "Couleurs du logo : {list}",
+      "code": "Jetons de {brand}",
+      "codeCss": "CSS",
+      "codeDtcg": "DTCG pour Figma",
+      "codeHint": "Fichiers exportés tels quels"
+    },
+    "pricing": {
+      "word": "Tarifs",
+      "lead": "Gratuit pour commencer. Les plans payants ouvrent après la bêta.",
+      "details": "Voir le plan {plan}",
+      "all": "Tous les tarifs"
+    },
+    "faq": {
+      "word": "Questions"
+    },
+    "final": {
+      "pill": "Essai sans compte",
+      "title": "À votre logo.",
+      "cardTitle": "Déposez votre logo, gardez la main.",
+      "cardBody": "Charta en tire les couleurs, les typographies et les pages de la charte. Vous reprenez chacune, à la main ou avec le copilote, avant d’exporter.",
+      "formats": "SVG, PNG, WebP ou JPEG",
+      "cta": "Déposer mon logo",
+      "linksLabel": "Aller plus loin",
+      "pricing": "Tarifs",
+      "login": "Connexion",
+      "signup": "Créer un compte",
+      "word": "Essayez",
+      "facts": {
+        "card": "Sans carte bancaire",
+        "export": "Compte gratuit pour exporter",
+        "logo": "Logo jamais redessiné"
+      }
+    },
+    "footer": {
+      "status": "Bêta ouverte : essai sans compte",
+      "page": "Sur cette page",
+      "pipeline": "Le pipeline",
+      "pricing": "Tarifs",
+      "faq": "Questions",
+      "start": "Commencer",
+      "examples": "Exemples",
+      "exampleShow": "Afficher l’exemple {brand}",
+      "examplesNote": "Marques de démonstration, pas des clients."
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "homeStage": {
+    "hero": {
+      "brand": "Charta",
+      "titleLine1": "A complete brand guideline.",
+      "titleLine2": "Nothing redrawn.",
+      "cta": "Get started",
+      "ctaSecondary": "See a guideline",
+      "fan": "Seven pages of the {brand} guideline, an example brand with no affiliation"
+    },
+    "inside": {
+      "titleLine1": "The whole guideline,",
+      "titleLine2": "page after page",
+      "lead": "The {pages} pages of the {brand} guideline, composed by Charta from its logo alone.",
+      "cta": "Compose mine",
+      "carousel": "The {pages} pages of the {brand} guideline, an example brand with no affiliation",
+      "columns": {
+        "measure": {
+          "title": "Measured in your logo",
+          "body": "Geometry, colours and contrasts are read from the file, never made up."
+        },
+        "compose": {
+          "title": "Composed for your brand",
+          "body": "Every page follows your palette, your typefaces and your usage rules."
+        },
+        "export": {
+          "title": "Ready to hand over",
+          "body": "A print-ready PDF and the brand files, in a single export."
+        }
+      }
+    },
+    "wall": {
+      "titleLine1": "Your brand,",
+      "titleLine2": "wherever it lives",
+      "lead": "Guideline pages and mockups, composed with each brand’s logo.",
+      "placeholder": "Drop your logo to compose your guideline",
+      "cta": "Compose",
+      "brands": "Brands shown on the wall, examples with no affiliation",
+      "label": "Wall of guideline pages and mockups of {brands}",
+      "failed": "Mockup unavailable",
+      "retry": "Retry"
+    }
+  }
+}

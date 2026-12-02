@@ -1,0 +1,63 @@
+/*
+ * Footer of the home (source: the Resend footer shot): the name drawn huge in black chrome, cut by a horizon,
+ * a reflection sweeping across it. Dark in both themes. The chrome is the brief's own matter (pinned), so the
+ * gradient fill on the word is the effect asked for, not emphasis.
+ */
+.chrome-fit {
+  container-type: inline-size;
+}
+
+.chrome-word {
+  font-family: 'Montserrat Variable', var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 0.78;
+  color: transparent;
+  background: linear-gradient(
+    180deg,
+    oklch(0.98 0 0) 0%,
+    oklch(0.55 0 0) 18%,
+    oklch(0.12 0 0) 42%,
+    oklch(0.3 0 0) 62%,
+    oklch(0.08 0 0) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 -1px 0 oklch(1 0 0 / 0.25)) drop-shadow(0 18px 30px oklch(0 0 0 / 0.9));
+}
+
+/* A narrow light band, masked by a white copy of the word, crosses it every few seconds. */
+.chrome-sheen {
+  color: oklch(1 0 0 / 0.55);
+  -webkit-text-stroke: 0;
+  background: none;
+  filter: none;
+  mask-image: linear-gradient(100deg, transparent 40%, black 50%, transparent 60%);
+  mask-size: 300% 100%;
+  mask-position: 150% 0;
+  animation: chrome-sweep 7s var(--ease-in-out) infinite;
+}
+:root[data-motion-paused] .chrome-sheen {
+  animation-play-state: paused;
+}
+@keyframes chrome-sweep {
+  0% {
+    mask-position: 150% 0;
+  }
+  55%,
+  100% {
+    mask-position: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-sheen {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* The horizon that cuts the word, as in the shot: a hard line, then a fog that rises from it. */
+.chrome-horizon {
+  background: linear-gradient(transparent, black 70%);
+  box-shadow: 0 -1px 0 oklch(1 0 0 / 0.1);
+}

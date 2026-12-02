@@ -1,0 +1,223 @@
+/*
+ * Hero of the home v3, after 18.jpg. Day: the image's light grey; night: the same layout on near black.
+ * Every size of the fan is in hundredths of its width (cqw), so the composition keeps the image's
+ * proportions at any width. Only transform and opacity move (ADR-039).
+ */
+
+.fan-hero {
+  --fan-bg: light-dark(#efefef, #0d0d0d);
+  --fan-ink: light-dark(#0b0b0b, #f2f2f2);
+  --fan-solid-bg: light-dark(#0b0b0b, #f2f2f2);
+  --fan-solid-ink: light-dark(#ffffff, #0b0b0b);
+  --fan-outline-bg: light-dark(#ffffff, #161616);
+  --fan-outline-line: light-dark(#dcdcdc, #3a3a3a);
+  /* Wider cards on a phone, so the pages still read as pages. */
+  --m: 1.7;
+
+  position: relative;
+  overflow: clip;
+  background: var(--fan-bg);
+  color: var(--fan-ink);
+  padding-top: clamp(96px, 7vw, 112px);
+}
+
+@media (min-width: 768px) {
+  .fan-hero {
+    --m: 1;
+  }
+}
+
+.fan-hero__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 20px;
+  text-align: center;
+}
+
+.fan-hero__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.25vw, 1.25rem);
+  letter-spacing: -0.01em;
+}
+
+.fan-hero__mark {
+  width: 1.1em;
+  height: 1.1em;
+  flex-shrink: 0;
+}
+
+.fan-hero__title {
+  margin: clamp(14px, 1.4vw, 22px) 0 0;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.5vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.fan-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(24px, 2.6vw, 40px);
+}
+
+.fan-hero__cta {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 30px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform var(--dur-fast, 160ms) var(--ease-out-expo, ease-out);
+}
+
+@media (min-width: 1024px) {
+  .fan-hero__cta {
+    min-height: 60px;
+    padding-inline: 36px;
+    font-size: 1.0625rem;
+  }
+}
+
+.fan-hero__cta:active {
+  transform: scale(0.97);
+}
+
+.fan-hero__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.fan-hero__cta--solid {
+  background: var(--fan-solid-bg);
+  color: var(--fan-solid-ink);
+}
+
+.fan-hero__cta--outline {
+  background: var(--fan-outline-bg);
+  color: var(--fan-ink);
+  box-shadow: inset 0 0 0 1px var(--fan-outline-line);
+}
+
+/* ---------- The fan ---------- */
+
+.fan-hero__fan {
+  container-type: inline-size;
+  position: relative;
+  margin-top: clamp(48px, 5vw, 72px);
+  /* No container above the fan: its own height is read in viewport hundredths, the cards in the fan's. */
+  /* Shorter than every card (the centre one is 30.7 x 21.7), so the bottom of the section cuts them all. */
+  height: calc(20.5vw * var(--m));
+  width: 100%;
+}
+
+.fan-card {
+  position: absolute;
+  top: calc(var(--y) * 1cqw * var(--m));
+  left: calc(50% + (var(--x) - var(--w) / 2) * 1cqw * var(--m));
+  width: calc(var(--w) * 1cqw * var(--m));
+  /* A4 landscape: the card is the guideline page itself (the owner's rule for every page on the home). */
+  aspect-ratio: 297 / 210;
+  z-index: var(--z);
+  perspective: 1400px;
+}
+
+.fan-card__deploy,
+.fan-card__float {
+  width: 100%;
+  height: 100%;
+}
+
+/* The card is the guideline page, A4 landscape, edge to edge. The brand's colour (--ground) only shows while
+   a page turns over or before it is drawn: never a portrait ground around the page. */
+.fan-card__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(6px, 0.9cqw, 14px);
+  background: var(--ground);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 18px 40px -24px rgb(0 0 0 / 0.35);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+.fan-card__page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #ffffff;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.12),
+    0 24px 40px -18px rgb(0 0 0 / 0.45);
+}
+
+/* The page's frame: the renderer fills the width and keeps the A4 ratio. */
+.fan-card__page > * {
+  width: 100%;
+}
+
+@keyframes fan-deploy {
+  from {
+    transform: translate(calc(var(--x) * -1cqw * var(--m)), 30cqw);
+  }
+}
+
+@keyframes fan-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fan-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.55cqw);
+  }
+}
+
+/* From the final state backwards: without script, with a failed bundle or under reduced motion, the fan is
+   simply there. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .fan-card__deploy {
+    animation: fan-deploy var(--dur-stage, 800ms) var(--ease-out-expo, ease-out) backwards;
+    animation-delay: calc(120ms + var(--i) * 70ms);
+  }
+
+  .fan-card__float {
+    animation: fan-float 6.4s ease-in-out infinite;
+    animation-delay: calc(1100ms + var(--i) * -900ms);
+  }
+}
+
+/* Reduced motion keeps the sequence, not the travel: the cards appear one after the other, in place. */
+@media (scripting: enabled) and (prefers-reduced-motion: reduce) {
+  .fan-card__deploy {
+    animation: fan-appear var(--dur-stage, 800ms) ease-out backwards;
+    animation-delay: calc(120ms + var(--i) * 140ms);
+  }
+}
+
+:root[data-motion-paused] .fan-card__deploy,
+:root[data-motion-paused] .fan-card__float {
+  animation: none;
+}

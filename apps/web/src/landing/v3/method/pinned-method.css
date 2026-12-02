@@ -1,0 +1,203 @@
+/* 3 · Method (7.jpg). Ruled paper: pale grey with fine horizontal rules every 34 px. */
+.pinned-method {
+  --pm-paper: light-dark(oklch(0.968 0 0), var(--bg-canvas));
+  --pm-rule: light-dark(oklch(0.9 0 0), oklch(0.27 0.006 60));
+  --pm-card: light-dark(oklch(0.995 0 0), oklch(0.22 0.008 60));
+  background-color: var(--pm-paper);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 33px,
+    var(--pm-rule) 33px,
+    var(--pm-rule) 34px
+  );
+}
+
+/* The title of 7.jpg: wide grotesque in a grey gradient. */
+.pm-title {
+  /* Montserrat is the widest face the page already ships; the template's title is an extended grotesque. */
+  font-family: 'Montserrat Variable', var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4.4vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  background: linear-gradient(
+    180deg,
+    light-dark(oklch(0.46 0 0), oklch(0.82 0.008 80)) 0%,
+    light-dark(oklch(0.24 0 0), oklch(0.97 0.006 85)) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.pm-logo {
+  color: oklch(1 0 0);
+  background: linear-gradient(160deg, oklch(0.72 0.19 40), oklch(0.6 0.22 32));
+  box-shadow:
+    0 6px 16px -6px oklch(0.62 0.21 35 / 0.7),
+    inset 0 1px 0 oklch(1 0 0 / 0.35);
+}
+
+/* Tones of the template: peach, periwinkle, lilac; the hand-drawn number takes the tone's ink. */
+.pm-warm {
+  --pm-tint: light-dark(oklch(0.96 0.03 55), oklch(0.3 0.04 50));
+  --pm-edge: light-dark(oklch(0.9 0.05 55), oklch(0.4 0.06 50));
+  --pm-ink: light-dark(oklch(0.56 0.19 38), oklch(0.8 0.13 50));
+  --pm-pin: oklch(0.66 0.2 35);
+}
+.pm-cool {
+  --pm-tint: light-dark(oklch(0.95 0.03 268), oklch(0.29 0.04 268));
+  --pm-edge: light-dark(oklch(0.88 0.05 268), oklch(0.4 0.07 268));
+  --pm-ink: light-dark(oklch(0.46 0.17 265), oklch(0.8 0.1 265));
+  --pm-pin: oklch(0.58 0.2 262);
+}
+.pm-violet {
+  --pm-tint: light-dark(oklch(0.95 0.04 305), oklch(0.29 0.05 305));
+  --pm-edge: light-dark(oklch(0.87 0.07 305), oklch(0.4 0.08 305));
+  --pm-ink: light-dark(oklch(0.47 0.2 300), oklch(0.8 0.12 300));
+  --pm-pin: oklch(0.55 0.22 295);
+}
+
+/* White outer card, tinted inner panel, soft long shadow: the template's two-layer card. */
+.pm-card {
+  /* Nearly square, like the pinned notes of 7.jpg (content may grow it, never flatten it). */
+  aspect-ratio: 1 / 0.94;
+  display: flex;
+  padding: 14px;
+  border-radius: 30px;
+  background: var(--pm-card);
+  box-shadow:
+    0 1px 0 light-dark(oklch(1 0 0), oklch(1 0 0 / 0.06)) inset,
+    0 2px 4px oklch(0 0 0 / 0.04),
+    0 24px 48px -18px oklch(0 0 0 / 0.22);
+  z-index: 1;
+}
+
+.pm-panel {
+  flex: 1;
+  padding: 22px 22px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--pm-edge);
+  background: linear-gradient(
+    160deg,
+    var(--pm-tint),
+    color-mix(in oklch, var(--pm-tint) 70%, var(--pm-card))
+  );
+}
+
+/* The hand-drawn number: pen strokes in the tone's ink (see Numeral). */
+.pm-number {
+  display: block;
+  width: 2.1rem;
+  height: auto;
+  overflow: visible;
+  color: var(--pm-ink);
+}
+
+/* Glossy push pin, centred on the top edge of the card, with its cast shadow. */
+.pm-pin {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, oklch(1 0 0 / 0.75) 0 12%, transparent 30%),
+    radial-gradient(
+      circle at 50% 55%,
+      var(--pm-pin) 0 60%,
+      color-mix(in oklch, var(--pm-pin) 70%, black) 100%
+    );
+  box-shadow:
+    0 10px 14px -6px color-mix(in oklch, var(--pm-pin) 70%, transparent),
+    6px 14px 12px -10px oklch(0 0 0 / 0.35);
+  z-index: 2;
+}
+
+.pm-connector {
+  color: light-dark(oklch(0.62 0 0), oklch(0.6 0.01 80));
+}
+
+.pm-tail {
+  background-image: linear-gradient(to right, currentColor 50%, transparent 0);
+  background-size: 10px 1px;
+  color: light-dark(oklch(0.62 0 0), oklch(0.6 0.01 80));
+}
+
+/* Motion: pins drop onto the card, the dotted path draws itself, both tied to the scroll. */
+@keyframes pm-pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.25);
+  }
+}
+
+@keyframes pm-card-in {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+@keyframes pm-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.pm-reveal {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pm-card {
+      animation: pm-card-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .pm-pin {
+      animation: pm-pin-drop cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 30%;
+    }
+    .pm-reveal {
+      animation: pm-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+  }
+}
+
+/* Reduced motion (Windows animations off on the owner's PC): the cards and pins fade in and the dotted path
+   still draws itself, step after step; nothing slides, drops or zooms. */
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: reduce) {
+    .pm-card {
+      animation: pm-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    .pm-pin {
+      animation: pm-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 30%;
+    }
+    .pm-reveal {
+      animation: pm-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 55%;
+    }
+  }
+}

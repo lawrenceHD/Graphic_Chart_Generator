@@ -1,0 +1,105 @@
+/* 2 · Manifesto (3.jpg). Pure white page by day, the night canvas by night. */
+.verb-manifesto {
+  background: light-dark(oklch(1 0 0), var(--bg-canvas));
+}
+
+.verb-block {
+  font-size: clamp(2.35rem, 7.4vw, 7.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.verb-line {
+  white-space: nowrap;
+}
+
+/* A group (a shape and its neighbouring word) never breaks, so a shape is never alone on a line. */
+.verb-group {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 0.26em;
+}
+
+.verb-word,
+.verb-shape {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.verb-shape {
+  margin-right: 0.2em;
+}
+
+.verb-group > :last-child,
+.verb-line > :last-child {
+  margin-right: 0;
+}
+
+.verb-line > .verb-group:last-child {
+  margin-right: 0;
+}
+
+.verb-shape:not(:first-child) {
+  margin-left: 0.2em;
+}
+
+/* A shape stands on the baseline at cap height, a little narrower than tall, as in the template. */
+.verb-shape {
+  width: 0.62em;
+  height: 0.66em;
+  transform-origin: 50% 85%;
+}
+
+/* Below 480 px a French line no longer fits: lines wrap between items, never inside a word. */
+@media (max-width: 479px) {
+  .verb-line {
+    white-space: normal;
+  }
+}
+
+/* Reduced motion (the owner's PC has Windows animations off): the words and shapes still fade in with the
+   scroll; they only stop travelling, turning and growing. */
+@keyframes verb-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: reduce) {
+    .verb-word,
+    .verb-shape {
+      animation: verb-fade-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 2%) entry calc(60% + var(--i, 0) * 2%);
+    }
+  }
+}
+
+@keyframes verb-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.38em);
+  }
+}
+
+@keyframes verb-shape-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-24deg);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .verb-word,
+    .verb-shape {
+      animation: verb-word-in linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 2%) entry calc(60% + var(--i, 0) * 2%);
+    }
+    .verb-shape {
+      animation-name: verb-shape-in;
+    }
+  }
+}

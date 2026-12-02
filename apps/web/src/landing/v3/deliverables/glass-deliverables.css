@@ -1,0 +1,275 @@
+/*
+ * 8 · Deliverables (20.jpg): pale grey ground, the name set giant in a tight grotesque, three frosted cards
+ * in front of a material (here the real business-card scene). Light by day, dark by night (light-dark()).
+ * The cards' veil is opaque enough that their text keeps AA over the brightest part of the scene behind.
+ */
+.glass-deliverables {
+  --gd-ground: light-dark(oklch(0.93 0.002 85), var(--bg-canvas));
+  /* The glass takes the material's hue: a veil mixed from the terracotta of the wall, never plain white. */
+  --gd-matter-hue: oklch(0.62 0.09 45);
+  --gd-glass: light-dark(
+    color-mix(in oklch, var(--gd-matter-hue) 22%, oklch(0.97 0.01 60) / 0.62),
+    color-mix(in oklch, var(--gd-matter-hue) 30%, oklch(0.18 0.01 50) / 0.66)
+  );
+  --gd-edge: light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.1));
+  --gd-tag: light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.1));
+  --gd-shadow: light-dark(oklch(0.3 0.02 60 / 0.25), oklch(0 0 0 / 0.6));
+  background: var(--gd-ground);
+}
+
+.gd-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: var(--gd-tag);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.gd-pill-outline {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.gd-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+/* The giant name of the template: tight, heavy, centred. */
+.gd-word {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  /* About 37% of the width at desktop (the name is a label here, the cards are the subject). */
+  font-size: clamp(2.75rem, 6.1vw, 6rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.gd-stage {
+  display: grid;
+  place-items: center;
+  min-height: 28rem;
+}
+
+/*
+ * The material behind the glass: a real photograph (plaster wall, grain, raking light), cropped on the tote
+ * and cut by an irregular silhouette that overflows the cards above and below, with no card corners.
+ * The wrapper is a plain block with a definite height: the stage's own aspect-ratio box is released so the
+ * canvas covers it the same way at every width (the grey slab of the desktop came from that box).
+ */
+.gd-matter {
+  position: absolute;
+  inset: -16% 16% -20%;
+  background: var(--bg-preview);
+  clip-path: polygon(
+    8% 12%,
+    22% 3%,
+    41% 8%,
+    58% 0%,
+    77% 6%,
+    94% 15%,
+    99% 38%,
+    93% 58%,
+    98% 80%,
+    86% 94%,
+    66% 100%,
+    47% 95%,
+    28% 99%,
+    10% 90%,
+    2% 68%,
+    6% 44%
+  );
+}
+
+.gd-matter > div,
+.gd-matter figure,
+.gd-matter figure > div {
+  width: 100%;
+  height: 100%;
+}
+
+.gd-matter figure > div {
+  aspect-ratio: auto !important;
+}
+
+.gd-matter canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 38% 50%;
+}
+
+@media (max-width: 767px) {
+  .gd-matter {
+    inset: -6% 6% -8%;
+  }
+}
+
+.gd-cards {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .gd-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 62rem;
+  }
+}
+
+/* A frosted card: tag at the top, a bold glyph in the middle, the name in capitals at the bottom. */
+.gd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-height: 15rem;
+  padding: 18px 20px 26px;
+  border-radius: 22px;
+  text-align: center;
+  color: var(--text-primary);
+  background: var(--gd-glass);
+  backdrop-filter: blur(24px) saturate(1.15);
+  -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 var(--gd-edge),
+    0 30px 60px -34px var(--gd-shadow);
+}
+
+@media (min-width: 768px) {
+  .gd-card {
+    min-height: 21rem;
+  }
+  .gd-card[data-index='1'] {
+    translate: 0 -18px;
+  }
+}
+
+.gd-tag {
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--gd-tag);
+}
+
+.gd-icon {
+  width: 34px;
+  height: 34px;
+  margin-top: auto;
+}
+
+.gd-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.gd-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.gd-card-detail {
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.gd-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  text-decoration: none;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+
+.gd-cta:hover {
+  transform: translateY(-2px);
+}
+
+.gd-cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Motion: the cards slide up in front of the material as the section scrolls in, one after the other. */
+@keyframes gd-slide {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gd-card {
+      animation: gd-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+    .gd-card[data-index='1'] {
+      animation-range: entry 20% cover 40%;
+    }
+    .gd-card[data-index='2'] {
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}
+
+/* Reduced motion (Windows animations off on the owner's PC): the cards still fade in, one after the other;
+   they stop sliding. */
+@keyframes gd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: reduce) {
+    .gd-card {
+      animation: gd-fade linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .gd-card[data-index='1'] {
+      animation-range: entry 20% cover 35%;
+    }
+    .gd-card[data-index='2'] {
+      animation-range: entry 30% cover 40%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gd-cta {
+    transition: none;
+  }
+  .gd-cta:hover {
+    transform: none;
+  }
+}

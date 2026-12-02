@@ -1,0 +1,88 @@
+/*
+ * Shared matter of the pricing, the questions and the final drop (source: 14.jpg and 4.jpg): pure black, a
+ * giant word behind smoked-glass cards that blur it, geometric display face. Dark in both themes.
+ * The glass is opaque enough that text on it keeps AA over the brightest letter behind (measured in the
+ * tests: the card's veil composited over white).
+ */
+.frost {
+  --frost-face: 'Montserrat Variable', var(--font-display);
+  --frost-veil: oklch(0.17 0 0 / 0.78);
+  --frost-edge: oklch(1 0 0 / 0.1);
+  --frost-edge-strong: oklch(1 0 0 / 0.2);
+}
+
+.frost-face {
+  font-family: var(--frost-face);
+}
+
+.frost-glass {
+  background: linear-gradient(180deg, oklch(0.2 0 0 / 0.8), var(--frost-veil));
+  backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    inset 0 0 0 1px var(--frost-edge),
+    0 30px 60px -30px oklch(0 0 0 / 0.9);
+}
+
+/* The giant word: white, tight, cut by the cards that rise over it. */
+.frost-word {
+  font-family: var(--frost-face);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.8;
+  color: white;
+}
+
+/* Black pill buttons of the shot, and the white one of the highlighted card. */
+.frost-button {
+  background: oklch(0.08 0 0);
+  color: white;
+  box-shadow: inset 0 0 0 1px var(--frost-edge-strong);
+}
+.frost-button:hover {
+  background: oklch(0.14 0 0);
+}
+.frost-button[data-primary] {
+  background: white;
+  color: black;
+  box-shadow: 0 10px 30px -12px oklch(1 0 0 / 0.45);
+}
+.frost-button[data-primary]:hover {
+  background: oklch(0.92 0 0);
+}
+
+/* FAQ: native details, the answer slides in on open (transform and opacity only). */
+.frost-faq summary {
+  list-style: none;
+}
+.frost-faq summary::-webkit-details-marker {
+  display: none;
+}
+.frost-faq details[open] .frost-plus {
+  transform: rotate(45deg);
+}
+.frost-plus {
+  transition: transform var(--dur-base) var(--ease-out-expo);
+}
+.frost-faq details[open] .frost-answer {
+  animation: frost-open var(--dur-slow) var(--ease-out-expo);
+}
+@keyframes frost-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frost-faq details[open] .frost-answer {
+    animation: none;
+  }
+  .frost-plus {
+    transition: none;
+  }
+}
+
+/* The column of the giant word is a size container: the word scales with it (cqw) and never runs under the next column. */
+.frost-col {
+  container-type: inline-size;
+}

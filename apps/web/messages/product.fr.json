@@ -408,10 +408,6 @@
       "pricing": "Tarifs",
       "cta": "Déposer un logo",
       "progress": "Progression de la lecture"
-    },
-    "motion": {
-      "pause": "Figer les animations",
-      "play": "Relancer les animations"
     }
   },
   "pricing": {

@@ -1,0 +1,152 @@
+{
+  "homeStory": {
+    "nav": {
+      "label": "Sections de la page",
+      "home": "Charta, haut de la page",
+      "method": "Méthode",
+      "inside": "La charte",
+      "mockups": "Mockups",
+      "pricing": "Tarifs",
+      "faq": "Questions",
+      "login": "Connexion",
+      "cta": "Commencer",
+      "preferences": "Langue et thème",
+      "menu": "Menu",
+      "close": "Fermer le menu",
+      "backToTop": "Revenir en haut de la page"
+    },
+    "manifesto": {
+      "title": "Ce que Charta fait de votre logo",
+      "verbs": {
+        "read": "lire.",
+        "measure": "mesurer.",
+        "compose": "composer.",
+        "derive": "décliner.",
+        "check": "vérifier.",
+        "pair": "accorder.",
+        "place": "placer.",
+        "write": "rédiger.",
+        "export": "exporter.",
+        "sign": "signer."
+      },
+      "caption": "Dix gestes de designer, enchaînés par Charta à partir d’un seul fichier. Les formes et les couleurs viennent de la marque d’exemple : {brand}."
+    },
+    "method": {
+      "eyebrow": "Méthode",
+      "title": "Comment Charta bâtit votre charte",
+      "lead": "Cinq étapes, dans l’ordre où un studio les ferait. Chacune laisse une trace que vous pouvez relire et corriger.",
+      "steps": {
+        "drop": {
+          "title": "Dépôt du logo",
+          "body": "SVG, AI, EPS, PDF ou image. Le fichier est vérifié, nettoyé, puis vectorisé s’il le faut. Votre dessin n’est jamais retouché."
+        },
+        "analyse": {
+          "title": "Analyse",
+          "body": "Charta lit les formes, les proportions et les encres : variantes noir et blanc, zone de protection, taille minimale."
+        },
+        "colors": {
+          "title": "Couleurs",
+          "body": "Les teintes du logo deviennent une palette nommée, en HEX, RVB et CMJN indicatif, avec chaque contraste mesuré selon WCAG 2.2."
+        },
+        "type": {
+          "title": "Typographie",
+          "body": "Un couple titre et texte choisi pour le caractère de la marque, avec sa hiérarchie et ses tailles d’usage."
+        },
+        "export": {
+          "title": "Export",
+          "body": "La charte en PDF, le kit logo en SVG et PNG, les jetons CSS, Tailwind et DTCG. Prêts à transmettre."
+        }
+      },
+      "cta": "Déposer mon logo",
+      "ctaNote": "Essai sans compte"
+    },
+    "proof": {
+      "eyebrow": "Preuve",
+      "title": "Analyse de {brand} terminée",
+      "lead": "Valeurs calculées par les moteurs de Charta sur la marque d’exemple. Changez de marque, tout se recalcule.",
+      "demo": "Démonstration",
+      "tabs": {
+        "contrasts": "Contrastes",
+        "palette": "Palette",
+        "type": "Typographies"
+      },
+      "metrics": {
+        "colors": "Couleurs",
+        "pairs": "Paires mesurées",
+        "best": "Meilleur contraste"
+      },
+      "table": {
+        "title": "Contrastes mesurés",
+        "pair": "Paire",
+        "ratio": "Ratio",
+        "level": "Niveau",
+        "pass": "Conforme",
+        "fail": "Insuffisant",
+        "cta": "Ouvrir le studio"
+      },
+      "overview": {
+        "title": "Vue d’ensemble",
+        "subtitle": "Document composé",
+        "badge": "Calculé",
+        "brand": "Marque",
+        "sector": "Secteur",
+        "sectorNone": "Non renseigné",
+        "display": "Titres",
+        "text": "Texte",
+        "pages": "Pages"
+      },
+      "roles": {
+        "primary": "Principale",
+        "accent": "Accent",
+        "neutralLight": "Fond clair",
+        "neutralDark": "Encre"
+      },
+      "steps": {
+        "label": "Étapes de l’analyse, rejouées",
+        "done": "Terminé",
+        "running": "En cours",
+        "pending": "À venir",
+        "read": "Lecture du logo",
+        "readDetail": "{count, plural, one {# variante produite} other {# variantes produites}}",
+        "palette": "Palette",
+        "paletteDetail": "{count, plural, one {# couleur nommée} other {# couleurs nommées}}",
+        "write": "Textes de marque",
+        "writeDetail": "Ton, mission, valeurs",
+        "assemble": "Assemblage",
+        "assembleDetail": "{count, plural, one {# page composée} other {# pages composées}}"
+      },
+      "scale": {
+        "title": "Échelle de la principale",
+        "subtitle": "11 teintes calculées en OKLCH à partir de {hex}"
+      },
+      "blob": "Palette de {brand}, mesurée dans le logo"
+    },
+    "deliverables": {
+      "eyebrow": "Livrables",
+      "title": "Ce que reçoit {brand}",
+      "lead": "Trois livrables, posés sur la vraie scène de cartes de visite composée par Charta.",
+      "sceneLabel": "Cartes de visite de {brand}, composées par le moteur de mockups de Charta",
+      "sceneFailed": "La scène n’a pas pu être composée.",
+      "sceneRetry": "Réessayer",
+      "badge": "Prêt à transmettre",
+      "cards": {
+        "pdf": {
+          "tag": "PDF",
+          "title": "Charte A4 paysage",
+          "detail": "{count, plural, one {# page} other {# pages}}, vectorielle"
+        },
+        "tokens": {
+          "tag": "Jetons",
+          "title": "CSS et Tailwind",
+          "detail": "{file}"
+        },
+        "figma": {
+          "tag": "Figma",
+          "title": "Jetons DTCG",
+          "detail": "Importables dans Figma via Tokens Studio"
+        }
+      },
+      "cta": "Composer la mienne"
+    }
+  }
+}

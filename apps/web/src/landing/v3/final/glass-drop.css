@@ -1,0 +1,72 @@
+/*
+ * Final drop of the home (source 4.jpg): a slow halo in the brand's colours behind a glass card, the giant word
+ * drawn in outline and cut by the bottom edge. Dark in both themes.
+ */
+.drop-halo {
+  background: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    color-mix(in oklch, var(--brand, oklch(0.7 0.16 55)) 85%, white) 40deg,
+    transparent 95deg,
+    oklch(0.35 0.02 260) 160deg,
+    transparent 220deg,
+    color-mix(in oklch, var(--brand, oklch(0.7 0.16 55)) 70%, black) 290deg,
+    transparent 340deg
+  );
+  filter: blur(42px);
+  border-radius: 50%;
+}
+
+.drop-word {
+  font-family: 'Montserrat Variable', var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px oklch(1 0 0 / 0.2);
+  mask-image: linear-gradient(black 30%, transparent 92%);
+}
+
+.drop-field {
+  background: oklch(0.08 0 0 / 0.7);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.16);
+  background-image: none;
+}
+.drop-field:hover {
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.35);
+}
+
+/*
+ * Matter for the halo: a thin sharp ring and two specular glints over the blurred colour, so it reads as a
+ * glass torus catching light rather than as fog. CSS only, no image. The halo turns, so the glints travel.
+ */
+.drop-halo {
+  position: absolute;
+}
+.drop-halo::before {
+  content: '';
+  position: absolute;
+  inset: 14% 12%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 14% 9% at 24% 30%, oklch(1 0 0 / 0.75), transparent 70%),
+    radial-gradient(ellipse 9% 6% at 78% 68%, oklch(1 0 0 / 0.5), transparent 70%),
+    radial-gradient(
+      closest-side,
+      transparent 78%,
+      color-mix(in oklch, var(--brand, oklch(0.7 0.16 55)) 55%, white) 92%,
+      transparent 100%
+    );
+  filter: blur(3px);
+  opacity: 0.55;
+}
+.drop-halo::after {
+  content: '';
+  position: absolute;
+  inset: 22% 20%;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 2px 1px oklch(1 0 0 / 0.35),
+    inset 0 -18px 40px oklch(0 0 0 / 0.55);
+  filter: blur(1px);
+}

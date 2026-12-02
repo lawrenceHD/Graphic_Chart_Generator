@@ -1,0 +1,152 @@
+{
+  "homeStory": {
+    "nav": {
+      "label": "Page sections",
+      "home": "Charta, top of the page",
+      "method": "Method",
+      "inside": "The guideline",
+      "mockups": "Mockups",
+      "pricing": "Pricing",
+      "faq": "Questions",
+      "login": "Log in",
+      "cta": "Get started",
+      "preferences": "Language and theme",
+      "menu": "Menu",
+      "close": "Close the menu",
+      "backToTop": "Back to the top of the page"
+    },
+    "manifesto": {
+      "title": "What Charta does with your logo",
+      "verbs": {
+        "read": "read.",
+        "measure": "measure.",
+        "compose": "compose.",
+        "derive": "derive.",
+        "check": "check.",
+        "pair": "pair.",
+        "place": "place.",
+        "write": "write.",
+        "export": "export.",
+        "sign": "sign."
+      },
+      "caption": "Ten designer moves, chained by Charta from a single file. Shapes and colours come from the example brand: {brand}."
+    },
+    "method": {
+      "eyebrow": "Method",
+      "title": "How Charta builds your guideline",
+      "lead": "Five steps, in the order a studio would take them. Each leaves a trace you can read and correct.",
+      "steps": {
+        "drop": {
+          "title": "Logo upload",
+          "body": "SVG, AI, EPS, PDF or image. The file is checked, cleaned, then vectorised if needed. Your drawing is never retouched."
+        },
+        "analyse": {
+          "title": "Analysis",
+          "body": "Charta reads the shapes, proportions and inks: black and white variants, clear space, minimum size."
+        },
+        "colors": {
+          "title": "Colours",
+          "body": "The logo’s hues become a named palette in HEX, RGB and indicative CMYK, with every contrast measured against WCAG 2.2."
+        },
+        "type": {
+          "title": "Typography",
+          "body": "A heading and text pairing chosen for the brand’s character, with its hierarchy and working sizes."
+        },
+        "export": {
+          "title": "Export",
+          "body": "The guideline as a PDF, the logo kit in SVG and PNG, CSS, Tailwind and DTCG tokens. Ready to hand over."
+        }
+      },
+      "cta": "Upload my logo",
+      "ctaNote": "Try without an account"
+    },
+    "proof": {
+      "eyebrow": "Proof",
+      "title": "{brand} analysis complete",
+      "lead": "Values computed by Charta’s engines on the example brand. Switch brands and everything recalculates.",
+      "demo": "Demonstration",
+      "tabs": {
+        "contrasts": "Contrasts",
+        "palette": "Palette",
+        "type": "Typefaces"
+      },
+      "metrics": {
+        "colors": "Colours",
+        "pairs": "Pairs measured",
+        "best": "Best contrast"
+      },
+      "table": {
+        "title": "Measured contrasts",
+        "pair": "Pair",
+        "ratio": "Ratio",
+        "level": "Level",
+        "pass": "Passes",
+        "fail": "Too low",
+        "cta": "Open the studio"
+      },
+      "overview": {
+        "title": "Overview",
+        "subtitle": "Composed document",
+        "badge": "Computed",
+        "brand": "Brand",
+        "sector": "Sector",
+        "sectorNone": "Not given",
+        "display": "Headings",
+        "text": "Text",
+        "pages": "Pages"
+      },
+      "roles": {
+        "primary": "Primary",
+        "accent": "Accent",
+        "neutralLight": "Light ground",
+        "neutralDark": "Ink"
+      },
+      "steps": {
+        "label": "Analysis steps, replayed",
+        "done": "Done",
+        "running": "Running",
+        "pending": "Up next",
+        "read": "Logo reading",
+        "readDetail": "{count, plural, one {# variant produced} other {# variants produced}}",
+        "palette": "Palette",
+        "paletteDetail": "{count, plural, one {# colour named} other {# colours named}}",
+        "write": "Brand texts",
+        "writeDetail": "Tone, mission, values",
+        "assemble": "Assembly",
+        "assembleDetail": "{count, plural, one {# page composed} other {# pages composed}}"
+      },
+      "scale": {
+        "title": "Primary scale",
+        "subtitle": "11 tints computed in OKLCH from {hex}"
+      },
+      "blob": "{brand} palette, measured in the logo"
+    },
+    "deliverables": {
+      "eyebrow": "Deliverables",
+      "title": "What {brand} receives",
+      "lead": "Three deliverables, set on the real business-card scene composed by Charta.",
+      "sceneLabel": "{brand} business cards, composed by Charta’s mockup engine",
+      "sceneFailed": "The scene could not be composed.",
+      "sceneRetry": "Try again",
+      "badge": "Ready to hand over",
+      "cards": {
+        "pdf": {
+          "tag": "PDF",
+          "title": "A4 landscape guideline",
+          "detail": "{count, plural, one {# page} other {# pages}}, vector"
+        },
+        "tokens": {
+          "tag": "Tokens",
+          "title": "CSS and Tailwind",
+          "detail": "{file}"
+        },
+        "figma": {
+          "tag": "Figma",
+          "title": "DTCG tokens",
+          "detail": "Importable into Figma with Tokens Studio"
+        }
+      },
+      "cta": "Compose mine"
+    }
+  }
+}

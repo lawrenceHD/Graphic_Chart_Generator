@@ -1,0 +1,78 @@
+{
+  "homeClose": {
+    "pipeline": {
+      "title": "One thread, from logo to tokens.",
+      "lead": "The logo goes in on the left. In the middle, Charta measures its colours, pairs two typefaces and checks every contrast. Out on the right comes the guideline, page after page, with tokens ready for your code and for Figma.",
+      "note": "A demonstration example, not a client: everything the editor shows is computed from its logo.",
+      "editorLabel": "Guideline editor for {brand}",
+      "tabsLabel": "Example brands",
+      "tabSelect": "Show the {brand} example",
+      "pages": "{count} pages",
+      "prev": "Previous page",
+      "next": "Next page",
+      "play": "Play the page strip",
+      "pause": "Pause the page strip",
+      "export": "Make mine",
+      "nodes": {
+        "brief": "Brief",
+        "logo": "Logo",
+        "settings": "Settings",
+        "contrast": "Contrast"
+      },
+      "rows": {
+        "primary": "Primary",
+        "accent": "Accent",
+        "paper": "Paper",
+        "display": "Headings",
+        "text": "Text"
+      },
+      "logoAlt": "{brand} logo",
+      "contrastPair": "Text on background, {level}",
+      "preview": "Preview: {page}, page {n} of {total}",
+      "timeline": "Strip of the guideline pages",
+      "shares": "Logo colours: {list}",
+      "code": "{brand} tokens",
+      "codeCss": "CSS",
+      "codeDtcg": "DTCG for Figma",
+      "codeHint": "Files exported as they are"
+    },
+    "pricing": {
+      "word": "Pricing",
+      "lead": "Free to start. Paid plans open after the beta.",
+      "details": "See the {plan} plan",
+      "all": "All pricing"
+    },
+    "faq": {
+      "word": "Questions"
+    },
+    "final": {
+      "pill": "Try without an account",
+      "title": "Over to your logo.",
+      "cardTitle": "Drop your logo, keep the final say.",
+      "cardBody": "Charta draws the colours, the typefaces and the guideline pages from it. You rework each one, by hand or with the copilot, before you export.",
+      "formats": "SVG, PNG, WebP or JPEG",
+      "cta": "Drop my logo",
+      "linksLabel": "Go further",
+      "pricing": "Pricing",
+      "login": "Sign in",
+      "signup": "Create an account",
+      "word": "Try it",
+      "facts": {
+        "card": "No credit card",
+        "export": "Free account to export",
+        "logo": "Logo never redrawn"
+      }
+    },
+    "footer": {
+      "status": "Open beta: try without an account",
+      "page": "On this page",
+      "pipeline": "The pipeline",
+      "pricing": "Pricing",
+      "faq": "Questions",
+      "start": "Get started",
+      "examples": "Examples",
+      "exampleShow": "Show the {brand} example",
+      "examplesNote": "Demonstration brands, not clients."
+    }
+  }
+}

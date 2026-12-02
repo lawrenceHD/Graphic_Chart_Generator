@@ -1,0 +1,33 @@
+/* 0 · Pill nav (14.jpg). The capsule drops in once at load; CSS only, so it is visible without script and
+   still under reduced motion (final state). */
+@keyframes pill-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pill-nav-capsule,
+  .pill-nav-prefs {
+    animation: pill-nav-in var(--dur-stage, 800ms)
+      var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  }
+  .pill-nav-prefs {
+    animation-delay: 120ms;
+  }
+}
+
+/* Reduced motion (Windows animations off on the owner's PC): the capsules fade in, they no longer travel. */
+@keyframes pill-nav-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-nav-capsule,
+  .pill-nav-prefs {
+    animation: pill-nav-fade 400ms ease-out both;
+  }
+}

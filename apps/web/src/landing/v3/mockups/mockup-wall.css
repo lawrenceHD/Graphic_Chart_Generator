@@ -1,0 +1,295 @@
+/*
+ * Mockup wall, after 13.jpg: always dark (the image's native mode, day and night). The wall is a cylinder
+ * seen from inside (same transform as the curved carousel), its rows stacked, fading to black at the bottom.
+ * Sizes in hundredths of the section's width. Only transform and opacity move.
+ */
+
+.wall {
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  min-height: 62cqw;
+  background: #000000;
+  color: #f2f2f2;
+  color-scheme: dark;
+}
+
+/* The sphere: radius, how far its centre sits in front of the wall, and the height of the title's row
+   (--wall-y). The tiles nearly touch at the angles of mockup-wall.tsx (24deg across, 18.5deg down). */
+.wall__stage {
+  --ring-r: 40cqw;
+  --ring-c: 30cqw;
+  --tile-w: 15.6cqw;
+  --tile-h: calc(var(--tile-w) * 210 / 297);
+  --wall-y: 23cqw;
+
+  position: absolute;
+  inset: 0;
+  perspective: 52cqw;
+  perspective-origin: 50% var(--wall-y);
+}
+
+@media (max-width: 767px) {
+  .wall {
+    min-height: 150cqw;
+  }
+
+  .wall__stage {
+    --ring-r: 80cqw;
+    --ring-c: 60cqw;
+    --tile-w: 31cqw;
+    --wall-y: 78cqw;
+
+    perspective: 104cqw;
+  }
+}
+
+.wall__tilt,
+.wall__drift {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Every row hangs from the title's height; the sphere's pitch moves it up or down. */
+.wall__row {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--wall-y) - var(--tile-h) / 2);
+  width: 0;
+  height: var(--tile-h);
+  transform-style: preserve-3d;
+}
+
+.wall__tile {
+  position: absolute;
+  top: 0;
+  left: calc(var(--tile-w) / -2);
+  width: var(--tile-w);
+  height: var(--tile-h);
+  overflow: hidden;
+  border-radius: clamp(8px, 1.1cqw, 18px);
+  background: #141414;
+  backface-visibility: hidden;
+}
+
+.wall__tile > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- One tile: the brand's card, then its photograph over it ---------- */
+
+.wall-scene {
+  position: relative;
+  overflow: hidden;
+}
+
+.wall-scene__card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--card-paper);
+}
+
+.wall-scene__logo {
+  width: 38%;
+  height: 38%;
+  object-fit: contain;
+}
+
+.wall-scene__shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The stage that composes the photograph once: laid out (it is watched near the view), never seen. */
+.wall-scene__source {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The image's grading: the whole wall dimmed, a dark vignette around the title that keeps it AA on any
+   photograph, and black from the third row down. */
+.wall__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 40% 22% at 50% calc(var(--wall-y) + 1cqw),
+      rgb(0 0 0 / 0.82),
+      rgb(0 0 0 / 0.6) 55%,
+      transparent
+    ),
+    radial-gradient(ellipse 75% 70% at 50% var(--wall-y), transparent 35%, rgb(0 0 0 / 0.55)),
+    linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.28),
+      rgb(0 0 0 / 0.28) 44%,
+      rgb(0 0 0 / 0.88) 60%,
+      #000000 72%
+    );
+}
+
+@media (max-width: 767px) {
+  .wall__shade {
+    background:
+      radial-gradient(
+        ellipse 78% 26% at 50% var(--wall-y),
+        rgb(0 0 0 / 0.85),
+        rgb(0 0 0 / 0.62) 55%,
+        transparent
+      ),
+      linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0.3),
+        rgb(0 0 0 / 0.3) 50%,
+        rgb(0 0 0 / 0.9) 70%,
+        #000000 80%
+      );
+  }
+}
+
+@keyframes wall-drift {
+  0%,
+  100% {
+    transform: rotateY(-2.5deg);
+  }
+  50% {
+    transform: rotateY(2.5deg);
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .wall__drift {
+    animation: wall-drift 28s ease-in-out infinite;
+  }
+}
+
+:root[data-motion-paused] .wall__drift {
+  animation: none;
+}
+
+/* ---------- Title, bar, pills ---------- */
+
+.wall__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20cqw 20px 0;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .wall__content {
+    padding-top: 70cqw;
+  }
+}
+
+.wall__title {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(2rem, 4.2vw, 3.9rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 30px rgb(0 0 0 / 0.7);
+}
+
+.wall__lead {
+  margin: 12px 0 0;
+  color: #d0d0d0;
+  font-size: clamp(0.9rem, 1vw, 1rem);
+  text-shadow: 0 1px 16px rgb(0 0 0 / 0.8);
+}
+
+.wall__bar {
+  display: flex;
+  width: min(100%, 42cqw);
+  min-width: min(100%, 320px);
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(28px, 3.4vw, 52px);
+  padding: 8px 8px 8px 24px;
+  border-radius: 999px;
+  background: rgb(60 60 60 / 0.42);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 20px 50px -20px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(18px) saturate(1.2);
+  color: #f2f2f2;
+  text-decoration: none;
+}
+
+.wall__bar:focus-visible,
+.wall__pill:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.wall__placeholder {
+  overflow: hidden;
+  color: #c4c4c4;
+  font-size: 0.95rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wall__create {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0b0b0b;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wall__pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0 0 clamp(56px, 6vw, 96px);
+  list-style: none;
+}
+
+.wall__pill {
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(20 20 20 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  color: #ececec;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity var(--dur-fast, 160ms) var(--ease-out-expo, ease-out);
+}
+
+.wall__pill[aria-pressed='true'] {
+  background: #ffffff;
+  color: #0b0b0b;
+}

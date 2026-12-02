@@ -3,7 +3,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { createContext, useContext, useState, useTransition, type ReactNode } from 'react';
+import { createContext, useContext, useId, useState, useTransition, type ReactNode } from 'react';
 import { savePreference } from '../app/actions/preferences';
 import { LOCALES, type Locale } from '../i18n/locale';
 import { THEME_PREFERENCES, themeAttribute, type ThemePreference } from '../theme/preference';
@@ -52,6 +52,9 @@ const THEME_ICONS = { system: Monitor, light: Sun, dark: Moon } as const;
 export function ThemeSwitch({ className = '' }: { readonly className?: string }) {
   const t = useTranslations('theme');
   const { theme, setTheme } = useContext(ThemeContext);
+  // A page can hold several switches (header, footer, menu): each is its own radio group, or the browser
+  // merges them into one group and only the last one shows the checked theme and takes the focus.
+  const group = `theme-${useId()}`;
   return (
     <fieldset
       className={`m-0 flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-surface p-0.5 ${className}`}
@@ -67,7 +70,7 @@ export function ThemeSwitch({ className = '' }: { readonly className?: string })
           >
             <input
               type="radio"
-              name="theme"
+              name={group}
               value={value}
               checked={theme === value}
               onChange={() => {
@@ -91,6 +94,7 @@ export function LocaleSwitch({ className = '' }: { readonly className?: string }
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const current = LOCALES.find((value) => value === locale) ?? LOCALES[0];
+  const group = `locale-${useId()}`;
   const change = (next: Locale): void => {
     startTransition(async () => {
       const saved = await savePreference({ kind: 'locale', value: next }).catch(() => ({
@@ -113,7 +117,7 @@ export function LocaleSwitch({ className = '' }: { readonly className?: string }
         >
           <input
             type="radio"
-            name="locale"
+            name={group}
             value={value}
             checked={current === value}
             onChange={() => {

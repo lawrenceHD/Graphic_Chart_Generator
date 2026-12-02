@@ -1,0 +1,44 @@
+{
+  "homeStage": {
+    "hero": {
+      "brand": "Charta",
+      "titleLine1": "Une charte complète.",
+      "titleLine2": "Sans rien redessiner.",
+      "cta": "Commencer",
+      "ctaSecondary": "Voir une charte",
+      "fan": "Sept pages de la charte de {brand}, marque d’exemple sans affiliation"
+    },
+    "inside": {
+      "titleLine1": "Toute la charte,",
+      "titleLine2": "page après page",
+      "lead": "Les {pages} pages de la charte de {brand}, composées par Charta à partir de son seul logo.",
+      "cta": "Composer la mienne",
+      "carousel": "Les {pages} pages de la charte de {brand}, marque d’exemple sans affiliation",
+      "columns": {
+        "measure": {
+          "title": "Mesurée dans votre logo",
+          "body": "Géométrie, couleurs et contrastes sont lus dans le fichier, jamais inventés."
+        },
+        "compose": {
+          "title": "Composée pour votre marque",
+          "body": "Chaque page suit votre palette, vos polices et vos règles d’usage."
+        },
+        "export": {
+          "title": "Prête à transmettre",
+          "body": "Un PDF à imprimer et les fichiers de la marque, en un seul export."
+        }
+      }
+    },
+    "wall": {
+      "titleLine1": "Votre marque,",
+      "titleLine2": "partout où elle vit",
+      "lead": "Pages de charte et mises en situation, composées avec le logo de chaque marque.",
+      "placeholder": "Déposez votre logo pour composer votre charte",
+      "cta": "Composer",
+      "brands": "Marques montrées sur le mur, exemples sans affiliation",
+      "label": "Mur de pages de charte et de mockups de {brands}",
+      "failed": "Mise en situation indisponible",
+      "retry": "Réessayer"
+    }
+  }
+}

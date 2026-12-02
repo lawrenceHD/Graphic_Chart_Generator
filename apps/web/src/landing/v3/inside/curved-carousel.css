@@ -1,0 +1,247 @@
+/*
+ * Inside of the guideline, after 15.jpg: always dark (the image's native mode, in day and night).
+ * The ring's sizes are hundredths of the section's width (cqw), measured on the image at 1440 px:
+ * eye 69cqw from the stage, cylinder radius 34.7cqw; the cards are A4 landscape, 17cqw wide. Only transform and opacity move.
+ */
+
+.curved {
+  --curved-glow: #8cff3a;
+
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  background: #000000;
+  color: #f4f4f4;
+  color-scheme: dark;
+  padding-block: clamp(80px, 8vw, 128px) clamp(72px, 7vw, 112px);
+}
+
+.curved__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-inline: 20px;
+  text-align: center;
+}
+
+.curved__title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4.4vw, 4.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.curved__lead {
+  max-width: 36rem;
+  margin: clamp(16px, 1.6vw, 26px) 0 0;
+  color: #a3a3a3;
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
+.curved__cta {
+  position: relative;
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(22px, 2.2vw, 34px);
+  padding-inline: 28px;
+  border-radius: 999px;
+  background: #0d0d0d;
+  color: #f4f4f4;
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  transition: transform var(--dur-fast, 160ms) var(--ease-out-expo, ease-out);
+}
+
+/* The thin green light on the button's lower edge. */
+.curved__cta::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: -1px;
+  height: 1px;
+  background: var(--curved-glow);
+  box-shadow: 0 0 14px 2px rgb(140 255 58 / 0.65);
+  border-radius: 1px;
+}
+
+.curved__cta:active {
+  transform: scale(0.97);
+}
+
+.curved__cta:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------- The ring ---------- */
+
+.curved__stage {
+  --ring-p: 69cqw;
+  --ring-r: 34.7cqw;
+  --ring-c: 29.5cqw;
+  /* A4 landscape cards (the owner's rule for every guideline page on the home), at the image's spacing. */
+  --ring-card: 17cqw;
+
+  position: relative;
+  height: 30cqw;
+  margin-top: clamp(8px, 1vw, 16px);
+  perspective: var(--ring-p);
+  perspective-origin: 50% 50%;
+}
+
+@media (max-width: 767px) {
+  .curved__stage {
+    --ring-p: 150cqw;
+    --ring-r: 75cqw;
+    --ring-c: 64cqw;
+    --ring-card: 36cqw;
+
+    height: 62cqw;
+  }
+}
+
+.curved__ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.ring-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--ring-card);
+  aspect-ratio: 297 / 210;
+  margin-left: calc(var(--ring-card) / -2);
+  margin-top: calc(var(--ring-card) * 210 / 297 / -2);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.ring-card__face {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(8px, 1.1cqw, 16px);
+  background: #ffffff;
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+.ring-card__face > * {
+  width: 100%;
+}
+
+/* The image's alternation: a card in colour, the next in greys. A still filter, never animated. */
+.ring-card[data-tone='mono'] .ring-card__face {
+  filter: grayscale(1) brightness(0.74) contrast(1.12);
+}
+
+/* The pages appear one after the other when the ring first comes into view: opacity only, so it stays
+   under reduced motion (the owner's rule: keep fades and sequences, drop travel and turns). */
+@keyframes ring-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (scripting: enabled) {
+  .curved__stage[data-seen='false'] .ring-card__face {
+    opacity: 0;
+  }
+
+  .curved__stage[data-seen='true'] .ring-card__face {
+    animation: ring-appear var(--dur-stage, 800ms) ease-out backwards;
+    animation-delay: calc(var(--i) * 110ms);
+  }
+}
+
+/* The glow breathes (opacity of a plain gradient, no blur), in both motion modes. */
+@keyframes ring-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@media (scripting: enabled) {
+  .curved__glow {
+    animation: ring-glow 5.6s ease-in-out infinite;
+  }
+}
+
+:root[data-motion-paused] .curved__glow,
+:root[data-motion-paused] .ring-card__face {
+  animation: none;
+}
+
+/* The light in the middle of the ring: static, never animated (no animated blur). */
+.curved__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46cqw;
+  height: 24cqw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    rgb(140 255 58 / 0.42),
+    rgb(140 255 58 / 0.12) 55%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* ---------- Columns ---------- */
+
+.curved__columns {
+  display: grid;
+  gap: 32px;
+  max-width: 1040px;
+  margin: clamp(32px, 4vw, 64px) auto 0;
+  padding: 0 24px;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .curved__columns {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+  }
+}
+
+.curved__column {
+  text-align: center;
+}
+
+.curved__column-title {
+  margin: 0 auto;
+  max-width: 14ch;
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.curved__column-body {
+  margin: 12px auto 0;
+  max-width: 30ch;
+  color: #8f8f8f;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}

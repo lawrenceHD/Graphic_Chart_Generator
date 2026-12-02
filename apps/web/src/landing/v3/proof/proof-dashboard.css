@@ -1,0 +1,520 @@
+/*
+ * 7 · Proof (765682374195291456.jpg): a light glass dashboard floating on a cool grey ground. A white frame
+ * with a 34 px radius, a narrow left rail, a pale blue-to-mint wash inside, frosted cards on the right and
+ * along the bottom. Light by day (the template's own mode), dark by night (same layout, light-dark()).
+ * Text sits on near-opaque glass, so the theme tokens (text-ink*) keep AA over the brightest wash behind.
+ */
+.proof-dashboard {
+  --pd-ground: light-dark(oklch(0.84 0.008 255), var(--bg-canvas));
+  --pd-frame: light-dark(oklch(0.985 0.004 250), oklch(0.2 0.009 255));
+  --pd-wash-a: light-dark(oklch(0.93 0.035 255), oklch(0.27 0.05 260));
+  --pd-wash-b: light-dark(oklch(0.95 0.035 165), oklch(0.26 0.04 170));
+  --pd-glass: light-dark(oklch(1 0 0 / 0.82), oklch(0.22 0.01 255 / 0.82));
+  --pd-glass-strong: light-dark(oklch(1 0 0 / 0.94), oklch(0.24 0.01 255 / 0.94));
+  --pd-edge: light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.08));
+  --pd-hairline: light-dark(oklch(0.2 0.01 255 / 0.08), oklch(1 0 0 / 0.08));
+  --pd-shadow: light-dark(oklch(0.35 0.03 255 / 0.18), oklch(0 0 0 / 0.55));
+  --pd-pill: light-dark(oklch(0.17 0.005 255), oklch(0.96 0.004 250));
+  --pd-pill-ink: light-dark(oklch(0.99 0 0), oklch(0.17 0.005 255));
+  --pd-good: light-dark(oklch(0.46 0.13 150), oklch(0.8 0.15 150));
+  --pd-good-bg: light-dark(oklch(0.95 0.05 150), oklch(0.32 0.06 150));
+  --pd-bad: light-dark(oklch(0.5 0.19 25), oklch(0.75 0.16 25));
+  --pd-run: light-dark(oklch(0.45 0.16 262), oklch(0.82 0.1 262));
+  --pd-run-bg: light-dark(oklch(0.94 0.035 262), oklch(0.32 0.06 262));
+  --pd-wait-bg: light-dark(oklch(0.94 0.004 255), oklch(0.3 0.008 255));
+  background: var(--pd-ground);
+}
+
+/* The white frame of the shot: rail on the left, the app beside it. */
+.pd-frame {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 34px;
+  background: var(--pd-frame);
+  box-shadow:
+    inset 0 1px 0 var(--pd-edge),
+    0 2px 6px oklch(0 0 0 / 0.04),
+    0 40px 80px -36px var(--pd-shadow);
+}
+
+.pd-rail {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 52px;
+  padding: 12px 0;
+  border-radius: 26px;
+  background: light-dark(oklch(0.965 0.006 250), oklch(0.17 0.008 255));
+  box-shadow: inset 0 0 0 1px var(--pd-hairline);
+}
+
+.pd-rail-logo,
+.pd-rail-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+
+.pd-rail-logo {
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pd-rail-btn {
+  color: var(--text-muted);
+}
+
+.pd-rail-on {
+  color: var(--pd-run);
+  background: var(--pd-glass-strong);
+  box-shadow:
+    inset 0 0 0 1px var(--pd-hairline),
+    0 4px 10px -4px var(--pd-shadow);
+}
+
+/* The app: the pale wash of the template, blue at the top left, mint at the bottom. */
+.pd-main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  padding: 18px 18px 18px 22px;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 60% at 18% 20%, var(--pd-wash-a), transparent 70%),
+    radial-gradient(60% 55% at 70% 92%, var(--pd-wash-b), transparent 72%),
+    light-dark(oklch(0.97 0.012 240), oklch(0.21 0.012 255));
+  overflow: hidden;
+}
+
+.pd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pd-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px var(--pd-hairline);
+}
+
+.pd-chip {
+  flex: none;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--pd-glass);
+  box-shadow: inset 0 0 0 1px var(--pd-hairline);
+}
+
+.pd-grid {
+  flex: 1;
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+}
+
+/* The shot is a 4:3 window (a minimum: the content may make it taller, never wider). */
+@media (min-width: 1024px) {
+  .pd-frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pd-grid {
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 20px;
+  }
+}
+
+.pd-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pd-head {
+  display: grid;
+  gap: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--pd-hairline);
+}
+
+@media (min-width: 768px) {
+  .pd-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}
+
+.pd-title {
+  max-width: 16ch;
+  /* Medium weight, about 28 px: a heading of the app, not a poster (765682374195291456.jpg). */
+  font-size: clamp(1.5rem, 2.4vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Three small figures with a hairline on their left, as in the template's header. */
+.pd-metrics {
+  display: flex;
+  gap: 22px;
+  padding-left: 18px;
+  border-left: 1px solid var(--pd-hairline);
+}
+
+.pd-metrics dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pd-metrics dd {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* The organic shape: the palette as soft blobs, markers on top. */
+.pd-blob {
+  position: relative;
+  margin-top: 8px;
+}
+
+.pd-markers li {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  translate: -7px -50%;
+}
+
+.pd-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: oklch(1 0 0);
+  box-shadow:
+    0 0 0 4px oklch(1 0 0 / 0.45),
+    0 2px 6px oklch(0 0 0 / 0.2);
+}
+
+.pd-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-primary);
+  background: var(--pd-glass-strong);
+  box-shadow: 0 4px 12px -6px var(--pd-shadow);
+  white-space: nowrap;
+}
+
+/* On a narrow screen only the first marker keeps its label, so labels never collide. */
+@media (max-width: 639px) {
+  .pd-markers li:not(:first-child) .pd-label {
+    display: none;
+  }
+}
+
+.pd-right {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .pd-right {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pd-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--pd-glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    inset 0 1px 0 var(--pd-edge),
+    inset 0 0 0 1px var(--pd-hairline),
+    0 18px 40px -26px var(--pd-shadow);
+}
+
+.pd-table th {
+  padding: 0 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.pd-table td {
+  padding: 9px 8px 9px 0;
+  border-top: 1px solid var(--pd-hairline);
+  vertical-align: middle;
+}
+
+.pd-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pd-pass {
+  color: var(--pd-good);
+}
+
+.pd-fail {
+  color: var(--pd-bad);
+}
+
+.pd-level-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* The black full-width pill of the shot ("View all results"). */
+.pd-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pd-pill-ink);
+  background: var(--pd-pill);
+  text-decoration: none;
+  transition: transform var(--dur-base, 200ms) var(--ease-out-expo, ease-out);
+}
+
+.pd-button:hover {
+  transform: translateY(-1px);
+}
+
+.pd-button:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.pd-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.pd-badge {
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pd-good);
+  background: var(--pd-good-bg);
+}
+
+.pd-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+
+.pd-rows dt {
+  color: var(--text-muted);
+}
+
+.pd-rows dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+/* The primary's 11-step scale: thin bars like the template's speed chart. */
+.pd-scale {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+
+.pd-scale li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.pd-swatch {
+  width: 100%;
+  height: 28px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--pd-hairline);
+}
+
+.pd-step {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+/* Step cards along the bottom; the running one lifts and turns opaque, as "SNP scanning" does. */
+.pd-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.pd-step-card {
+  display: block;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--pd-glass);
+  box-shadow:
+    inset 0 1px 0 var(--pd-edge),
+    inset 0 0 0 1px var(--pd-hairline);
+  transition:
+    transform var(--dur-slow, 400ms) var(--ease-out-expo, ease-out),
+    opacity var(--dur-slow, 400ms) var(--ease-out-expo, ease-out),
+    box-shadow var(--dur-slow, 400ms) var(--ease-out-expo, ease-out);
+}
+
+.pd-running,
+.pd-lift {
+  background: var(--pd-glass-strong);
+  transform: translateY(-8px);
+  box-shadow:
+    inset 0 0 0 1px var(--pd-hairline),
+    0 24px 40px -22px var(--pd-shadow);
+}
+
+.pd-pending {
+  opacity: 0.72;
+}
+
+.pd-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.pd-state-done {
+  color: var(--pd-good);
+  background: var(--pd-good-bg);
+}
+
+.pd-state-running {
+  color: var(--pd-run);
+  background: var(--pd-run-bg);
+}
+
+.pd-state-pending {
+  color: var(--text-secondary);
+  background: var(--pd-wait-bg);
+}
+
+/* Motion: the shape breathes, the running step spins. Transform and opacity only. */
+@keyframes pd-breathe {
+  50% {
+    transform: translateY(-6px) scale(1.03);
+  }
+}
+
+@keyframes pd-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.pd-breath {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pd-breathe 7s ease-in-out infinite;
+}
+
+.pd-spin {
+  animation: pd-turn 1.2s linear infinite;
+}
+
+/* The visitor paused the page (MotionToggle, WCAG 2.2.2). */
+:root[data-motion-paused] .pd-breath,
+:root[data-motion-paused] .pd-spin {
+  animation-play-state: paused;
+}
+
+@media (max-width: 767px) {
+  .pd-frame {
+    padding: 8px;
+    border-radius: 26px;
+  }
+  .pd-main {
+    padding: 16px 14px;
+    border-radius: 20px;
+  }
+  .pd-metrics {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@keyframes pd-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Reduced motion (Windows animations off on the owner's PC): the sequence of steps still advances; the shape
+   stops breathing and the spinner pulses instead of turning. */
+@media (prefers-reduced-motion: reduce) {
+  .pd-breath {
+    animation: none;
+  }
+  .pd-spin {
+    animation: pd-pulse 1.2s ease-in-out infinite;
+  }
+  .pd-step-card {
+    transition-property: opacity, background-color;
+  }
+  .pd-button {
+    transition: none;
+  }
+  .pd-button:hover,
+  .pd-button:active {
+    transform: none;
+  }
+}
