@@ -322,7 +322,7 @@ Réponse à `docs/team/redesign/studio/01-fonctionnalites-ngono.md` §7. Plan du
 - **Import dans le studio** : pas de remplacement du logo. Le designer importe, depuis le studio, des éléments liés à la marque (variantes du logo, palettes, fichiers d'orientation). Le studio détecte la nature de chaque fichier et demande confirmation en cas de doute ; ces fichiers guident la génération.
 
 ## Photos, présélection et droits (propriétaire, 2026-12-02)
-- **Unsplash retiré de l'application** : il n'aide pas les mockups (pas de zone de pose ni de perspective connues) ; Pexels reste pour les pages d'ambiance de la charte. Clé Pexels pas encore fournie.
+- **Unsplash et Pexels retirés de l'application** (routes `/photos`, service, CSP) : ils n'aident pas les mockups (pas de zone de pose ni de perspective connues) et aucune interface ne les utilisait. Les ADR-036 et 043 qui les permettaient sont caducs sur ce point ; le code reste dans l'historique git (`235eaf3`).
 - **Présélection GDG Fest : 2026-12-12.**
 - **Push autorisé** pour l'équipe (jamais en force). Résidus de worktrees supprimés le 2026-12-02.
 - **Essais réels (P-003)** : faits par le propriétaire une fois la version stabilisée.
