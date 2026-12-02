@@ -326,3 +326,6 @@ Réponse à `docs/team/redesign/studio/01-fonctionnalites-ngono.md` §7. Plan du
 - **Présélection GDG Fest : 2026-12-12.**
 - **Push autorisé** pour l'équipe (jamais en force). Résidus de worktrees supprimés le 2026-12-02.
 - **Essais réels (P-003)** : faits par le propriétaire une fois la version stabilisée.
+- **Accueil, thème jour (2026-12-02)** : en jour, **toutes** les sections sont claires (même disposition, couleurs inversées) ; en nuit, toutes sombres. Remplace la règle « mode natif de chaque image » de `home-v3/PLAN.md` §3.
+- **Accueil, Livrables** : le concept (copie de `20.jpg`) n'est pas compris ; à refaire pour montrer les vrais fichiers reçus et leur usage.
+- **Accueil, mouvement** : le propriétaire voit peu d'animation (Windows en mouvement réduit) ; chaque section doit garder un mouvement visible en mouvement réduit.
