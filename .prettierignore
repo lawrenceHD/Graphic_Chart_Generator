@@ -12,6 +12,7 @@ docs/
 .agent/
 .gemini/
 .impeccable/
+.kuro/
 .github/agents/
 .github/hooks/
 .github/skills/
