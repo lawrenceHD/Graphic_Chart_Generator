@@ -13,16 +13,19 @@ export function parseTrustedProxyHops(value: unknown): number {
 /** Header Better Auth reads its client address from; set by trustClientIp only, never by the client. */
 export const CLIENT_IP_HEADER = 'x-charta-client-ip';
 
-/** Replaces any client-written address header by the one resolved with the trusted hops (or removes it). */
+/**
+ * Replaces any client-written address header by the one resolved with the trusted hops (or removes it). The
+ * request is edited in place: re-wrapping it with new Request(request) throws on a NextRequest in the Next server,
+ * whose global Request is another realisation than the base of the request it hands to routes.
+ */
 export function trustClientIp(
   handler: (request: Request) => Promise<Response>,
   hops: number,
 ): (request: Request) => Promise<Response> {
   return (request) => {
-    const headers = new Headers(request.headers);
-    headers.delete(CLIENT_IP_HEADER);
+    request.headers.delete(CLIENT_IP_HEADER);
     const ip = clientIp(request, hops);
-    if (ip !== null) headers.set(CLIENT_IP_HEADER, ip);
-    return handler(new Request(request, { headers }));
+    if (ip !== null) request.headers.set(CLIENT_IP_HEADER, ip);
+    return handler(request);
   };
 }
