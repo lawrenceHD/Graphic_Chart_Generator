@@ -1,0 +1,194 @@
+{
+  "homeV4": {
+    "hero": {
+      "title": "La charte, hors du temps de production.",
+      "subtitle": "Logo et brief en entrée. Palette, contrastes WCAG mesurés, kit logo, mockups, PDF A4 et jetons en sortie. Le logo n’est jamais redessiné.",
+      "dropLabel": "Déposez votre logo ici",
+      "dropHint": "SVG, PNG, JPEG ou WebP",
+      "cta": "Déposer un logo",
+      "note": "Essai sans compte",
+      "founderLink": "Vous n’êtes pas designer ?"
+    },
+    "problem": {
+      "title": "Ce qui prend des jours",
+      "lead": "Le jugement, c’est votre métier. Le reste, c’est de la production.",
+      "items": {
+        "palette": {
+          "title": "Palette",
+          "text": "Extraire, nuancer, nommer chaque couleur."
+        },
+        "contrast": {
+          "title": "Contrastes",
+          "text": "Tester chaque paire de couleurs, une par une."
+        },
+        "variants": {
+          "title": "Déclinaisons",
+          "text": "Noir, blanc, négatif, fichiers à la bonne taille."
+        },
+        "mockups": {
+          "title": "Mockups",
+          "text": "Poser le logo sur chaque support."
+        },
+        "layout": {
+          "title": "Mise en page",
+          "text": "Monter le document, page après page."
+        },
+        "handoff": {
+          "title": "Transmission",
+          "text": "Préparer les fichiers et les jetons pour le client."
+        }
+      },
+      "closing": "Charta calcule cette partie. Vous gardez le reste."
+    },
+    "demo": {
+      "title": "Du logo à la charte",
+      "lead": "Un exemple, étape par étape.",
+      "example": "Marque d’exemple, sans affiliation.",
+      "steps": {
+        "logo": {
+          "label": "Logo",
+          "title": "Votre logo, tel quel",
+          "text": "Il est lu, jamais redessiné."
+        },
+        "colors": {
+          "label": "Couleurs",
+          "title": "Couleurs mesurées",
+          "text": "Extraites du logo, déclinées en échelle de teintes."
+        },
+        "contrast": {
+          "label": "Contrastes",
+          "title": "Contrastes calculés",
+          "text": "Chaque paire reçoit son ratio WCAG."
+        },
+        "type": {
+          "label": "Typographie",
+          "title": "Un couple typographique",
+          "text": "Proposé, justifié, modifiable."
+        },
+        "pages": {
+          "label": "Pages",
+          "title": "Les pages se composent",
+          "text": "Le document apparaît, page par page."
+        }
+      },
+      "progress": "Étape {current} sur {total}"
+    },
+    "deliverables": {
+      "title": "Ce que vous recevez, et ce que vous en faites",
+      "lead": "Des pages à relire. Des fichiers à brancher.",
+      "items": {
+        "pages": {
+          "title": "La charte en pages",
+          "text": "Format A4, paysage ou portrait.",
+          "use": "Relisez, retouchez page par page, envoyez."
+        },
+        "pdf": {
+          "title": "Export PDF",
+          "text": "Par l’impression du navigateur.",
+          "use": "Choisissez « Enregistrer au format PDF »."
+        },
+        "mockups": {
+          "title": "Mockups",
+          "text": "Votre logo posé sur des scènes.",
+          "use": "Exportés en image PNG, un par un."
+        },
+        "kit": {
+          "title": "Kit logo",
+          "text": "Déclinaisons en SVG et PNG, dans un ZIP.",
+          "use": "À remettre au client, prêt à l’emploi."
+        },
+        "css": {
+          "title": "Jetons CSS",
+          "text": "Couleurs et valeurs en variables CSS.",
+          "use": "À coller dans le projet web."
+        },
+        "tailwind": {
+          "title": "Thème Tailwind",
+          "text": "Le même système, côté Tailwind.",
+          "use": "À importer dans la feuille de style."
+        },
+        "dtcg": {
+          "title": "Jetons DTCG",
+          "text": "Un fichier JSON au format standard.",
+          "use": "Pour les outils de design qui lisent ce format."
+        }
+      },
+      "copilot": {
+        "title": "Copilote",
+        "text": "Demandez une retouche en langage naturel.",
+        "note": "Réservé aux comptes."
+      }
+    },
+    "pricing": {
+      "title": "Tarifs",
+      "lead": "Commencez gratuitement. Pas de carte demandée aujourd’hui.",
+      "soonBadge": "Bientôt",
+      "free": {
+        "name": "Gratuit",
+        "price": "0 €",
+        "projects": "{count, plural, one {# projet} other {# projets}}",
+        "features": {
+          "pdf": "Charte en PDF",
+          "files": "Kit logo et fichiers",
+          "copilot": "Copilote, avec un compte"
+        },
+        "cta": "Déposer un logo"
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "{amount} € par mois",
+        "priceNote": "Prix prévu, à confirmer.",
+        "status": "Pas encore ouvert.",
+        "features": {
+          "projects": "Projets sans limite",
+          "tokens": "Jetons CSS, Tailwind et DTCG",
+          "mockups": "Mockups"
+        }
+      }
+    },
+    "faq": {
+      "title": "Vos questions",
+      "items": {
+        "logo": {
+          "question": "L’IA va-t-elle redessiner mon logo ?",
+          "answer": "Non. Le logo est lu, mesuré, décliné par calcul. Aucun modèle génératif ne le redessine."
+        },
+        "ai": {
+          "question": "Que fait l’IA, alors ?",
+          "answer": "Elle lit votre brief et justifie les choix à partir de mesures : couleurs, contrastes. Le calcul vient d’abord."
+        },
+        "ownership": {
+          "question": "Les fichiers m’appartiennent-ils ?",
+          "answer": "Votre logo reste le vôtre. Les fichiers exportés sont à vous. Les conditions détaillées restent à publier."
+        },
+        "edit": {
+          "question": "Puis-je modifier à la main ?",
+          "answer": "Oui. Chaque page se retouche dans le studio, à la main. Le copilote, réservé aux comptes, le fait aussi en langage naturel. Chaque changement s’annule."
+        },
+        "formats": {
+          "question": "Quels formats de logo acceptez-vous ?",
+          "answer": "SVG, PNG, JPEG et WebP. Les fichiers EPS, AI et PDF ne sont pas pris en charge pour l’instant."
+        },
+        "export": {
+          "question": "Quels fichiers puis-je récupérer ?",
+          "answer": "Le PDF par impression du navigateur, un kit logo en ZIP, les mockups en PNG, et les jetons en CSS, Tailwind et JSON DTCG."
+        },
+        "account": {
+          "question": "Faut-il un compte pour essayer ?",
+          "answer": "Non. L’essai se fait sans compte. Le copilote, lui, demande un compte."
+        }
+      }
+    },
+    "final": {
+      "title": "À votre logo.",
+      "text": "Déposez-le. La charte se compose sous vos yeux.",
+      "cta": "Déposer un logo",
+      "note": "Essai sans compte",
+      "founderLink": "Vous n’êtes pas designer ?"
+    },
+    "footer": {
+      "tagline": "Charta. Une charte calculée, un logo intact.",
+      "examples": "Marques d’exemple : {brands}. Aucune affiliation, aucun client."
+    }
+  }
+}

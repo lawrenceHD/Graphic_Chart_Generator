@@ -101,6 +101,6 @@ Le dépôt dispose des agents et compétences suivants (dans `.claude/`, provena
 
 ---
 
-## 6. Règles de travail permanentes (propriétaire, 2026-11-09)
+## 6. Règles de travail permanentes (propriétaire, 2026-11-09, révisées le 2026-12-23)
 
-Lire `docs/team/WORK-RULES.md` et `docs/team/RESUME.md` avant d'agir : **jamais sans skills (outil Skill), jamais sans agents, jamais sans concertation des rôles concernés**, trace des sous-agents vérifiée, `CHANGELOG.md` et `RESUME.md` mis à jour à chaque jalon.
+Lire `docs/team/WORK-RULES.md` et `docs/team/RESUME.md` avant d'agir : **jamais sans skills (outil Skill)** ; le lead travaille seul, un agent seulement pour une relecture indépendante (surtout sécurité) ou à la demande ; un seul lot ouvert à la fois, plan actif : `docs/team/PLAN-2026-12-23.md` ; `CHANGELOG.md` et `RESUME.md` mis à jour à chaque jalon.

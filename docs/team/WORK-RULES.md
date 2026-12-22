@@ -8,7 +8,14 @@
 - Sécurité : `security-review`, `sharp-edges`. IA : `eval-harness`, `prompt-caching-strategy`. Données : `database-migrations`. Textes : `i18n-sync`. Fin de tâche : `verification-loop`, `conventional-commit-review`. QA navigateur : `browser-qa`, `ux-ui-agent-skills:a11y-audit`.
 - Un travail dont la trace ne montre aucun appel de skill est **refusé** et refait.
 
-## 2. Jamais sans agents, jamais sans concertation
+## 2. Agents : seulement quand ils rapportent plus qu'ils ne coûtent (propriétaire, 2026-12-23)
+> Cette règle remplace « jamais sans agents ». Le lead fait le travail lui-même avec les skills. Un agent n'est lancé
+> que pour une relecture indépendante (sécurité en priorité) ou si le propriétaire le demande, et son coût est annoncé.
+> Les points ci-dessous s'appliquent quand un agent est effectivement lancé.
+>
+> **Un seul lot ouvert à la fois.** Un lot est clos quand il est fusionné, `pnpm verify` vert, poussé, et
+> `git worktree list` ne rend qu'une ligne. `docs/team/PLAN-2026-12-23.md` est le seul plan actif.
+
 - Toute tâche est confiée à l'agent dont le rôle la couvre (`docs/team/ROSTER.md` et `.claude/agents/`) : `design-director`, `marketing-strategist`, `seo-specialist`, `uiux-lead`, `code-reviewer`, `typescript-reviewer`, `security-reviewer`, `silent-failure-hunter`, `ux-ui-agent-skills:design-critic`, `impeccable-*`, plus les rôles R1 à R11.
 - **Concertation avant d'agir** : pour toute décision qui touche plusieurs rôles (page, schéma, parcours, sécurité, copy), consulter par écrit les rôles concernés (brief dans `docs/team/…` ou message) et trancher en notant la décision dans `RESUME.md` ou un ADR. Une page publique passe par design-director, marketing-strategist, seo-specialist et uiux-lead **avant** le code.
 - **Revue avant clôture** : `typescript-reviewer` et `code-reviewer` sur tout diff ; `security-reviewer` si entrée utilisateur, auth, upload, API ; `silent-failure-hunter` si gestion d'erreurs ; `design-critic` sur toute interface rendue.

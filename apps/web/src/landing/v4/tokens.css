@@ -1,0 +1,191 @@
+/*
+ * Accueil v4 : jetons de la page. Direction écrite : docs/team/landing/v4-direction.md.
+ *
+ * Principe : la page est une charte appliquée. Papier, encre, un seul repère (la couleur de cote du designer).
+ * La couleur vive n'appartient qu'aux marques d'exemple : elle arrive par --brand
+ * (BrandScope) et ne sort jamais des planches, des échantillons et du sélecteur de marque.
+ *
+ * Thème : aucun mécanisme nouveau. Chaque couleur est light-dark(jour, nuit), résolu par le color-scheme que
+ * styles/tokens.css pose sur :root (système par défaut, <html data-theme> pour forcer). Pas de .theme-night
+ * sur une section : en jour tout est clair, en nuit tout est sombre. Le rythme vient des surfaces
+ * (base, creuse, relevée) et des filets, jamais d'un bloc inversé.
+ * Seules des valeurs oklch() opaques dans light-dark(), comme styles/tokens.css, pour que le test de contraste
+ * puisse les lire.
+ */
+
+.home-v4 {
+  /* ---------- Surfaces (rythme de la page) ---------- */
+  /* base : le papier du studio, identique au fond du vrai studio (--bg-canvas). */
+  --v4-surface-base: var(--bg-canvas);
+  /* creuse : un cran sous le papier, pour la démonstration et les livrables (le plateau). */
+  --v4-surface-sunk: light-dark(oklch(0.935 0.011 85), oklch(0.13 0.008 60));
+  /* relevée : cartes, tarifs, fenêtre du studio. */
+  --v4-surface-raised: var(--bg-surface);
+  /* Page imprimée : reste claire dans les deux thèmes, c'est un objet (une planche A4), pas une surface de la page. */
+  --v4-sheet: oklch(0.985 0.004 85);
+  --v4-sheet-ink: oklch(0.2 0.01 60);
+
+  /* ---------- Encre et filets ---------- */
+  --v4-ink: var(--text-primary);
+  --v4-ink-2: var(--text-secondary);
+  --v4-ink-3: var(--text-muted);
+  --v4-rule: var(--border-subtle); /* séparateur décoratif uniquement */
+  --v4-rule-strong: var(--border-strong); /* contour d'un contrôle : 3:1 minimum */
+  /* Points du plateau (grille pointillée du studio). Décoratif. */
+  --v4-dot: light-dark(oklch(0.8 0.01 85), oklch(0.3 0.01 60));
+
+  /* ---------- Le repère : seul accent de la page ---------- */
+  /* Bleu de calque : cotes, guides, mesures, étape active. Jamais un fond de bouton. */
+  --v4-mark: light-dark(oklch(0.47 0.14 240), oklch(0.8 0.11 220)); /* texte et traits */
+  --v4-mark-soft: light-dark(oklch(0.93 0.03 230), oklch(0.27 0.05 235)); /* aplat sous un repère */
+  --v4-on-mark-soft: light-dark(oklch(0.3 0.09 245), oklch(0.92 0.04 215)); /* texte sur l'aplat */
+
+  /* ---------- Actions ---------- */
+  --v4-cta-bg: var(
+    --accent
+  ); /* l'encre : le bouton principal est noir sur papier, blanc sur nuit */
+  --v4-cta-ink: var(--accent-contrast);
+  --v4-cta-hover: light-dark(oklch(0.32 0.01 60), oklch(0.88 0.012 85));
+  --v4-cta-secondary-border: var(--border-strong);
+  --v4-focus: var(--focus-ring);
+
+  /* ---------- Marque d'exemple (specimen seulement) ---------- */
+  /* Alimentés par BrandScope : --brand, --on-brand, --brand-ink-day, --brand-ink-night. */
+  --v4-brand: var(--brand, oklch(0.62 0.2 18));
+  --v4-on-brand: var(--on-brand, oklch(1 0 0));
+  --v4-brand-ink: light-dark(
+    var(--brand-ink-day, oklch(0.2 0.01 60)),
+    var(--brand-ink-night, oklch(0.96 0.008 85))
+  );
+
+  /* ---------- Typographie (polices déjà dans apps/web/package.json) ---------- */
+  --v4-font-display: var(--font-display); /* Bricolage Grotesque : titres, chiffres de tarif */
+  --v4-font-body: var(--font-sans); /* Geist : corps, interface */
+  --v4-font-accent: var(
+    --font-accent
+  ); /* Fraunces, romain (l'italique n'est pas importé) : UN mot par titre, jamais du corps */
+  --v4-font-mono: var(
+    --font-mono
+  ); /* Geist Mono : valeurs mesurées (hex, ratios, noms de fichiers) */
+
+  --v4-fs-display: clamp(
+    2.75rem,
+    1.6rem + 5.6vw,
+    6rem
+  ); /* h1 : 44 px à 390, 96 px au-delà de 1100 */
+  --v4-fs-title: clamp(2rem, 1.3rem + 3.2vw, 3.75rem); /* h2 */
+  --v4-fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --v4-fs-body: 1rem;
+  --v4-fs-small: 0.875rem;
+  --v4-fs-mono: 0.8125rem;
+  --v4-lh-display: 0.98;
+  --v4-lh-title: 1.04;
+  --v4-lh-body: 1.55;
+  --v4-track-display: -0.035em;
+  --v4-track-title: -0.028em;
+  --v4-track-mono: 0.02em;
+  --v4-measure: 62ch; /* corps */
+  --v4-measure-title: 18ch; /* titres : 18 à 24 caractères par ligne */
+
+  /* ---------- Espace, grille, formes ---------- */
+  --v4-max: 1240px;
+  --v4-gutter: clamp(16px, 4vw, 48px);
+  --v4-section-y: clamp(72px, 11vw, 160px);
+  --v4-gap: clamp(16px, 2.4vw, 32px);
+  --v4-r-sheet: 4px; /* une page imprimée a des angles quasi droits */
+  --v4-r-card: 20px;
+  --v4-r-pill: 999px;
+  /* Une planche de charte est toujours en A4 paysage (décision propriétaire). */
+  --v4-sheet-ratio: 297 / 210;
+  /* Une seule élévation pour tout ce qui se pose sur le papier ; le reste est plat. */
+  --v4-lift: light-dark(0 1px 0 oklch(0.2 0.01 60 / 0.06), 0 1px 0 oklch(1 0 0 / 0.05));
+  --v4-lift-sheet: light-dark(0 1px 2px oklch(0.2 0.01 60 / 0.1), 0 1px 2px oklch(0 0 0 / 0.5));
+
+  /* Démonstration épinglée : rail = nombre d'étapes x hauteur par étape. Hauteurs en CSS, jamais en JS (CLS). */
+  --v4-pin-steps: 5;
+  --v4-pin-per-step: 70svh;
+  --v4-pin-rail: calc(var(--v4-pin-steps) * var(--v4-pin-per-step));
+  --v4-pin-top: 72px; /* sous la navigation */
+
+  /* ---------- Mouvement : durées ---------- */
+  /* Échelle ADR-039 reprise (--dur-*), plus trois paliers propres à la page. */
+  --v4-dur-tick: 120ms; /* changement d'état : couleur, bordure, coche */
+  --v4-dur-fade: var(--dur-base); /* 240 : fondu, apparition d'un libellé */
+  --v4-dur-rise: 640ms; /* une pièce se pose (translate + opacity) */
+  --v4-dur-compose: 900ms; /* une planche se compose, l'éventail s'ouvre */
+  --v4-dur-signature: 1400ms; /* la pose finale de la démonstration */
+  --v4-stagger: var(--stagger); /* 60 : cascade */
+  --v4-stagger-max: 8; /* au plus 8 éléments en cascade */
+  --v4-exit-ratio: 0.6; /* une sortie dure 0,6 fois son entrée */
+
+  /* ---------- Mouvement : courbes ---------- */
+  --v4-ease-out: var(--ease-out-expo); /* arrivées */
+  --v4-ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* une pièce se pose, sans rebond */
+  --v4-ease-inout: var(--ease-in-out); /* trait qui se dessine, aller-retour */
+  --v4-ease-scroll: linear; /* tout ce qui est lié à la progression du défilement */
+
+  /* ---------- Mouvement : amplitudes (mises à zéro en mouvement réduit) ---------- */
+  --v4-travel-s: 12px;
+  --v4-travel-m: 28px;
+  --v4-travel-l: 64px;
+  --v4-tilt-fan: 7deg; /* écart d'angle entre deux planches de l'éventail */
+  --v4-tilt-pointer: 4deg; /* suivi du pointeur, pointeur fin seulement */
+  --v4-scale-from: 0.96;
+  --v4-dur-still: 360ms; /* fondu visible quand le mouvement est réduit (voir plus bas) */
+
+  background: var(--v4-surface-base);
+  color: var(--v4-ink);
+  font-family: var(--v4-font-body);
+  font-size: var(--v4-fs-body);
+  line-height: var(--v4-lh-body);
+  /* Aucune section ne définit son propre thème : elles lisent toutes ces variables. */
+  --v4-pad-x: max(var(--v4-gutter), env(safe-area-inset-left));
+}
+
+/*
+ * Mouvement réduit (décision propriétaire du 2026-12-02 : le Windows du propriétaire est en mouvement réduit,
+ * chaque section garde un mouvement visible). On retire : grands déplacements, parallaxe, rotations, zooms.
+ * On garde : fondus, opacité, couleur, séquences d'étapes (un état remplace l'autre, par fondu).
+ */
+@media (prefers-reduced-motion: reduce) {
+  .home-v4 {
+    --v4-travel-s: 0px;
+    --v4-travel-m: 0px;
+    --v4-travel-l: 0px;
+    --v4-tilt-fan: 0deg;
+    --v4-tilt-pointer: 0deg;
+    --v4-scale-from: 1;
+    --v4-dur-fade: var(--v4-dur-still);
+    --v4-dur-rise: var(--v4-dur-still);
+    --v4-dur-compose: var(--v4-dur-still);
+    --v4-dur-signature: var(--v4-dur-still);
+  }
+
+  /*
+   * globals.css met toutes les transitions et animations à 0 ms !important sous mouvement réduit. Un élément
+   * qui porte data-v4-soft redonne une durée à ses seules propriétés douces (opacité, couleur, fond, filet).
+   * Spécificité plus haute que `*`, même !important : celle-ci gagne. Ne jamais l'appliquer à transform.
+   */
+  .home-v4 [data-v4-soft],
+  .home-v4 [data-v4-soft]::before,
+  .home-v4 [data-v4-soft]::after {
+    transition-property: opacity, color, background-color, border-color, fill, stroke !important;
+    transition-duration: var(--v4-dur-still) !important;
+    transition-timing-function: var(--v4-ease-inout) !important;
+  }
+
+  /* Image-clé en opacité seule (keyframes qui ne touchent ni transform ni filter). */
+  .home-v4 [data-v4-soft-anim],
+  .home-v4 [data-v4-soft-anim]::before,
+  .home-v4 [data-v4-soft-anim]::after {
+    animation-duration: var(--v4-dur-still) !important;
+    animation-timing-function: var(--v4-ease-inout) !important;
+  }
+}
+
+/* Transparence réduite : la page n'utilise aucun verre ; si un composant en réintroduit, il retombe sur la surface. */
+@media (prefers-reduced-transparency: reduce) {
+  .home-v4 {
+    --v4-lift: none;
+  }
+}

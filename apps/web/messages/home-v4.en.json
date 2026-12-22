@@ -1,0 +1,194 @@
+{
+  "homeV4": {
+    "hero": {
+      "title": "The guideline, off your production time.",
+      "subtitle": "Logo and brief in. Palette, measured WCAG contrast, logo kit, mockups, A4 PDF and tokens out. The logo is never redrawn.",
+      "dropLabel": "Drop your logo here",
+      "dropHint": "SVG, PNG, JPEG or WebP",
+      "cta": "Drop a logo",
+      "note": "Try it without an account",
+      "founderLink": "Not a designer?"
+    },
+    "problem": {
+      "title": "What takes days",
+      "lead": "Judgement is your craft. The rest is production.",
+      "items": {
+        "palette": {
+          "title": "Palette",
+          "text": "Extract, shade and name every colour."
+        },
+        "contrast": {
+          "title": "Contrast",
+          "text": "Test every colour pair, one by one."
+        },
+        "variants": {
+          "title": "Variants",
+          "text": "Black, white, reversed, files at the right size."
+        },
+        "mockups": {
+          "title": "Mockups",
+          "text": "Place the logo on every surface."
+        },
+        "layout": {
+          "title": "Layout",
+          "text": "Build the document, page after page."
+        },
+        "handoff": {
+          "title": "Handoff",
+          "text": "Prepare files and tokens for the client."
+        }
+      },
+      "closing": "Charta computes this part. You keep the rest."
+    },
+    "demo": {
+      "title": "From logo to guideline",
+      "lead": "One example, step by step.",
+      "example": "Example brand, no affiliation.",
+      "steps": {
+        "logo": {
+          "label": "Logo",
+          "title": "Your logo, as it is",
+          "text": "It is read, never redrawn."
+        },
+        "colors": {
+          "label": "Colours",
+          "title": "Measured colours",
+          "text": "Taken from the logo, built out into a tint scale."
+        },
+        "contrast": {
+          "label": "Contrast",
+          "title": "Computed contrast",
+          "text": "Every pair gets its WCAG ratio."
+        },
+        "type": {
+          "label": "Typography",
+          "title": "A type pairing",
+          "text": "Suggested, justified, editable."
+        },
+        "pages": {
+          "label": "Pages",
+          "title": "The pages come together",
+          "text": "The document appears, page by page."
+        }
+      },
+      "progress": "Step {current} of {total}"
+    },
+    "deliverables": {
+      "title": "What you get, and what you do with it",
+      "lead": "Pages to review. Files to plug in.",
+      "items": {
+        "pages": {
+          "title": "The guideline in pages",
+          "text": "A4 format, landscape or portrait.",
+          "use": "Review, tweak page by page, send."
+        },
+        "pdf": {
+          "title": "PDF export",
+          "text": "Through your browser’s print.",
+          "use": "Choose “Save as PDF”."
+        },
+        "mockups": {
+          "title": "Mockups",
+          "text": "Your logo placed in scenes.",
+          "use": "Exported as PNG images, one by one."
+        },
+        "kit": {
+          "title": "Logo kit",
+          "text": "SVG and PNG variants, in a ZIP.",
+          "use": "Hand it to the client, ready to use."
+        },
+        "css": {
+          "title": "CSS tokens",
+          "text": "Colours and values as CSS variables.",
+          "use": "Paste into the web project."
+        },
+        "tailwind": {
+          "title": "Tailwind theme",
+          "text": "The same system, on the Tailwind side.",
+          "use": "Import into the stylesheet."
+        },
+        "dtcg": {
+          "title": "DTCG tokens",
+          "text": "A JSON file in the standard format.",
+          "use": "For design tools that read this format."
+        }
+      },
+      "copilot": {
+        "title": "Copilot",
+        "text": "Ask for a change in plain language.",
+        "note": "Accounts only."
+      }
+    },
+    "pricing": {
+      "title": "Pricing",
+      "lead": "Start free. No card asked today.",
+      "soonBadge": "Soon",
+      "free": {
+        "name": "Free",
+        "price": "€0",
+        "projects": "{count, plural, one {# project} other {# projects}}",
+        "features": {
+          "pdf": "Guideline as PDF",
+          "files": "Logo kit and files",
+          "copilot": "Copilot, with an account"
+        },
+        "cta": "Drop a logo"
+      },
+      "pro": {
+        "name": "Pro",
+        "price": "€{amount} per month",
+        "priceNote": "Planned price, to be confirmed.",
+        "status": "Not open yet.",
+        "features": {
+          "projects": "Unlimited projects",
+          "tokens": "CSS, Tailwind and DTCG tokens",
+          "mockups": "Mockups"
+        }
+      }
+    },
+    "faq": {
+      "title": "Your questions",
+      "items": {
+        "logo": {
+          "question": "Will the AI redraw my logo?",
+          "answer": "No. The logo is read, measured and varied by calculation. No generative model redraws it."
+        },
+        "ai": {
+          "question": "So what does the AI do?",
+          "answer": "It reads your brief and justifies choices from measurements: colours, contrast. Calculation comes first."
+        },
+        "ownership": {
+          "question": "Do the files belong to me?",
+          "answer": "Your logo stays yours. The exported files are yours. Detailed terms are still to be published."
+        },
+        "edit": {
+          "question": "Can I edit by hand?",
+          "answer": "Yes. Every page can be tweaked by hand in the studio. The copilot, for accounts only, does it in plain language too. Every change can be undone."
+        },
+        "formats": {
+          "question": "Which logo formats do you accept?",
+          "answer": "SVG, PNG, JPEG and WebP. EPS, AI and PDF files are not supported for now."
+        },
+        "export": {
+          "question": "Which files can I take away?",
+          "answer": "The PDF through browser print, a logo kit as a ZIP, mockups as PNG, and tokens as CSS, Tailwind and DTCG JSON."
+        },
+        "account": {
+          "question": "Do I need an account to try it?",
+          "answer": "No. The trial needs no account. The copilot does."
+        }
+      }
+    },
+    "final": {
+      "title": "Over to your logo.",
+      "text": "Drop it. The guideline comes together before your eyes.",
+      "cta": "Drop a logo",
+      "note": "Try it without an account",
+      "founderLink": "Not a designer?"
+    },
+    "footer": {
+      "tagline": "Charta. A computed guideline, an intact logo.",
+      "examples": "Example brands: {brands}. No affiliation, no clients."
+    }
+  }
+}
