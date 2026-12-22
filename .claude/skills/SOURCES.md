@@ -13,8 +13,12 @@ version `2.2.3`, commit `76aaa77df6adc5b889e689007bf99b9a4f74af34` (2026-10-15).
 | `brand-discovery` | Référence métier pour concevoir le brief guidé (archétypes, ton, positionnement) ; pas un outil de code. |
 
 Copies antérieures, également issues d'ECC sans modification : `browser-qa`, `conventional-commit-review`,
-`database-migrations`, `frontend-a11y`, `prompt-caching-strategy`, `react-patterns`, `security-review`,
-`verification-loop`.
+`database-migrations`, `frontend-a11y`, `prompt-caching-strategy`, `react-patterns`, `verification-loop`.
+
+`security-review` (2026-12-02) : github/awesome-copilot (MIT), remplace la copie d'ECC.
+
+Les autres skills présents dans ce dossier sur la machine du propriétaire sont ignorés par Git (`.gitignore`) :
+ils ne sont pas redistribués.
 
 Retirés le 2026-10-17 (contradictoires avec `AGENTS.md` ou hors sujet) : `fal-ai-media`, `postgres-patterns`,
 `token-budget-advisor`, `prompt-optimizer`, `strategic-compact`, `tdd-workflow`.

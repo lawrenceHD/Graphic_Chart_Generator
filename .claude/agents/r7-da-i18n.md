@@ -1,7 +1,7 @@
 ---
 name: r7-da-i18n
 description: R7 Direction artistique, design system, i18n, marques d'exemple. Utiliser pour toute tâche de ce rôle ; l'ordre de mission ci-dessous est le prompt d'origine du 2026-11-07, à compléter par la tâche du jour.
-tools: Read, Write, Edit, Bash, Glob, Grep
+tools: Read, Write, Edit, Bash, Glob, Grep, Skill
 ---
 > Définition régénérée le 2026-11-09 depuis le prompt d'origine (session a179b478). Les skills et agents cités dans ce texte sont à invoquer réellement (docs/team/WORK-RULES.md).
 

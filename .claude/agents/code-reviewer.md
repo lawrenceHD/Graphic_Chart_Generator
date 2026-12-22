@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Expert code review specialist for quality, security, and maintainability. Use at the end of a ticket, before the report, or when the user asks for a code review.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, Skill
 model: sonnet
 ---
 
