@@ -5,7 +5,7 @@
  * tests: the card's veil composited over white).
  */
 .frost {
-  --frost-face: 'Montserrat Variable', var(--font-display);
+  --frost-face: var(--font-display);
   --frost-veil: oklch(0.17 0 0 / 0.78);
   --frost-edge: oklch(1 0 0 / 0.1);
   --frost-edge-strong: oklch(1 0 0 / 0.2);

@@ -8,9 +8,10 @@ import { DURATION, EASE, seconds } from '../../../ui/motion-tokens';
 import { demoFor } from '../../demo';
 import { useBrand } from '../../home/brand-context';
 import { useMotionMode } from '../../home/motion/mode';
-import { CharterSheet, pickPages } from './charter-sheet';
-import { FAN_SLOTS, slotOrder } from './fan-geometry';
+import { CharterSheet, charterPages } from './charter-sheet';
+import { FAN_SLOTS } from './fan-geometry';
 import { fanTints, tintAt } from './fan-tints';
+import { PaintedSheet, type PaintedKind } from './painted-sheet';
 import './fan-hero.css';
 
 // Accueil v3, section 1, source 18.jpg (docs/team/redesign/home-v3/PLAN.md): a small mark and the name,
@@ -18,6 +19,9 @@ import './fan-hero.css';
 // centre and cut by the bottom of the section. Each card is a real page of the example's guideline, in A4
 // landscape edge to edge (the owner's rule for every guideline page on the home); the brand's colours show
 // under a page while it turns over.
+// The centre card is the cover; the six around it are pages printed in full colour (painted-sheet.tsx), as the
+// image's saturated cards: chapter dividers on the brand's flats, a page of the logo reversed, a page of the
+// mark as a pattern. Each one's ground is a value of fan-tints.ts.
 // Motion: the fan deploys from under the centre card, the cards float slightly, and turn over when the example
 // brand changes. Reduced motion: the cards appear one after the other by opacity and cross-fade on a brand
 // change; no travel, no float, no turn.
@@ -29,6 +33,16 @@ type SlotStyle = CSSProperties & {
   readonly '--i': string;
   readonly '--z': string;
   readonly '--ground': string;
+};
+
+/** What each side card is printed as, by place from the centre: no card is a pale page of text. */
+const PAINTED: Readonly<Record<number, PaintedKind>> = {
+  [-3]: 'divider',
+  [-2]: 'divider',
+  [-1]: 'divider',
+  1: 'divider',
+  2: 'negative',
+  3: 'motif',
 };
 
 const slotStyle = (x: number, y: number, w: number, k: number, ground: string): SlotStyle => ({
@@ -68,10 +82,12 @@ export function FanHero() {
   // The brand shown at first paint: its cards appear with the fan; a later brand turns the cards over.
   const [first] = useState(example.id);
   const changed = first !== example.id;
-  const pages = pickPages(example.id, FAN_SLOTS.length);
-  const order = slotOrder(pages.length);
   const { view } = demoFor(example.id);
-  const tints = fanTints({ ...view.colors, extra: view.extra });
+  const pages = charterPages(example.id);
+  const cover = pages.find((page) => page.type === 'cover');
+  // The chapters the dividers open: the titles of the guideline's own pages after the cover.
+  const titles = pages.filter((page) => page.type !== 'cover').map((page) => page.title);
+  const tints = fanTints(view.colors);
 
   return (
     <section id="haut" aria-labelledby="fan-hero-title" className="fan-hero">
@@ -95,10 +111,10 @@ export function FanHero() {
       </div>
 
       <div className="fan-hero__fan" role="img" aria-label={t('fan', { brand: example.name })}>
-        {pages.map((page, index) => {
-          const slot = FAN_SLOTS[order[index] ?? 3];
-          if (slot === undefined) return null;
+        {FAN_SLOTS.map((slot) => {
           const ground = tintAt(tints, slot.k) ?? view.colors.primary;
+          const kind = PAINTED[slot.k];
+          const title = titles[Math.abs(slot.k) * 2 - (slot.k < 0 ? 1 : 0)] ?? view.name;
           return (
             <div
               key={slot.k}
@@ -122,7 +138,17 @@ export function FanHero() {
                     }}
                   >
                     <div className="fan-card__page">
-                      <CharterSheet exampleId={example.id} pageId={page.id} format="landscape" />
+                      {kind === undefined ? (
+                        cover === undefined ? null : (
+                          <CharterSheet
+                            exampleId={example.id}
+                            pageId={cover.id}
+                            format="landscape"
+                          />
+                        )
+                      ) : (
+                        <PaintedSheet view={view} kind={kind} ground={ground} title={title} />
+                      )}
                     </div>
                   </motion.div>
                 </div>

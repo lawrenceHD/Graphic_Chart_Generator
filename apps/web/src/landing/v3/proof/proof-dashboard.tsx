@@ -102,7 +102,12 @@ export function ProofDashboard() {
     >
       <div ref={ref} className="pd-frame mx-auto max-w-[72rem]">
         <aside aria-hidden="true" className="pd-rail hidden md:flex">
-          <Monogram name={example.name} fill={data.primary} className="pd-rail-logo" />
+          <Monogram
+            name={example.name}
+            fill={data.primary}
+            logo={view.logo}
+            className="pd-rail-logo"
+          />
           <span className="pd-rail-btn pd-rail-on">
             <LayoutGrid className="size-4" />
           </span>
@@ -123,7 +128,12 @@ export function ProofDashboard() {
         <div className="pd-main">
           <div className="pd-top">
             <div className="flex min-w-0 items-center gap-3">
-              <Monogram name={example.name} fill={data.primary} className="pd-avatar" />
+              <Monogram
+                name={example.name}
+                fill={data.primary}
+                logo={view.logo}
+                className="pd-avatar"
+              />
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-semibold text-ink">
                   {example.name}
@@ -146,10 +156,13 @@ export function ProofDashboard() {
             <div className="pd-left">
               <div className="pd-head">
                 <div>
-                  <p className="m-0 font-mono text-[11px] tracking-[0.14em] text-ink-3 uppercase">
+                  <p className="m-0 text-[11px] font-medium tracking-[0.14em] text-ink-3 uppercase">
                     {t('eyebrow')}
                   </p>
-                  <h2 id="proof-title" className="pd-title m-0 mt-3 font-sans font-medium text-ink">
+                  <h2
+                    id="proof-title"
+                    className="pd-title m-0 mt-3 font-display font-medium text-ink"
+                  >
                     {t('title', { brand: example.name })}
                   </h2>
                   <p className="mt-4 mb-0 max-w-[44ch] text-sm leading-relaxed text-ink-2">
@@ -242,9 +255,7 @@ export function ProofDashboard() {
                             </span>
                           </span>
                         </td>
-                        <td className="font-mono text-[13px] text-ink tabular-nums">
-                          {pair.ratio}
-                        </td>
+                        <td className="text-[13px] text-ink tabular-nums">{pair.ratio}</td>
                         <td>
                           <span className={`pd-level ${pair.pass ? 'pd-pass' : 'pd-fail'}`}>
                             <span aria-hidden="true" className="pd-level-dot" />
@@ -348,24 +359,40 @@ export function ProofDashboard() {
   );
 }
 
-/** The brand's initials on its own primary colour: the avatar is filled by the brand, never an empty disc. */
+/**
+ * The brand's own logo on its primary colour (the one-colour version that contrasts best, from the example's
+ * own files). Only an example with no usable logo file falls back to its initials.
+ */
 function Monogram({
   name,
   fill,
+  logo,
   className,
 }: {
   readonly name: string;
   readonly fill: string;
+  readonly logo: {
+    readonly 'mono-white': string | null;
+    readonly 'mono-black': string | null;
+    readonly color: string;
+  };
   readonly className: string;
 }) {
+  const light = contrastRatio(fill, '#ffffff') >= contrastRatio(fill, '#111111');
+  const ink = light ? '#ffffff' : '#111111';
+  const mark = light ? logo['mono-white'] : logo['mono-black'];
+  if (mark !== null)
+    return (
+      <span aria-hidden="true" className={`${className} pd-mark`} style={{ background: fill }}>
+        <img src={mark} alt="" decoding="async" />
+      </span>
+    );
   const initials = name
     .split(/\s+/u)
     .filter((word) => word !== '')
     .slice(0, 2)
     .map((word) => word.charAt(0).toUpperCase())
     .join('');
-  const ink =
-    contrastRatio(fill, '#ffffff') >= contrastRatio(fill, '#111111') ? '#ffffff' : '#111111';
   return (
     <span aria-hidden="true" className={className} style={{ background: fill, color: ink }}>
       {initials}

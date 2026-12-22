@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MESSAGES, renderIn, stubEnvironment } from '../pipeline/test-env';
@@ -17,6 +19,33 @@ describe('GlassDrop', () => {
     expect(cta.getAttribute('href')).toBe('/start');
     for (const key of ['pricing', 'login', 'signup'] as const)
       expect(screen.getByRole('link', { name: copy[key] })).toBeTruthy();
+  });
+
+  it('writes each link of the drop in visible text, not only in an icon label', () => {
+    stubEnvironment(false);
+    renderIn('fr', <GlassDrop />);
+    const copy = MESSAGES.fr.homeClose.final;
+    for (const key of ['pricing', 'login', 'signup'] as const) {
+      const link = screen.getByRole('link', { name: copy[key] });
+      expect(link.getAttribute('aria-label')).toBeNull();
+      expect(link.textContent).toBe(copy[key]);
+    }
+  });
+
+  it('names every logo format the studio drop accepts (studio/logo-dropzone.tsx)', () => {
+    const source = readFileSync(join(process.cwd(), 'src/studio/logo-dropzone.tsx'), 'utf8');
+    const accept = /const ACCEPT =\s*'([^']+)'/u.exec(source)?.[1] ?? '';
+    const extensions = accept
+      .split(',')
+      .filter((entry) => entry.startsWith('.'))
+      .map((entry) => entry.slice(1).toUpperCase())
+      .filter((extension) => extension !== 'JPG');
+    expect(extensions.length).toBeGreaterThan(3);
+    for (const locale of ['fr', 'en'] as const)
+      for (const extension of extensions)
+        expect(MESSAGES[locale].homeClose.final.formats.toUpperCase(), extension).toContain(
+          extension,
+        );
   });
 
   it('keeps the giant word out of the accessibility tree', () => {

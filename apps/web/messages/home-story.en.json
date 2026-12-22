@@ -58,7 +58,12 @@
         }
       },
       "cta": "Upload my logo",
-      "ctaNote": "Try without an account"
+      "ctaNote": "Try without an account",
+      "fragment": {
+        "color": "Colour",
+        "black": "Black",
+        "white": "White"
+      }
     },
     "proof": {
       "eyebrow": "Proof",

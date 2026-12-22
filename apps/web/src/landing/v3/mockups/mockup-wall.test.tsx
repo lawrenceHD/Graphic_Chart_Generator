@@ -57,10 +57,12 @@ describe('wallGrid', () => {
 });
 
 describe('charterWallSource', () => {
-  const tiles = charterWallSource(examples, WORDS);
+  const [first] = examples;
+  const tiles = charterWallSource(first === undefined ? [] : [first], WORDS);
 
-  it('shows only real photographed mockups, each composition once, no generated scene', () => {
-    expect(tiles).toHaveLength(Math.min(WALL_COMPOSITIONS, PHOTO_SCENES.length * examples.length));
+  it('shows only real photographed mockups, one composition per scene, no generated scene', () => {
+    expect(tiles).toHaveLength(WALL_COMPOSITIONS);
+    expect(WALL_COMPOSITIONS).toBe(PHOTO_SCENES.length);
     expect(new Set(tiles.map((tile) => tile.key)).size).toBe(tiles.length);
     for (const tile of tiles) {
       expect(tile.kind).toBe('scene');
@@ -68,17 +70,16 @@ describe('charterWallSource', () => {
     }
   });
 
-  it('never gives two neighbours the same object nor the same brand', () => {
+  it('never gives two neighbours the same object', () => {
     tiles.forEach((tile, index) => {
       const next = tiles[index + 1];
       if (next === undefined) return;
       expect(next.key.split('-').at(-1)).not.toBe(tile.key.split('-').at(-1));
-      if (examples.length > 1) expect(next.brand).not.toBe(tile.brand);
     });
   });
 
-  it('shows several example brands', () => {
-    expect(new Set(tiles.map((tile) => tile.brand)).size).toBe(Math.min(examples.length, 6));
+  it('shows one brand only: the one it is given', () => {
+    expect(new Set(tiles.map((tile) => tile.brand))).toEqual(new Set([first?.name]));
   });
 });
 
@@ -107,6 +108,29 @@ describe('MockupWall', () => {
     show('fr', source);
     expect(screen.getAllByText('tile A').length).toBeGreaterThan(0);
     expect(screen.getAllByText('tile B').length).toBeGreaterThan(0);
+  });
+
+  it('shows only the active brand on its tiles, and the new one after a pill', () => {
+    const second = examples[1];
+    if (second === undefined) return;
+    show('fr');
+    const brandsOnWall = (): Set<string> =>
+      new Set(
+        [...document.querySelectorAll<HTMLElement>('.wall-scene')].map(
+          (e) => e.dataset['brand'] ?? '',
+        ),
+      );
+    expect(brandsOnWall().size).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: second.name }));
+    expect([...brandsOnWall()]).toEqual([second.id]);
+  });
+
+  it('draws each tile from its pre-rendered image, never the bare logo', () => {
+    show('fr');
+    const shots = document.querySelectorAll<HTMLImageElement>('.wall-scene__shot');
+    expect(shots.length).toBeGreaterThan(0);
+    for (const shot of shots) expect(shot.getAttribute('src')).toMatch(/^\/wall\/.+\.webp$/u);
+    expect(document.querySelector('.wall-scene__logo')).toBeNull();
   });
 
   it('repaints with the brand of a pill', () => {

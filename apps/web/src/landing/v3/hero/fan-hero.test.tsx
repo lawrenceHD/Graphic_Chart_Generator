@@ -96,6 +96,22 @@ describe('FanHero', () => {
     }
   });
 
+  it('keeps the cover in the centre and prints the six cards around it in full colour', () => {
+    const { container } = show('fr');
+    const painted = container.querySelectorAll('[data-painted]');
+    expect(painted).toHaveLength(6);
+    const kinds = [...painted].map((node) => node.getAttribute('data-painted'));
+    expect(kinds.filter((kind) => kind === 'divider')).toHaveLength(4);
+    expect(kinds).toContain('negative');
+    expect(kinds).toContain('motif');
+    const centre = container.querySelector('.fan-card[data-slot="0"]');
+    expect(centre?.querySelector('[data-painted]')).toBeNull();
+    for (const node of painted) {
+      if (node.getAttribute('data-painted') === 'motif') continue;
+      if (node instanceof HTMLElement) expect(node.style.background).not.toBe('');
+    }
+  });
+
   it('shows the final fan, still, under reduced motion: no card starts turned', () => {
     restore = stubMedia({ reduce: true, wide: true, fine: true });
     show('fr');

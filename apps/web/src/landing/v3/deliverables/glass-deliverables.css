@@ -8,8 +8,8 @@
   /* The glass takes the material's hue: a veil mixed from the terracotta of the wall, never plain white. */
   --gd-matter-hue: oklch(0.62 0.09 45);
   --gd-glass: light-dark(
-    color-mix(in oklch, var(--gd-matter-hue) 22%, oklch(0.97 0.01 60) / 0.62),
-    color-mix(in oklch, var(--gd-matter-hue) 30%, oklch(0.18 0.01 50) / 0.66)
+    color-mix(in oklch, var(--gd-matter-hue) 22%, oklch(0.97 0.01 60) / 0.84),
+    color-mix(in oklch, var(--gd-matter-hue) 30%, oklch(0.18 0.01 50) / 0.82)
   );
   --gd-edge: light-dark(oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.1));
   --gd-tag: light-dark(oklch(1 0 0 / 0.9), oklch(1 0 0 / 0.1));
@@ -45,8 +45,8 @@
 
 /* The giant name of the template: tight, heavy, centred. */
 .gd-word {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 700;
   /* About 37% of the width at desktop (the name is a label here, the cards are the subject). */
   font-size: clamp(2.75rem, 6.1vw, 6rem);
   line-height: 0.9;
@@ -189,7 +189,7 @@
 
 .gd-card-detail {
   font-size: 13px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 

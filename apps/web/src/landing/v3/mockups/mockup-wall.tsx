@@ -42,7 +42,8 @@ export function MockupWall({ source = charterWallSource }: { readonly source?: W
   const t = useTranslations('homeStage.wall');
   const { examples, example, select } = useBrand();
   const { still, finePointer, hydrated } = useMotionMode();
-  const tiles = source(examples, {
+  // Only the active brand: the wall shows what the rest of the page shows.
+  const tiles = source([example], {
     scene: (brand) => t('label', { brands: brand }),
     failed: t('failed'),
     retry: t('retry'),

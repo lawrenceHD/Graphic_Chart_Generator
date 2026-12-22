@@ -21,6 +21,10 @@ describe('pricing plans (static hypotheses, no payment)', () => {
     expect(PLANS.filter((plan) => plan.available).map((plan) => plan.id)).toEqual(['free']);
   });
 
+  it('says the project quota once: no feature repeats the quota line', () => {
+    for (const plan of PLANS) expect(plan.features, plan.id).not.toContain('unlimited');
+  });
+
   it('has exactly one highlighted plan', () => {
     expect(PLANS.filter((plan) => plan.highlighted)).toHaveLength(1);
   });

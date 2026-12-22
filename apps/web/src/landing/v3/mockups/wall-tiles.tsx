@@ -46,12 +46,12 @@ export const PHOTO_SCENES = [
   'poster-hanging',
 ] as const satisfies readonly SceneId[];
 
-/** Compositions on the wall: each shown twice on 28 places, never next to itself (wallGrid). */
-export const WALL_COMPOSITIONS = 14;
+/** Compositions on the wall: one per scene for the active brand, each shown four times on 28 places. */
+export const WALL_COMPOSITIONS = PHOTO_SCENES.length;
 
 /**
- * The default source: the photographs in turn, each composed with a different brand each time it comes
- * back, so two neighbours never show the same object nor, as long as there are two brands, the same brand.
+ * The default source: the photographs in turn, composed with the brand given (the wall passes only the active
+ * one), so two neighbours never show the same object and the wall never mixes brands.
  */
 export const charterWallSource: WallSource = (examples, words) => {
   if (examples.length === 0) return [];

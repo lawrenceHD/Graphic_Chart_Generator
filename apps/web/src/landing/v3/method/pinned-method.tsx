@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { NAV_ANCHORS } from '../nav/anchors';
+import { MethodFragment } from './method-fragment';
 import './pinned-method.css';
 
 // 3 · Method (7.jpg): ruled paper, five pinned cards in a zigzag, hand-drawn numbers, a dotted path from one
@@ -25,7 +26,7 @@ export async function PinnedMethod() {
       aria-labelledby="method-title"
       className="pinned-method relative overflow-x-clip"
     >
-      <div className="relative mx-auto max-w-[68rem] px-5 pt-28 pb-32 sm:px-10 md:pt-36 md:pb-44">
+      <div className="relative mx-auto max-w-[68rem] px-5 pt-24 pb-24 sm:px-10 md:pt-28 md:pb-28">
         <header className="mx-auto max-w-3xl text-center">
           <p className="pm-eyebrow m-0 inline-flex items-center gap-2.5 font-display text-lg font-bold tracking-[-0.02em] text-ink">
             <span
@@ -57,15 +58,15 @@ export async function PinnedMethod() {
           </p>
         </header>
 
-        <ol className="m-0 mt-16 list-none p-0 md:mt-24">
+        <ol className="m-0 mt-14 list-none p-0 md:mt-16">
           {STEPS.map((step, index) => {
             const right = index % 2 === 1;
             const tone = TONE[index] ?? 'warm';
             return (
-              <li key={step} className="relative">
+              <li key={step} className={`relative${index > 0 ? ' md:-mt-36' : ''}`}>
                 {index > 0 ? <Connector fromRight={!right} index={index} /> : null}
                 <article
-                  className={`pm-card pm-${tone} relative w-full max-w-[22rem] md:w-[34%] md:max-w-[23rem] ${
+                  className={`pm-card pm-${tone} relative w-full max-w-[22rem] md:w-[40%] md:max-w-[27rem] ${
                     right ? 'ml-auto md:mr-[6%]' : 'mr-auto md:ml-[6%]'
                   }`}
                   style={{ rotate: `${String(TILT[index] ?? 0)}deg` }}
@@ -73,12 +74,13 @@ export async function PinnedMethod() {
                   <span aria-hidden="true" className="pm-pin" />
                   <div className="pm-panel">
                     <Numeral value={index + 1} />
-                    <h3 className="mt-3 mb-0 font-sans text-[1.55rem] leading-tight font-semibold tracking-[-0.02em] text-ink md:text-[1.75rem]">
+                    <h3 className="mt-3 mb-0 font-display text-[1.55rem] leading-tight font-semibold tracking-[-0.02em] text-ink md:text-[1.75rem]">
                       {t(`steps.${step}.title`)}
                     </h3>
-                    <p className="mt-2.5 mb-0 text-[0.95rem] leading-snug text-ink-2">
+                    <p className="mt-2 mb-0 text-[0.95rem] leading-snug text-ink-2">
                       {t(`steps.${step}.body`)}
                     </p>
+                    <MethodFragment step={step} />
                   </div>
                 </article>
               </li>
@@ -115,7 +117,7 @@ function Connector({ fromRight, index }: { readonly fromRight: boolean; readonly
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      className="pm-connector pointer-events-none block h-16 w-full md:-my-10 md:h-52"
+      className="pm-connector pointer-events-none block h-10 w-full md:-my-10 md:h-24"
     >
       <defs>
         <mask id={id} maskUnits="userSpaceOnUse">

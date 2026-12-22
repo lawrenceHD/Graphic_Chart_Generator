@@ -34,13 +34,27 @@
       "code": "Jetons de {brand}",
       "codeCss": "CSS",
       "codeDtcg": "DTCG pour Figma",
-      "codeHint": "Fichiers exportés tels quels"
+      "codeHint": "Fichiers exportés tels quels",
+      "replay": "Rejouer la création",
+      "frame": "A4 paysage · 297 × 210",
+      "exporting": "Export de la charte…",
+      "exported": "Charte exportée : PDF de {count} pages, kit logo, jetons",
+      "steps": {
+        "logo": "Le logo se pose",
+        "swatches": "Couleurs mesurées",
+        "specimen": "Typographies accordées",
+        "page": "La page se monte",
+        "strip": "Les pages s’alignent",
+        "export": "Export"
+      }
     },
     "pricing": {
       "word": "Tarifs",
       "lead": "Gratuit pour commencer. Les plans payants ouvrent après la bêta.",
       "details": "Voir le plan {plan}",
-      "all": "Tous les tarifs"
+      "all": "Tous les tarifs",
+      "forever": "pour toujours",
+      "month": "par mois"
     },
     "faq": {
       "word": "Questions"
@@ -50,7 +64,7 @@
       "title": "À votre logo.",
       "cardTitle": "Déposez votre logo, gardez la main.",
       "cardBody": "Charta en tire les couleurs, les typographies et les pages de la charte. Vous reprenez chacune, à la main ou avec le copilote, avant d’exporter.",
-      "formats": "SVG, PNG, WebP ou JPEG",
+      "formats": "SVG, AI, EPS, PDF, PNG, WebP ou JPEG",
       "cta": "Déposer mon logo",
       "linksLabel": "Aller plus loin",
       "pricing": "Tarifs",

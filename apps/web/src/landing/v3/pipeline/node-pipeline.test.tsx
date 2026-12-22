@@ -18,7 +18,7 @@ describe('NodePipeline', () => {
     expect(container.querySelector('section#pipeline')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(copy.title);
     expect(screen.getByAltText(copy.logoAlt.replace('{brand}', first?.name ?? ''))).toBeTruthy();
-    expect(container.querySelector('pre')?.textContent).toContain('--color-primary');
+    expect(container.querySelector('.pipe-code pre')?.textContent).toContain('--color-primary');
   });
 
   it('shows the real colours and faces of the brand in the settings node', () => {
@@ -42,7 +42,7 @@ describe('NodePipeline', () => {
     stubEnvironment(false);
     const { container } = renderIn('fr', <NodePipeline />);
     fireEvent.click(screen.getByRole('button', { name: 'DTCG pour Figma' }));
-    expect(container.querySelector('pre')?.textContent).toContain('"$value"');
+    expect(container.querySelector('.pipe-code pre')?.textContent).toContain('"$value"');
   });
 
   it('keeps walking under reduced motion (fades only): the strip can still be paused', () => {

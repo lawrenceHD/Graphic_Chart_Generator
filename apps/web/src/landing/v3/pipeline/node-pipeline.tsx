@@ -27,9 +27,13 @@ import { usePagePaused } from './use-page-paused';
 import { demoFor } from '../../demo';
 import { useBrand } from '../../home/brand-context';
 import { stepIndex, stripPages } from './model';
+import { guidelinePageCount } from './page-count';
 import { PipelineCanvas } from './pipeline-canvas';
 import { PipelineCode } from './pipeline-code';
-import { PipelinePreview, PipelineStrip } from './pipeline-preview';
+import { PAGE_BLOCKS, PipelinePreview, PipelineStrip } from './pipeline-preview';
+import { stageAt } from './sequence';
+import { useLogoGround } from './use-logo-ground';
+import { useSequence } from './use-sequence';
 import './pipeline.css';
 
 // Section 4 of the home (PLAN.md): the node editor of the inspiration shot, wired to the example brand. The
@@ -55,7 +59,15 @@ export function NodePipeline() {
   const index = cursor.id === example.id ? cursor.index : 0;
   const [paused, setPaused] = useState(false);
   const pages = useMemo(() => stripPages(demoFor(example.id).document), [example.id]);
+  const count = useMemo(() => guidelinePageCount(demoFor(example.id).document), [example.id]);
   const playing = !reduce && !paused;
+  // The 8 s sequence: starts once the editor's top passes 60 % of the viewport (an amount would never be
+  // reached by the tall phone layout), again on each brand and each replay.
+  const ready = useInView(ref, { margin: '0px 0px -40% 0px' });
+  const [replays, setReplays] = useState(0);
+  const time = useSequence(ready, `${example.id}:${String(replays)}`, reduce);
+  const stage = stageAt(time, { swatches: 3, blocks: PAGE_BLOCKS, thumbs: pages.length });
+  const ground = useLogoGround(example);
 
   useEffect(() => {
     if (inView) setSeen(true);
@@ -72,14 +84,14 @@ export function NodePipeline() {
   );
 
   useEffect(() => {
-    if (!playing || !inView) return;
+    if (!playing || !inView || !stage.done) return;
     const timer = setInterval(() => {
       step(1);
     }, STEP_MS);
     return () => {
       clearInterval(timer);
     };
-  }, [playing, inView, step]);
+  }, [playing, inView, step, stage.done]);
 
   const live = seen && !reduce;
   const move = (delta: number): void => {
@@ -91,6 +103,7 @@ export function NodePipeline() {
     <section
       id="pipeline"
       aria-labelledby="pipeline-title"
+      data-calm={calm ? '' : undefined}
       className="pipe theme-night relative scroll-mt-24 overflow-hidden bg-black px-3 py-24 text-ink sm:px-6 lg:py-32"
     >
       <div
@@ -179,8 +192,8 @@ export function NodePipeline() {
               >
                 <ChevronRight aria-hidden="true" className="size-4" />
               </button>
-              <span className="inline-flex h-8 items-center rounded-[8px] px-3 font-mono text-[12px] text-ink-2 ring-1 ring-[var(--pipe-edge)] tabular">
-                {t('pages', { count: pages.length })}
+              <span className="inline-flex h-8 items-center rounded-[8px] px-3 font-sans text-[12px] text-ink-2 ring-1 ring-[var(--pipe-edge)] tabular">
+                {t('pages', { count })}
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
@@ -232,15 +245,36 @@ export function NodePipeline() {
             </span>
           </div>
 
-          <PipelineCanvas example={example} view={view} live={live && inView} />
+          <PipelineCanvas
+            example={example}
+            view={view}
+            live={live && inView}
+            stage={stage}
+            time={time}
+            calm={calm}
+            ground={ground}
+          />
           <PipelinePreview
             example={example}
             pages={pages}
             index={index}
             still={reduce}
             calm={calm}
+            stage={stage}
+            time={time}
+            count={count}
+            onReplay={() => {
+              setCursor({ id: example.id, index: 0 });
+              setReplays((value) => value + 1);
+            }}
           />
-          <PipelineStrip example={example} view={view} pages={pages} index={index} />
+          <PipelineStrip
+            example={example}
+            view={view}
+            pages={pages}
+            index={index}
+            thumbs={stage.thumbs}
+          />
           <PipelineCode view={view} live={live} />
         </div>
 

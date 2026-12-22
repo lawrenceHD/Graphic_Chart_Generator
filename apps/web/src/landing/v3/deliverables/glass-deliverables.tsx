@@ -1,5 +1,6 @@
 'use client';
 
+import type { SurfaceChoices } from '@app/mockup-engine';
 import { ArrowRight, Braces, FileText, Layers } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -33,6 +34,9 @@ const ICON: Readonly<Record<CardKey, typeof FileText>> = {
  * blocks of plain colour once cropped on a wide stage.
  */
 export const DELIVERABLES_SCENE = 'tote-terracotta';
+
+/** The tote's cloth takes the brand's primary so that its logo (often light on its own colour) reads on it. */
+const BAG_CHOICES: SurfaceChoices = { bag: { paint: 'primary', logo: 'color' } };
 
 export function GlassDeliverables() {
   const t = useTranslations('homeStory.deliverables');
@@ -74,6 +78,7 @@ export function GlassDeliverables() {
                 scene={DELIVERABLES_SCENE}
                 view={demo.view}
                 label={t('sceneLabel', { brand: example.name })}
+                choices={BAG_CHOICES}
                 failedLabel={t('sceneFailed')}
                 retryLabel={t('sceneRetry')}
               />

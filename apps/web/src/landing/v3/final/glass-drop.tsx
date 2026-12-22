@@ -50,14 +50,14 @@ export function GlassDrop() {
           </p>
           <Link
             href="/start"
-            className="group mx-auto mt-7 flex min-h-12 max-w-[420px] items-center gap-2 rounded-full no-underline sm:gap-3"
+            className="group mx-auto mt-7 flex max-w-[524px] flex-col items-stretch gap-2 rounded-[26px] no-underline sm:min-h-12 sm:flex-row sm:items-center sm:gap-3"
           >
             <span className="drop-field flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full px-4 text-left text-sm text-ink-2 transition-shadow">
               <Upload aria-hidden="true" className="size-4 shrink-0" />
               <span className="truncate">{t('formats')}</span>
             </span>
             <span
-              className="frost-button inline-flex min-h-12 shrink-0 items-center rounded-full px-5 text-sm font-semibold"
+              className="frost-button inline-flex min-h-12 shrink-0 items-center justify-center rounded-full px-5 text-sm font-semibold"
               data-primary=""
             >
               {t('cta')}
@@ -73,16 +73,15 @@ export function GlassDrop() {
           </ul>
         </div>
         <nav aria-label={t('linksLabel')} className="mt-5">
-          <ul className="m-0 flex list-none gap-2 p-0">
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
             {LINKS.map(({ href, key, Icon }) => (
               <li key={key}>
                 <Link
                   href={href}
-                  aria-label={t(key)}
-                  title={t(key)}
-                  className="frost-glass grid size-11 place-items-center rounded-[12px] text-white transition-colors hover:text-ink-2"
+                  className="frost-glass inline-flex min-h-11 items-center gap-2 rounded-[12px] px-4 text-sm text-white no-underline transition-colors hover:text-ink-2"
                 >
-                  <Icon aria-hidden="true" className="size-4" />
+                  <Icon aria-hidden="true" className="size-4 shrink-0" />
+                  {t(key)}
                 </Link>
               </li>
             ))}

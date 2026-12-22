@@ -57,8 +57,6 @@ function RingCard({
     <motion.div
       className="ring-card"
       data-page={page.type}
-      // As in 15.jpg, one card in colour, the next in greys: the alternation reads at rest and while turning.
-      data-tone={index % 2 === 0 ? 'colour' : 'mono'}
       style={{ transform, opacity, visibility }}
     >
       <div className="ring-card__face" style={appear}>

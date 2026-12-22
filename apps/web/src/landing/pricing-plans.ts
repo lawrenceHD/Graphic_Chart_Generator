@@ -30,7 +30,7 @@ export const PLANS: readonly Plan[] = [
     projects: null,
     highlighted: true,
     available: false,
-    features: ['unlimited', 'tokens', 'mockups', 'priority'],
+    features: ['tokens', 'mockups', 'priority'],
   },
   {
     id: 'agency',

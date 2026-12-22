@@ -5,17 +5,22 @@
  */
 
 .fan-hero {
-  --fan-bg: light-dark(#efefef, #0d0d0d);
+  /* One ground token: the page's own canvas at night, so the hero meets the next section with no seam. */
+  --fan-bg: light-dark(#efefef, var(--bg-canvas));
   --fan-ink: light-dark(#0b0b0b, #f2f2f2);
   --fan-solid-bg: light-dark(#0b0b0b, #f2f2f2);
   --fan-solid-ink: light-dark(#ffffff, #0b0b0b);
   --fan-outline-bg: light-dark(#ffffff, #161616);
   --fan-outline-line: light-dark(#dcdcdc, #3a3a3a);
   /* Wider cards on a phone, so the pages still read as pages. */
-  --m: 1.7;
+  --m: 2.5;
 
   position: relative;
   overflow: clip;
+  display: flex;
+  flex-direction: column;
+  /* The hero fills the window: the fan is pinned to its foot and cut by it, no empty band under it. */
+  min-height: 100svh;
   background: var(--fan-bg);
   color: var(--fan-ink);
   padding-top: clamp(96px, 7vw, 112px);
@@ -31,6 +36,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* Takes the height the fan leaves and centres the title in it. */
+  flex: 1;
+  justify-content: center;
   padding-inline: 20px;
   text-align: center;
 }
@@ -54,7 +62,7 @@
 
 .fan-hero__title {
   margin: clamp(14px, 1.4vw, 22px) 0 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: clamp(2.1rem, 4.5vw, 4.4rem);
   line-height: 1.04;
@@ -117,7 +125,8 @@
 .fan-hero__fan {
   container-type: inline-size;
   position: relative;
-  margin-top: clamp(48px, 5vw, 72px);
+  flex: none;
+  margin-top: clamp(40px, 4vw, 64px);
   /* No container above the fan: its own height is read in viewport hundredths, the cards in the fan's. */
   /* Shorter than every card (the centre one is 30.7 x 21.7), so the bottom of the section cuts them all. */
   height: calc(20.5vw * var(--m));
@@ -173,9 +182,14 @@
   width: 100%;
 }
 
+/* The cards are visible from the first frame: they fade in within 300 ms while they travel. */
 @keyframes fan-deploy {
   from {
+    opacity: 0;
     transform: translate(calc(var(--x) * -1cqw * var(--m)), 30cqw);
+  }
+  40% {
+    opacity: 1;
   }
 }
 
@@ -199,8 +213,8 @@
    simply there. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .fan-card__deploy {
-    animation: fan-deploy var(--dur-stage, 800ms) var(--ease-out-expo, ease-out) backwards;
-    animation-delay: calc(120ms + var(--i) * 70ms);
+    animation: fan-deploy 700ms var(--ease-out-expo, ease-out) backwards;
+    animation-delay: calc(var(--i) * 50ms);
   }
 
   .fan-card__float {
@@ -212,8 +226,8 @@
 /* Reduced motion keeps the sequence, not the travel: the cards appear one after the other, in place. */
 @media (scripting: enabled) and (prefers-reduced-motion: reduce) {
   .fan-card__deploy {
-    animation: fan-appear var(--dur-stage, 800ms) ease-out backwards;
-    animation-delay: calc(120ms + var(--i) * 140ms);
+    animation: fan-appear 300ms ease-out backwards;
+    animation-delay: calc(var(--i) * 90ms);
   }
 }
 

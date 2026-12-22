@@ -24,6 +24,19 @@ describe('FrostedPricing', () => {
     }
   });
 
+  it('says once, under the cards, that prices are indicative; no caption or switch per card', () => {
+    stubEnvironment(false);
+    const { container } = renderIn('fr', <FrostedPricing />);
+    const copy = MESSAGES.fr;
+    const text = container.textContent;
+    expect(text).not.toContain(copy.pricing.toValidate);
+    expect(text).not.toContain(`/${copy.pricing.perMonthUnit}`);
+    expect(text.split(copy.pricing.hypothesis)).toHaveLength(2);
+    expect(text).not.toContain(copy.pricing.feature.unlimited);
+    expect(text.split(copy.pricing.projects.unlimited)).toHaveLength(3);
+    expect(container.querySelector('[role="switch"], input[type="checkbox"]')).toBeNull();
+  });
+
   it('puts the white button on the highlighted plan only, and only the free plan signs up', () => {
     stubEnvironment(false);
     const { container } = renderIn('fr', <FrostedPricing />);

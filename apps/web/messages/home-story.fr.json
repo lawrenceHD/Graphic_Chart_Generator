@@ -58,7 +58,12 @@
         }
       },
       "cta": "Déposer mon logo",
-      "ctaNote": "Essai sans compte"
+      "ctaNote": "Essai sans compte",
+      "fragment": {
+        "color": "Couleur",
+        "black": "Noir",
+        "white": "Blanc"
+      }
     },
     "proof": {
       "eyebrow": "Preuve",

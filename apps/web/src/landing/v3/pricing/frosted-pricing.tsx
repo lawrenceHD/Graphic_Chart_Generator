@@ -7,7 +7,8 @@ import './frosted.css';
 
 // Section 9 of the home (PLAN.md, source 14.jpg): the giant word "Pricing" behind three smoked-glass cards,
 // the white button on the middle one. Prices and features come from landing/pricing-plans.ts; nothing is
-// invented. No yearly prices exist, so the shot's monthly/yearly switch becomes the honest note on prices.
+// invented. No yearly prices exist, so the shot's monthly/yearly switch is left out; one note under the cards says
+// the paid prices are indicative (no per-card caption), and the quota line is the only "projects" line.
 
 function PlanCard({ plan }: { readonly plan: Plan }) {
   const t = useTranslations('pricing');
@@ -18,12 +19,11 @@ function PlanCard({ plan }: { readonly plan: Plan }) {
     <li className="frost-glass flex flex-col gap-7 rounded-[18px] p-6 sm:p-7">
       <div className="flex flex-col gap-3">
         <h3 className="m-0 text-sm font-medium text-ink-2">{name}</h3>
-        <p className="frost-face m-0 flex flex-wrap items-baseline gap-x-1 text-[clamp(2rem,3.2vw,2.75rem)] leading-none font-semibold tracking-[-0.03em] text-white tabular">
+        <p className="frost-face m-0 flex flex-wrap items-baseline gap-x-2 text-[clamp(2rem,3.2vw,2.75rem)] leading-none font-semibold tracking-[-0.03em] text-white tabular">
           {plan.price === null ? t('free') : t('perMonth', { price: plan.price })}
-          <span className="text-[0.62em] font-normal text-ink-2">/{t('perMonthUnit')}</span>
-        </p>
-        <p className="m-0 text-xs text-ink-2">
-          {plan.priceToValidate ? t('toValidate') : t('freeCaption')}
+          <span className="text-[0.42em] font-normal tracking-normal text-ink-2">
+            {plan.price === null ? close('forever') : close('month')}
+          </span>
         </p>
       </div>
       <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
@@ -80,11 +80,7 @@ export function FrostedPricing() {
         </Rise>
         <div className="mt-8 flex w-full flex-col items-center gap-6 md:flex-row md:justify-between">
           <p className="m-0 flex max-w-[60ch] items-start gap-3 text-sm text-ink-2">
-            <span className="grid h-5 w-9 shrink-0 items-center rounded-full bg-white px-0.5">
-              <span className="grid size-4 place-items-center rounded-full bg-black">
-                <Info aria-hidden="true" className="size-3 text-white" />
-              </span>
-            </span>
+            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white" />
             <span>
               {t('lead')} {pricing('hypothesis')}
             </span>

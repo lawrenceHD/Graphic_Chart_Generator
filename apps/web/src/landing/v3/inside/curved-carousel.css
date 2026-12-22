@@ -5,7 +5,8 @@
  */
 
 .curved {
-  --curved-glow: #8cff3a;
+  /* The light is the active brand's primary (BrandScope), not a fixed green. */
+  --curved-glow: var(--brand, #8cff3a);
 
   container-type: inline-size;
   position: relative;
@@ -28,7 +29,7 @@
 
 .curved__title {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(1.9rem, 4.4vw, 4.1rem);
   line-height: 1.08;
@@ -72,7 +73,7 @@
   bottom: -1px;
   height: 1px;
   background: var(--curved-glow);
-  box-shadow: 0 0 14px 2px rgb(140 255 58 / 0.65);
+  box-shadow: 0 0 14px 2px color-mix(in oklab, var(--curved-glow) 65%, transparent);
   border-radius: 1px;
 }
 
@@ -143,10 +144,8 @@
   width: 100%;
 }
 
-/* The image's alternation: a card in colour, the next in greys. A still filter, never animated. */
-.ring-card[data-tone='mono'] .ring-card__face {
-  filter: grayscale(1) brightness(0.74) contrast(1.12);
-}
+/* The alternation of the image (a card in colour, the next in greys) is not kept: the pages stay in the
+   brand's colours and no veil greys them. The depth comes from the fade of the far cards. */
 
 /* The pages appear one after the other when the ring first comes into view: opacity only, so it stays
    under reduced motion (the owner's rule: keep fades and sequences, drop travel and turns). */
@@ -199,8 +198,8 @@
   transform: translate(-50%, -50%);
   background: radial-gradient(
     closest-side,
-    rgb(140 255 58 / 0.42),
-    rgb(140 255 58 / 0.12) 55%,
+    color-mix(in oklab, var(--curved-glow) 42%, transparent),
+    color-mix(in oklab, var(--curved-glow) 12%, transparent) 55%,
     transparent
   );
   pointer-events: none;

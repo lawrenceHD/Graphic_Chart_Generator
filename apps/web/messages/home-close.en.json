@@ -34,13 +34,27 @@
       "code": "{brand} tokens",
       "codeCss": "CSS",
       "codeDtcg": "DTCG for Figma",
-      "codeHint": "Files exported as they are"
+      "codeHint": "Files exported as they are",
+      "replay": "Replay the making",
+      "frame": "A4 landscape · 297 × 210",
+      "exporting": "Exporting the guideline…",
+      "exported": "Guideline exported: {count}-page PDF, logo kit, tokens",
+      "steps": {
+        "logo": "The logo lands",
+        "swatches": "Colours measured",
+        "specimen": "Typefaces paired",
+        "page": "The page mounts",
+        "strip": "The pages line up",
+        "export": "Export"
+      }
     },
     "pricing": {
       "word": "Pricing",
       "lead": "Free to start. Paid plans open after the beta.",
       "details": "See the {plan} plan",
-      "all": "All pricing"
+      "all": "All pricing",
+      "forever": "forever",
+      "month": "per month"
     },
     "faq": {
       "word": "Questions"
@@ -50,7 +64,7 @@
       "title": "Over to your logo.",
       "cardTitle": "Drop your logo, keep the final say.",
       "cardBody": "Charta draws the colours, the typefaces and the guideline pages from it. You rework each one, by hand or with the copilot, before you export.",
-      "formats": "SVG, PNG, WebP or JPEG",
+      "formats": "SVG, AI, EPS, PDF, PNG, WebP or JPEG",
       "cta": "Drop my logo",
       "linksLabel": "Go further",
       "pricing": "Pricing",

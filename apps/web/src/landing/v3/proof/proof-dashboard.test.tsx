@@ -56,12 +56,13 @@ describe('ProofDashboard', () => {
     expect(container.querySelector('[aria-current="step"]')).not.toBeNull();
   });
 
-  it('fills the avatar with the brand initials instead of leaving an empty disc', () => {
+  it('fills the avatar with the brand logo (initials only when no logo file exists)', () => {
     restore = stubMedia({ reduce: true, wide: true, fine: false });
     stubIntersection(false);
     const { container } = renderStory('fr', <ProofDashboard />);
     const avatar = container.querySelector('.pd-avatar');
-    expect(avatar?.textContent).toMatch(/^\p{Lu}{1,2}$/u);
+    const source = avatar?.querySelector('img')?.getAttribute('src');
+    expect(source ?? avatar?.textContent).toMatch(/^(\/|data:|\p{Lu}{1,2}$)/u);
   });
 
   it('replays the analysis once in view when motion is allowed', async () => {

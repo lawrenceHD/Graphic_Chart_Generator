@@ -8,7 +8,7 @@
 }
 
 .chrome-word {
-  font-family: 'Montserrat Variable', var(--font-display);
+  font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 0.78;

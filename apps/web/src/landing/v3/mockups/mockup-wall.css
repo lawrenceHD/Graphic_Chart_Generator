@@ -78,25 +78,12 @@
   height: 100%;
 }
 
-/* ---------- One tile: the brand's card, then its photograph over it ---------- */
+/* ---------- One tile: the brand's own photograph, on its paper colour until it is drawn ---------- */
 
 .wall-scene {
   position: relative;
   overflow: hidden;
-}
-
-.wall-scene__card {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
   background: var(--card-paper);
-}
-
-.wall-scene__logo {
-  width: 38%;
-  height: 38%;
-  object-fit: contain;
 }
 
 .wall-scene__shot {

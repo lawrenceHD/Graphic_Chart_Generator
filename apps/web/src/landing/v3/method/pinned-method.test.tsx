@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { createTranslator } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -7,6 +7,7 @@ import {
   STORY,
   movingUnderReduce,
   readCss,
+  renderStory,
   type StoryLocale,
 } from '../nav/story-test-env';
 import { PinnedMethod, STEPS } from './pinned-method';
@@ -24,7 +25,7 @@ afterEach(cleanup);
 
 async function show(locale: StoryLocale) {
   state.locale = locale;
-  return render(await PinnedMethod());
+  return renderStory(locale, await PinnedMethod());
 }
 
 describe('PinnedMethod', () => {
@@ -52,5 +53,25 @@ describe('PinnedMethod', () => {
     for (const card of container.querySelectorAll('.pm-card'))
       expect(card.getAttribute('style') ?? '').not.toMatch(/opacity|transform/u);
     expect(movingUnderReduce(readCss(import.meta.url, './pinned-method.css'))).toEqual([]);
+  });
+});
+
+describe('MethodFragment', () => {
+  it('gives every card one fragment read from the active example', async () => {
+    const { container } = await show('fr');
+    expect(container.querySelectorAll('.pm-frag')).toHaveLength(STEPS.length);
+    expect(container.querySelectorAll('.pm-frag-swatch').length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelector('.pm-frag-aa')?.textContent).toBe('Aa');
+    expect(container.querySelectorAll('.pm-frag-doc')).toHaveLength(3);
+    expect(container.querySelector('.pm-frag-logo img')?.getAttribute('src')).toMatch(
+      /^\/|^data:/u,
+    );
+  });
+
+  it('keeps the page to one display and one text voice, mono only for code values', () => {
+    const css = readCss(import.meta.url, './pinned-method.css');
+    expect(css).not.toMatch(/Montserrat/u);
+    const mono = css.split('}').filter((rule) => /--font-mono/u.test(rule));
+    for (const rule of mono) expect(rule).toMatch(/pm-frag-(file|hex|ext)/u);
   });
 });
