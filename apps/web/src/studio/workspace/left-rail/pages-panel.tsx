@@ -137,7 +137,9 @@ export function PagesPanel({
                 >
                   <span className="tabular font-mono text-xs text-ink-3">{two(index + 1)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-ink">{title}</span>
+                    <span className="line-clamp-2 block text-sm break-words text-ink" title={title}>
+                      {title}
+                    </span>
                     {title === types(page.type) ? null : (
                       <span className="block truncate text-xs text-ink-3">{types(page.type)}</span>
                     )}

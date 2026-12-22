@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useSheetFollow } from './use-sheet-follow';
+import { useSheetFollow, type Followed } from './use-sheet-follow';
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
 let callback: Callback = () => undefined;
@@ -22,7 +22,7 @@ class FakeObserver {
   }
 }
 
-function Table({ ids, onFollow }: { ids: string[]; onFollow: (id: string) => void }) {
+function Table({ ids, onFollow }: { ids: string[]; onFollow: (followed: Followed) => void }) {
   const area = useRef<HTMLDivElement | null>(null);
   useSheetFollow(area, ids, onFollow);
   return (
@@ -55,7 +55,35 @@ describe('useSheetFollow', () => {
     callback([hit('a', true)]);
     expect(onFollow).not.toHaveBeenCalled();
     callback([hit('a', false), hit('b', true)]);
-    expect(onFollow).toHaveBeenCalledExactlyOnceWith('b');
+    expect(onFollow).toHaveBeenCalledExactlyOnceWith({ kind: 'page', id: 'b' });
+  });
+
+  it('also follows the mockup scenes (data-mockup), and ignores the scenes drawn inside a page', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    const onFollow = vi.fn();
+    function Mixed() {
+      const area = useRef<HTMLDivElement | null>(null);
+      useSheetFollow(area, ['a', 'mug'], onFollow);
+      return (
+        <div ref={area}>
+          <div data-sheet="a">
+            <div data-scene="laptop" />
+          </div>
+          <div data-mockup="mug" />
+        </div>
+      );
+    }
+    render(<Mixed />);
+    expect(observed).toHaveLength(2);
+    callback([hit('a', true)]);
+    callback([
+      {
+        isIntersecting: true,
+        target:
+          observed.find((node) => node.getAttribute('data-mockup') === 'mug') ?? document.body,
+      },
+    ]);
+    expect(onFollow).toHaveBeenCalledExactlyOnceWith({ kind: 'mockup', id: 'mug' });
   });
 
   it('stays quiet when a sheet leaves the band without another entering', () => {

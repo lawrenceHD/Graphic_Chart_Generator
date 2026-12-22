@@ -49,6 +49,7 @@ export function MockupSection({
           return (
             <div
               key={scene}
+              data-mockup={scene}
               className={`sheet-in ${index === 0 && cols === 2 ? 'col-span-2' : ''}`}
               style={style}
             >

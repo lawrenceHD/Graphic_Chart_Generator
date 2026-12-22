@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { frMessages, renderFr } from '../intl-test-utils';
 import type { Timeline } from '../timeline';
 import { StepList } from './copilot-panel';
+import type { JournalEntry } from './use-studio';
 
 const done = { state: 'done' } as const;
 const timelineWith = (warnings: readonly string[]): Timeline => ({
@@ -40,5 +41,27 @@ describe('StepList notice in the studio', () => {
   it('keeps the step list', () => {
     show(['RESEARCH_UNAVAILABLE']);
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  });
+});
+
+const stepAt = (id: number, step: 1 | 2 | 3 | 4, at: number): JournalEntry => ({
+  id,
+  at,
+  event: { type: 'analysis.step', data: { step, state: 'done' } },
+});
+
+function showJournal(journal: readonly JournalEntry[]): void {
+  renderFr(<StepList timeline={timelineWith([])} journal={journal} onRetry={() => undefined} />);
+}
+
+describe('StepList timings', () => {
+  it('shows the time of each step when they really arrived apart', () => {
+    showJournal([stepAt(1, 1, 1200), stepAt(2, 2, 3400), stepAt(3, 3, 6900)]);
+    expect(screen.getByText('6.9 s')).toBeTruthy();
+  });
+
+  it('shows no timing for a replayed history (all events at once after a reload)', () => {
+    showJournal([stepAt(1, 1, 6900), stepAt(2, 2, 6900), stepAt(3, 3, 6901)]);
+    expect(screen.queryByText(/\d s$/)).toBeNull();
   });
 });

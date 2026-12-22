@@ -67,7 +67,12 @@ export function StepList({
 }) {
   const t = useTranslations('analysis');
   const tw = useTranslations('workspace.steps');
+  // A reloaded project replays its events at once: identical timings would claim a duration that never
+  // happened, so they are shown only when the steps really arrived apart.
+  const stamps = journal.map((item) => item.at);
+  const replayed = stamps.length > 1 && Math.max(...stamps) - Math.min(...stamps) < 1000;
   const doneAt = (step: number): number | null => {
+    if (replayed) return null;
     const entry = journal.find(
       (item) =>
         (item.event.type === 'analysis.step' &&

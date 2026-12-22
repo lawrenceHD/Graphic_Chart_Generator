@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { EMPTY_INPUTS, type BrandInputs } from '../../brand-inputs-model';
 import type { SceneId } from '../../mockups/mockup-stage';
+import { sectionScenes } from '../../pages/mockup-plan';
 import { occurrencesOf } from '../../pages/variant';
 import type { Timeline } from '../../timeline';
 import type { Notice } from '../../upload-batch';
@@ -61,15 +62,21 @@ export function PageCanvas({
   const [year] = useState(() => new Date().getFullYear());
   const { area, zoom, cols, gridWidth, nudge, fitTo, setColumns } = useTableView();
   const { goTo, goToMockups } = useSheetJump(area, onSelect);
+  const view = document !== null && project !== null ? brandView(document, project) : null;
+  const scenes = view === null ? [] : sectionScenes(view);
   useSheetFollow(
     area,
-    document === null ? [] : orderedPages(document).map((page) => page.id),
-    (id) => {
-      onSelect({ kind: 'page', id });
+    [...(document === null ? [] : orderedPages(document).map((page) => page.id)), ...scenes],
+    (followed) => {
+      if (followed.kind === 'page') {
+        onSelect({ kind: 'page', id: followed.id });
+        return;
+      }
+      const scene = scenes.find((candidate) => candidate === followed.id);
+      if (scene !== undefined) onSelect({ kind: 'mockup', id: scene });
     },
   );
 
-  const view = document !== null && project !== null ? brandView(document, project) : null;
   const pages = document === null ? [] : orderedPages(document);
   const occurrences = occurrencesOf(pages);
   const empty = phase === 'empty' || (phase === 'sending' && document === null);
@@ -94,7 +101,7 @@ export function PageCanvas({
             sending={sending}
           />
         ) : (
-          <div className="w-max p-14 pb-28" style={{ zoom }}>
+          <div className="w-max p-14 pb-10" style={{ zoom }}>
             <div
               className={`grid gap-x-14 gap-y-12 ${cols === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}
               style={{ width: gridWidth }}

@@ -5,6 +5,15 @@ import { useEffect, useRef, type RefObject } from 'react';
 // The sheet that crosses a thin band of the table, a third of the way down, is the one being read.
 const BAND = '-30% 0px -65% 0px';
 
+/** What the reader reached: a guideline sheet (`data-sheet`) or a mockup of the section below (`data-mockup`). */
+export interface Followed {
+  readonly kind: 'page' | 'mockup';
+  readonly id: string;
+}
+
+// Not `data-scene`: the pages of the guideline draw scenes too, and reading one must keep its page selected.
+const SELECTOR = '[data-sheet],[data-mockup]';
+
 /**
  * Tells which sheet the reader scrolled to, so the navigator and the inspector follow the table.
  * The first batch only describes where the table already is: it selects nothing (a click on a page that
@@ -13,7 +22,7 @@ const BAND = '-30% 0px -65% 0px';
 export function useSheetFollow(
   area: RefObject<HTMLElement | null>,
   ids: readonly string[],
-  onFollow: (id: string) => void,
+  onFollow: (followed: Followed) => void,
 ): void {
   const follow = useRef(onFollow);
   useEffect(() => {
@@ -31,12 +40,15 @@ export function useSheetFollow(
           return;
         }
         const entering = entries.find((entry) => entry.isIntersecting);
-        const id = entering?.target.getAttribute('data-sheet');
-        if (id !== null && id !== undefined) follow.current(id);
+        if (entering === undefined) return;
+        const page = entering.target.getAttribute('data-sheet');
+        const scene = entering.target.getAttribute('data-mockup');
+        if (page !== null) follow.current({ kind: 'page', id: page });
+        else if (scene !== null) follow.current({ kind: 'mockup', id: scene });
       },
       { root: table, rootMargin: BAND },
     );
-    for (const sheet of table.querySelectorAll('[data-sheet]')) observer.observe(sheet);
+    for (const sheet of table.querySelectorAll(SELECTOR)) observer.observe(sheet);
     return () => {
       observer.disconnect();
     };
