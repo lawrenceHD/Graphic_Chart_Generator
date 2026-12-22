@@ -116,7 +116,7 @@ copilote : ≈ contexte du document + historique + ≤ 1 000 tokens de sortie, p
 1. Relever les **prix actuels du modèle retenu** (`AI_MODEL`) sur la page officielle, à la date d'achat.
 2. Mesurer sur le jeu d'or (40 marques) : tokens réels moyens et p95 en entrée et sortie.
 3. Calculer `coût_moyen` et `coût_p95` par charte et par tour de copilote.
-4. Fixer les **plafonds** : `AI_DAILY_BUDGET_EUR`, `AI_USER_DAILY_TOKENS`, limites de tours.
+4. Fixer les **plafonds** : budget journalier, jetons par utilisateur, limites de tours (variables `AI_DAILY_BUDGET_EUR` et `AI_USER_DAILY_TOKENS` à réintroduire avec le code qui les applique ; retirées de `env.ts` le 2026-12-14).
 5. Le prix de vente (ou le quota gratuit) est décidé **après** cette mesure : marge visée ≥ 70 % sur le plan payant.
 
 Le tableau de bord de coûts s'alimente des `usage_events`.

@@ -176,15 +176,11 @@ Toute la configuration vient de variables d'environnement, **validées par Zod a
 |---|---|
 | `DATABASE_URL` | PostgreSQL |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Stockage |
-| `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY` | IA (le modèle n'est **jamais** codé en dur) |
-| `AI_DAILY_BUDGET_EUR`, `AI_USER_DAILY_TOKENS` | Plafonds de coût |
+| `AI_MODEL`, `AI_API_KEY` | IA (le modèle n'est **jamais** codé en dur) |
 | `AUTH_SECRET`, `APP_URL` | Sessions |
 | `TURNSTILE_SECRET`, `TURNSTILE_SITE_KEY` | Anti-bot |
-| `EMAIL_API_KEY`, `EMAIL_FROM` | E-mails transactionnels |
-| `SENTRY_DSN` | Erreurs |
-| `INTERNAL_PRINT_SECRET` | Jeton de la route `/print` |
 
-Un fichier `.env.example` documente chaque variable sans valeur réelle.
+Les variables jamais lues par le code ne sont pas exigées (`AI_PROVIDER`, `AI_DAILY_BUDGET_EUR`, `AI_USER_DAILY_TOKENS`, `EMAIL_*`, `SENTRY_DSN`, `INTERNAL_PRINT_SECRET` retirées le 2026-12-14) : une variable n'est ajoutée qu'avec le code qui la lit. Un fichier `.env.example` documente chaque variable sans valeur réelle.
 
 ## 7. Observabilité
 

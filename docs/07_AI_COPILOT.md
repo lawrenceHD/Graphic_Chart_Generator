@@ -32,6 +32,8 @@ Adaptateurs : `GeminiAdapter` (production), `FakeAdapter` (tests, enregistrement
 
 ### Plafonds (obligatoires)
 
+> État au 2026-12-14 : `AI_DAILY_BUDGET_EUR` et `AI_USER_DAILY_TOKENS` sont **spécifiées mais non implémentées** ; le code ne les lit pas, donc `env.ts` ne les exige plus. On les réintroduit avec le code qui applique le plafond.
+
 | Plafond | Rôle |
 |---|---|
 | `AI_DAILY_BUDGET_EUR` | Plafond global journalier ; au-delà, le produit refuse proprement les nouvelles analyses |

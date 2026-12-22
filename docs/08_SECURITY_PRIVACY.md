@@ -42,7 +42,7 @@
 - **SEC-26** Tout rendu produit par le navigateur et téléversé (`mockup_render`) suit **SEC-11 à SEC-13** : URL présignée, quarantaine, job `asset.scan`, octets magiques PNG, dimensions attendues, normalisation raster. Il n'est intégré à aucun export tant qu'il n'est pas `clean` (`06_MOCKUP_ENGINE.md` §4.4).
 
 ### IA et budget
-- **SEC-18** Plafonds `AI_DAILY_BUDGET_EUR` et par utilisateur (`07_AI_COPILOT.md` §2) ; refus propre à l'atteinte.
+- **SEC-18** Plafonds `AI_DAILY_BUDGET_EUR` et par utilisateur (`07_AI_COPILOT.md` §2) ; refus propre à l'atteinte. *(2026-12-14 : non implémenté, variables retirées de `env.ts` tant que le plafond n'est pas codé.)*
 - **SEC-19** Contenu utilisateur traité comme **donnée** (balises, échappement) ; sorties du modèle validées par Zod ; jamais exécutées.
 - **SEC-20** Le copilote n'accède qu'aux commandes typées ; actions destructrices confirmées.
 

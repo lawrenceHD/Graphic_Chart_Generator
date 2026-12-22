@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadEnv } from './env.js';
+import { Env, loadEnv } from './env.js';
 
 const validSource = {
   DATABASE_URL: 'postgresql://postgres:password@localhost:5432/graphic_chart_dev',
@@ -7,30 +7,21 @@ const validSource = {
   R2_ACCESS_KEY_ID: 'development-access-key',
   R2_SECRET_ACCESS_KEY: 'development-secret-key',
   R2_BUCKET: 'development-assets',
-  AI_PROVIDER: 'gemini',
   AI_MODEL: 'development-model',
   AI_API_KEY: 'development-ai-key',
-  AI_DAILY_BUDGET_EUR: '5.5',
-  AI_USER_DAILY_TOKENS: '1000',
   AUTH_SECRET: 'development-auth-secret',
   APP_URL: 'http://localhost:3000',
   TURNSTILE_SECRET: 'development-turnstile-secret',
   TURNSTILE_SITE_KEY: 'development-turnstile-site-key',
-  EMAIL_API_KEY: 'development-email-key',
-  EMAIL_FROM: 'Atelier <noreply@example.invalid>',
-  SENTRY_DSN: 'https://public@example.invalid/1',
-  INTERNAL_PRINT_SECRET: 'development-print-secret',
 };
 
 describe('loadEnv', () => {
-  it('validates all environment variables and parses numeric limits', () => {
+  it('validates all required environment variables', () => {
     const result = loadEnv(validSource);
 
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.value.DATABASE_URL).toBe(validSource.DATABASE_URL);
-      expect(result.value.AI_DAILY_BUDGET_EUR).toBe(5.5);
-      expect(result.value.AI_USER_DAILY_TOKENS).toBe(1000);
     }
   });
 
@@ -80,18 +71,19 @@ describe('loadEnv', () => {
     expect(JSON.stringify(result)).not.toContain(secretSentinel);
   });
 
-  it('rejects non-numeric budgets and non-positive token limits', () => {
-    const invalidBudget = loadEnv({ ...validSource, AI_DAILY_BUDGET_EUR: 'many' });
-    const invalidTokens = loadEnv({ ...validSource, AI_USER_DAILY_TOKENS: '0' });
+  it('does not require variables that nothing reads', () => {
+    const removed = [
+      'AI_PROVIDER',
+      'AI_DAILY_BUDGET_EUR',
+      'AI_USER_DAILY_TOKENS',
+      'EMAIL_API_KEY',
+      'EMAIL_FROM',
+      'SENTRY_DSN',
+      'INTERNAL_PRINT_SECRET',
+    ];
 
-    expect(invalidBudget).toEqual({
-      ok: false,
-      error: { invalidVariables: ['AI_DAILY_BUDGET_EUR'] },
-    });
-    expect(invalidTokens).toEqual({
-      ok: false,
-      error: { invalidVariables: ['AI_USER_DAILY_TOKENS'] },
-    });
+    expect(Object.keys(Env.shape).filter((name) => removed.includes(name))).toEqual([]);
+    expect(loadEnv(validSource).ok).toBe(true);
   });
 
   it('rejects an R2 account id that could inject directives into the CSP', () => {
