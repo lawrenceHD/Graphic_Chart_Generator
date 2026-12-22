@@ -66,6 +66,26 @@ describe('StartForm ("Démarrer", US-01 then US-02)', () => {
     expect(takeInputs(PROJECT)?.logos[0]).toMatchObject({ file: PNG, primary: true });
   });
 
+  it('proposes the file name as the brand name, until the person types their own', async () => {
+    setup([]);
+    const named = new File(
+      [Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+      'atelier-horizon.png',
+    );
+    await userEvent.upload(screen.getByLabelText(frMessages.dropzone.choose), named);
+    await screen.findByText('atelier-horizon.png');
+    expect(screen.getByLabelText<HTMLInputElement>(t.name).value).toBe('Atelier horizon');
+    await userEvent.clear(screen.getByLabelText(t.name));
+    await userEvent.type(screen.getByLabelText(t.name), 'Horizon');
+    expect(screen.getByLabelText<HTMLInputElement>(t.name).value).toBe('Horizon');
+  });
+
+  it('speaks plain words, without internal jargon or the name of the AI provider', () => {
+    setup([]);
+    const copy = [t.brief, t.briefHint, t.logo, t.logoHint].join(' ');
+    expect(copy).not.toMatch(/Univers|Gemini/u);
+  });
+
   it('presents a light logo on a dark cover', async () => {
     setup([], true);
     await userEvent.upload(screen.getByLabelText(frMessages.dropzone.choose), PNG);
@@ -91,7 +111,11 @@ describe('StartForm ("Démarrer", US-01 then US-02)', () => {
     await userEvent.upload(screen.getByLabelText(frMessages.dropzone.choose), PNG);
     await screen.findByText('la-meza.png');
     await userEvent.click(screen.getByRole('button', { name: t.submit }));
-    expect((await screen.findByRole('alert')).textContent).toBe(t.rateLimited);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(t.rateLimited);
+    expect(t.rateLimited).toMatch(/1 heure/u);
+    expect(screen.getByRole('link', { name: t.signUp }).getAttribute('href')).toBe('/inscription');
+    expect(screen.getByRole('link', { name: t.signIn }).getAttribute('href')).toBe('/connexion');
     expect(navigate).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: t.submit })).toHaveProperty('disabled', false);
   });

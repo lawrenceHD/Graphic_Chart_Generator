@@ -9,9 +9,10 @@ import { BrandInputsPanel } from '../studio/brand-inputs-panel';
 import { holdInputs } from '../studio/pending-logo';
 import type { Fetcher } from '../studio/upload';
 import { isLightLogoFile } from './logo-image';
+import { suggestNameFromFile } from './name-from-file';
 import { startProject, type StartFailure } from './start-flow';
 
-// "Démarrer" from the studio mock-up (prototypes/studio, Start.tsx): the logo first (critique 2026-10-23), then
+// "Démarrer" from the studio mock-up: the logo first (critique 2026-10-23), then
 // the name and the brief, beside a 16:9 cover preview that follows what is typed. Sending creates the project, then the studio uploads the logo.
 const BRIEF_MAX = 8000;
 const browserFetch: Fetcher = (input, init) => fetch(input, init);
@@ -29,6 +30,7 @@ export function StartForm({
 }) {
   const t = useTranslations('start');
   const [name, setName] = useState('');
+  const [nameTyped, setNameTyped] = useState(false);
   const [brief, setBrief] = useState('');
   const [inputs, setInputs] = useState<BrandInputs>(EMPTY_INPUTS);
   const logo = primaryLogo(inputs) ?? null;
@@ -37,6 +39,13 @@ export function StartForm({
   const [missing, setMissing] = useState<'name' | 'logo' | null>(null);
   const [failure, setFailure] = useState<StartFailure | null>(null);
   const [sending, setSending] = useState(false);
+
+  // The file name is a first guess for the brand name; once the person has typed in the field, it stays theirs.
+  const logoName = logo?.name;
+  useEffect(() => {
+    if (logoName === undefined || nameTyped) return;
+    setName(suggestNameFromFile(logoName));
+  }, [logoName, nameTyped]);
 
   useEffect(() => {
     if (logo === null) {
@@ -112,11 +121,14 @@ export function StartForm({
           <p className="m-0 max-w-[52ch] text-lg text-ink-2">{t('lead')}</p>
         </div>
 
-        <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
-          <legend className="mb-3 flex w-full items-baseline justify-between p-0">
-            <span className="text-base font-semibold">{t('logo')}</span>
-            <span className="text-sm text-ink-3">{t('logoHint')}</span>
-          </legend>
+        <fieldset
+          aria-describedby="brand-logo-hint"
+          className="m-0 flex min-w-0 flex-col gap-3 border-0 p-0"
+        >
+          <legend className="mb-1 p-0 text-base font-semibold">{t('logo')}</legend>
+          <p id="brand-logo-hint" className="m-0 text-sm text-ink-3">
+            {t('logoHint')}
+          </p>
           <BrandInputsPanel value={inputs} onChange={setInputs} disabled={sending} />
           {missing === 'logo' ? (
             <p role="alert" className="m-0 text-sm text-danger">
@@ -140,6 +152,7 @@ export function StartForm({
             aria-invalid={missing === 'name'}
             aria-describedby={missing === 'name' ? 'brand-name-error' : undefined}
             onChange={(event) => {
+              setNameTyped(true);
               setName(event.target.value);
             }}
           />
@@ -203,6 +216,17 @@ export function StartForm({
                   </Link>
                 </>
               ) : null}
+              {failure.kind === 'http' && failure.status === 429 ? (
+                <>
+                  {' '}
+                  <Link href="/inscription" className="font-medium text-ink underline">
+                    {t('signUp')}
+                  </Link>{' '}
+                  <Link href="/connexion" className="font-medium text-ink underline">
+                    {t('signIn')}
+                  </Link>
+                </>
+              ) : null}
             </p>
           )}
         </div>
@@ -224,7 +248,7 @@ export function StartForm({
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-2 items-end gap-[4cqw]">
             <div className="min-w-0">
-              <p className="m-0 truncate font-display text-[8cqw] leading-[0.9] font-bold tracking-[-0.035em]">
+              <p className="m-0 line-clamp-2 font-display text-[6.5cqw] leading-[0.95] font-bold tracking-[-0.035em] [overflow-wrap:anywhere]">
                 {name.trim() || t('coverName')}
               </p>
               <p className="m-0 mt-[1.6cqw] line-clamp-2 text-[1.9cqw] leading-snug opacity-75">
