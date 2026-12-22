@@ -82,7 +82,7 @@ The AI works like a senior art director that shows its evidence, on top of deter
 - Demo brands, logos and briefs: `apps/web/src/landing/examples/data/` (each record states its logo provenance).
 - Owner's reference boards of professional brand guidelines: `corpus-reel/` (private, analysis only).
 - Studio inspiration (SETO): `C:\Users\KURO\Documents\Projects\inspi studio`.
-- Validated mock-up of the full flow: `prototypes/studio` (landing validated by the owner).
+- Validated mock-up of the full flow: the former `prototypes/studio`, now in the Git history only.
 - No customers, testimonials or usage figures exist yet; none may be invented.
 
 ## Product Principles

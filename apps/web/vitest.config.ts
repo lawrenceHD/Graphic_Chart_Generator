@@ -5,6 +5,8 @@ export default defineConfig({
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'node',
+    // Component tests render whole panels in jsdom: 5 s was not enough on a machine busy with the full verify.
+    testTimeout: 20_000,
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
   },
 });

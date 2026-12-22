@@ -15,7 +15,7 @@ import {
   type LogoFileType,
 } from './logo-file';
 
-// Dropzone of the studio mock-up (prototypes/studio, Start.tsx `Drop`): drag and drop, or a real button
+// Dropzone of the studio mock-up: drag and drop, or a real button
 // for keyboard and touch (09 §7). The pre-check spares a round trip; the server scan stays the authority.
 // Illustrator, EPS and PDF are read by the worker's vector converter (ADR-033).
 const ACCEPT =

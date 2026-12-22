@@ -12,7 +12,7 @@ Principes :
 2. **Thèmes jour, nuit et système, système par défaut** (ADR-027, remplace « thème sombre par défaut »). Les composants sont écrits avec des tokens : un thème n'est qu'un jeu de variables.
 3. **Effets de verre : sobriété.** Au plus **3 surfaces en verre dépoli visibles** simultanément, jamais sous du texte de contenu (seulement navigation et barres flottantes). Désactivés sous `prefers-reduced-transparency`, ou lorsque la fluidité mesurée passe sous 50 images par seconde : fond opaque de remplacement.
 4. **Densité maîtrisée** : une action principale par écran, hiérarchie par la taille et le poids, pas par les effets.
-5. **Landing** : celle de la maquette `prototypes/studio`, portée dans `apps/web` (ADR-027, remplace « landing gelée »).
+5. **Landing** : celle de l'ancienne maquette `prototypes/studio` (retirée le 2026-12-23, historique Git), portée dans `apps/web` (ADR-027, remplace « landing gelée »).
 
 ## 2. Tokens
 

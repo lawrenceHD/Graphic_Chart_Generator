@@ -56,3 +56,25 @@ __pycache__/
 gemini key.txt
 *key*.txt
 .claude/worktrees/
+
+# Third-party skills installed for this machine only (origins in ~/.agents/.skill-lock.json): not redistributed
+.claude/skills/accessibility-auditor/
+.claude/skills/animation-micro-interaction-pack/
+.claude/skills/anti-ui-slop/
+.claude/skills/code-review/
+.claude/skills/differential-review/
+.claude/skills/framer-motion-animator/
+.claude/skills/impeccable/
+.claude/skills/premium-frontend-ui/
+.claude/skills/react-audit-grep-patterns/
+.claude/skills/taste-design/
+.claude/skills/test-gap-audit/
+.claude/skills/ui-ux-pro-max/
+.claude/skills/web-design-reviewer/
+.claude/skills/web-perf/
+
+# Local ledger of the agent team
+.kuro/
+
+# Left on disk after the removal of the studio prototype: a local key and data of the private corpus
+prototypes/

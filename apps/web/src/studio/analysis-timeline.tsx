@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Button } from '../components/button';
 import { analysisNotice, timelineStatus, type StepState, type Timeline } from './timeline';
 
-// Timeline of the studio mock-up (prototypes/studio, Studio.tsx `Timeline` and `StepRow`), fed by the
+// Timeline of the studio mock-up, fed by the
 // real SSE events (AC-04.1). State = icon + words + colour, never colour alone (09 §5).
 const STEP_KEYS = ['read', 'palette', 'write', 'assemble'] as const;
 
