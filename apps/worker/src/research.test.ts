@@ -189,7 +189,8 @@ describe('aiResearch with a simulated Gemini (no network, no spend)', () => {
       expect.arrayContaining(['RESEARCH_FAILED', 'RESEARCH_REPLAYED_AFTER_FAILURE']),
     );
     // The cause (the quota) is kept for the logs, not lost behind the code.
-    expect(outcome.value.warnings).toContainEqual({ code: 'RESEARCH_FAILED', detail: 'AI_QUOTA' });
+    const failed = outcome.value.warnings.find(({ code }) => code === 'RESEARCH_FAILED');
+    expect(failed?.detail).toMatch(/^AI_QUOTA: /u);
     expect(outcome.value.plan.sections.some((section) => section.evidence.length > 0)).toBe(true);
     expect(saved).toEqual([]);
   });

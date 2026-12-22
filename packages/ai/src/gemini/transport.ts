@@ -22,8 +22,10 @@ export interface TransportOptions {
   apiKey: string;
   fetch: FetchLike;
   sleep: (ms: number) => Promise<void>;
-  // 07_AI_COPILOT.md §2: 30 s per call, 2 retries at most.
+  // 07_AI_COPILOT.md §2: 30 s for an embedding, 2 retries at most.
   timeoutMs?: number;
+  /** A generation reads an image and thinks first: 5 to 68 s measured on the free tier (2026-12-23). */
+  generateTimeoutMs?: number;
   retries?: number;
 }
 
@@ -44,7 +46,8 @@ export function createGeminiTransport(options: TransportOptions): GeminiTranspor
   const retries = options.retries ?? 2;
   const redact = (text: string): string =>
     options.apiKey ? text.replaceAll(options.apiKey, '[redacted]') : text;
-  const timeoutMs = options.timeoutMs ?? 30_000;
+  const embedTimeoutMs = options.timeoutMs ?? 30_000;
+  const generateTimeoutMs = options.generateTimeoutMs ?? 90_000;
   // The key travels only in this header: never in the URL, a log line or an error message.
   const headers = { 'Content-Type': 'application/json', 'x-goog-api-key': options.apiKey };
   return async (model, method, body) => {
@@ -52,7 +55,9 @@ export function createGeminiTransport(options: TransportOptions): GeminiTranspor
     if (options.apiKey.trim() === '') {
       return err({ code: 'AI_REQUEST_REJECTED', message: 'missing API key' });
     }
+    const timeoutMs = method === 'generateContent' ? generateTimeoutMs : embedTimeoutMs;
     let wait = 0;
+    let timeouts = 0;
     for (let attempt = 0; attempt <= retries; attempt += 1) {
       if (attempt > 0) await options.sleep(Math.max(wait, 2_000 * 2 ** (attempt - 1)));
       wait = 0;
@@ -65,7 +70,11 @@ export function createGeminiTransport(options: TransportOptions): GeminiTranspor
           signal: AbortSignal.timeout(timeoutMs),
         });
       } catch (error) {
-        last = error instanceof Error ? error.name : 'network error';
+        const name = error instanceof Error ? error.name : 'network error';
+        const timedOut = name === 'TimeoutError' || name === 'AbortError';
+        last = timedOut ? `${name} after ${String(timeoutMs)} ms` : name;
+        // A saturated model stays saturated: waiting the whole budget a third time would not help.
+        if (timedOut && ++timeouts > 1) break;
         continue;
       }
       let payload: unknown;

@@ -170,7 +170,22 @@ describe('runResearch', () => {
     if (!result.ok) return;
     expect(result.value.source).toBe('default');
     const failed = result.value.issues.find((issue) => issue.code === 'research-failed');
-    expect(failed?.detail).toBe('AI_QUOTA');
+    expect(failed?.detail).toBe('AI_QUOTA: daily quota');
+  });
+
+  it('keeps the real message of an exception that is not a transport failure, cleaned of any key', async () => {
+    const fakeKey = `AIzaSy${'a1B2c3D4e5F'.repeat(3)}`; // assembled here so secret scanners stay quiet
+    const throwing: GeminiTransport = () => {
+      throw new TypeError(`bad payload\n for ${fakeKey} <b>`);
+    };
+    const result = await runResearch(deps({ transport: throwing }), input);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.source).toBe('default');
+    const detail = result.value.issues.find((issue) => issue.code === 'research-failed')?.detail;
+    expect(detail).toContain('AI_UNAVAILABLE: TypeError: bad payload');
+    expect(detail).not.toContain('AIzaSy');
+    expect(detail).not.toMatch(/[\n<>]/u);
   });
 
   it('enforces the call budget', async () => {

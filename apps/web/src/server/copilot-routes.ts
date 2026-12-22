@@ -133,7 +133,7 @@ export function copilotAi(
         new Promise<void>((resolve) => {
           setTimeout(resolve, Math.min(ms, 4_000));
         }),
-      timeoutMs: 20_000,
+      generateTimeoutMs: 20_000,
       retries: 1,
     }),
   };

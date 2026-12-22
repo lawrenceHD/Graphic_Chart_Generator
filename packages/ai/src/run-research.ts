@@ -191,6 +191,17 @@ async function loadLibrary(
   return index.references;
 }
 
+// The cause goes to the logs and to a project event: no key, no markup, one short line.
+const DETAIL_MAX = 200;
+function failureDetail(error: { readonly code: string; readonly message: string }): string {
+  const message = error.message
+    .replace(/AIza[\w-]{10,}/gu, '[redacted]')
+    .replace(/[<>\p{Cc}]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  return (message === '' ? error.code : `${error.code}: ${message}`).slice(0, DETAIL_MAX);
+}
+
 export async function runResearch(
   deps: RunResearchDeps,
   input: RunResearchInput,
@@ -234,13 +245,13 @@ export async function runResearch(
   } catch (error) {
     result = err({
       code: 'AI_UNAVAILABLE',
-      message: error instanceof Error ? error.name : 'unexpected failure',
+      message: error instanceof Error ? `${error.name}: ${error.message}` : 'unexpected failure',
     });
   }
   const usage = budget.usage();
 
   if (!result.ok) {
-    addIssue(issues, { code: 'research-failed', detail: result.error.code });
+    addIssue(issues, { code: 'research-failed', detail: failureDetail(result.error) });
     if (recording) {
       addIssue(issues, { code: 'replayed-after-failure', detail: recording.recordedAt });
       return ok(replayed(recording, issues, language));

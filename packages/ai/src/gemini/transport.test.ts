@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createGeminiTransport } from './transport.js';
 
 type Reply = { status: number; body: unknown };
@@ -102,5 +102,53 @@ describe('createGeminiTransport hardening', () => {
     const result = await transport('m', 'generateContent', {});
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.message).not.toContain('secret-key');
+  });
+});
+
+describe('createGeminiTransport timeouts', () => {
+  // Measured on 2026-12-14: gemini-3.5-flash answered an image reading in 9 s, 22 s, 29 s and 48 s.
+  it('gives a reading more time than an embedding', () => {
+    const spy = vi.spyOn(AbortSignal, 'timeout');
+    const { fetch } = fakeFetch([
+      { status: 200, body: {} },
+      { status: 200, body: {} },
+    ]);
+    const transport = createGeminiTransport({ apiKey: 'k', fetch, sleep: noSleep });
+    return Promise.all([
+      transport('m', 'generateContent', {}),
+      transport('m', 'embedContent', {}),
+    ]).then(() => {
+      expect(spy.mock.calls.map(([ms]) => ms)).toEqual([90_000, 30_000]);
+      spy.mockRestore();
+    });
+  });
+
+  it('applies timeoutMs to embeddings and generateTimeoutMs to readings, and says which one fired', async () => {
+    const slow = (_url: string, init: { signal: AbortSignal }): Promise<Response> =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          resolve(new Response('{"ok":1}', { status: 200 }));
+        }, 80);
+        init.signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          const reason: unknown = init.signal.reason;
+          reject(reason instanceof Error ? reason : new Error('aborted'));
+        });
+      });
+    const transport = createGeminiTransport({
+      apiKey: 'k',
+      fetch: slow,
+      sleep: noSleep,
+      retries: 0,
+      timeoutMs: 20,
+      generateTimeoutMs: 500,
+    });
+    expect((await transport('m', 'generateContent', {})).ok).toBe(true);
+    const embedded = await transport('m', 'embedContent', {});
+    expect(embedded.ok).toBe(false);
+    if (!embedded.ok) {
+      expect(embedded.error.code).toBe('AI_UNAVAILABLE');
+      expect(embedded.error.message).toContain('TimeoutError after 20 ms');
+    }
   });
 });
