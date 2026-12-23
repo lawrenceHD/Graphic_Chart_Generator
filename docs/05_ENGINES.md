@@ -100,13 +100,15 @@ Une grappe est **chromatique** si `C ≥ chromaticThreshold`, sinon **neutre**.
 
 **Exclusivité (ADR-021)** : une grappe reçoit **au plus un rôle**. Les rôles sont attribués dans l'ordre `primary`, `accent`, `neutralDark`, `neutralLight`, `extra` ; chaque règle ne considère que les grappes encore sans rôle. Exemple : pour un logo noir seul, la grappe noire devient `primary` ; `neutralDark` n'a plus de candidate et est donc **dérivée**.
 
+Une grappe **teintée** est chromatique avec `L ≥ 0,12` (sous cette clarté, on voit du noir). Hors `primary`, une grappe de part < 1 % est un résidu de rendu et n'obtient aucun rôle (ADR-050).
+
 | Rôle | Règle | Si impossible |
 |---|---|---|
-| `primary` | Grappe chromatique de plus grande part (à égalité : plus grand `C`) | Plus grande grappe, quelle que soit sa nature |
-| `accent` | Parmi les autres grappes chromatiques de part ≥ 2 % et ΔE_OK(primary) ≥ 0,12 : celle de plus grand `C` | **Dérivée** (§2.6) |
-| `neutralDark` | Grappe neutre de plus faible `L`, avec `L ≤ 0.35` | **Dérivée** |
-| `neutralLight` | Grappe neutre de plus forte `L`, avec `L ≥ 0.90` | **Dérivée** |
-| `extra` | Jusqu'à 4 grappes restantes de part ≥ 2 % | Liste vide |
+| `primary` | Grappe teintée de plus grande part (à égalité : plus grand `C`) | Plus grande grappe, quelle que soit sa nature |
+| `accent` | 1. grappe teintée de part ≥ 2 % et ΔE_OK(primary) ≥ 0,12 : celle de plus grand `C × √part` ; 2. couleur sourde (`C ≥ 0,02`, `0,45 < L < 0,90`, part ≥ 5 %, même distance) de plus grande part ; 3. toute autre grappe teintée, la plus éloignée de `primary` | **Dérivée** (§2.6) |
+| `neutralDark` | Grappe neutre de plus grande part, avec `L ≤ 0,45` | **Dérivée** |
+| `neutralLight` | Grappe neutre de plus grande part, avec `L ≥ 0,90` | **Dérivée** |
+| `extra` | Jusqu'à 6 grappes restantes de part ≥ 1 %, à ΔE_OK ≥ 0,06 de toute couleur déjà retenue (en deçà : nuance d'un dégradé ou d'une compression) | Liste vide |
 
 Chaque jeton porte `source: 'extracted' | 'derived'`.
 

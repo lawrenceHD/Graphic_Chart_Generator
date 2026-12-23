@@ -19,6 +19,8 @@ const input: ComposeInput = {
       { hex: '#5500AA', source: 'extracted' },
       { hex: '#0055AA', source: 'extracted' },
       { hex: '#55AA00', source: 'extracted' },
+      { hex: '#AA5500', source: 'extracted' },
+      { hex: '#005500', source: 'extracted' },
     ],
   },
   variants: [
@@ -40,7 +42,7 @@ describe('composeInitialDocument (T-019 step 4, 07_AI_COPILOT.md §3.3)', () => 
       source: 'extracted',
       origin: 'measured',
     });
-    expect(document.tokens.colors.extra).toHaveLength(4);
+    expect(document.tokens.colors.extra).toHaveLength(6);
     expect(document.assets).toEqual({ logoSanitizedId: 'logo-1', variants: input.variants });
   });
 

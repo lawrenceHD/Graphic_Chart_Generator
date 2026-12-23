@@ -1,5 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { assignRoles, brandClusters, extractPalette, type PaletteRoles } from '@app/color-engine';
+import {
+  assignRoles,
+  brandClusters,
+  extractPalette,
+  snapClustersToPaints,
+  svgPaintHexes,
+  type PaletteRoles,
+} from '@app/color-engine';
 import type { ObjectStorage, ProjectEvent, VariantKind, Vectorizer } from '@app/contracts';
 import {
   analysisRuns,
@@ -108,7 +115,12 @@ async function palette(
   const { width, height, rgba } = image.value;
   const extracted = extractPalette({ width, height, data: new Uint8ClampedArray(rgba) });
   if (!extracted.ok) return err(extracted.error);
-  const clusters = brandClusters(extracted.value);
+  const measured = brandClusters(extracted.value);
+  // An SVG declares its colours: the ones read on its render are brought back to the exact values.
+  const clusters =
+    logo.mime === SVG
+      ? snapClustersToPaints(measured, svgPaintHexes(new TextDecoder().decode(bytes)))
+      : measured;
   const value: Palette = {
     clusters: clusters.map(({ hex, share }) => ({ hex, share })),
     background: extracted.value.background?.hex ?? null,

@@ -1,3 +1,4 @@
+import { deltaEOk, SHADE_DISTANCE } from '@app/color-engine';
 import type { ComposeColor, ComposeInput } from '@app/document';
 import type { LogoMeasure } from '@app/logo-kit';
 
@@ -17,30 +18,35 @@ interface Roles<Color> {
   readonly extra: readonly Color[];
 }
 
+/** The role colour a measured cluster belongs to: the same hex, else the nearest one it is a shade of. */
+function ownerOf(hex: string, colors: readonly RoleColor[]): RoleColor | undefined {
+  const near = colors
+    .map((color) => ({ color, distance: deltaEOk(color.hex, hex) }))
+    .filter(({ distance }) => distance < SHADE_DISTANCE)
+    .sort((first, second) => first.distance - second.distance);
+  return near[0]?.color;
+}
+
 /**
  * Each extracted colour with its share of the role colours measured on the logo: a hex held by two roles is
- * counted once (first role), the shares are scaled to sum to 1, a derived colour is not in the logo.
+ * counted once (first role), a shade that has no role counts with the colour it belongs to, the shares are
+ * scaled to sum to 1, a derived colour is not in the logo.
  */
 export function withShares(
   roles: Roles<RoleColor>,
   clusters: readonly { readonly hex: string; readonly share: number }[],
 ): Roles<ComposeColor> {
-  const shares = new Map(clusters.map(({ hex, share }) => [hex.toUpperCase(), share]));
   const ordered = [
     roles.primary,
     roles.accent,
     roles.neutralLight,
     roles.neutralDark,
     ...roles.extra,
-  ];
+  ].filter((color) => color.source === 'extracted');
   const counted = new Map<RoleColor, number>();
-  const seen = new Set<string>();
-  for (const color of ordered) {
-    const hex = color.hex.toUpperCase();
-    const share = color.source === 'extracted' ? shares.get(hex) : undefined;
-    if (share === undefined || seen.has(hex)) continue;
-    seen.add(hex);
-    counted.set(color, share);
+  for (const { hex, share } of clusters) {
+    const owner = ownerOf(hex, ordered);
+    if (owner !== undefined) counted.set(owner, (counted.get(owner) ?? 0) + share);
   }
   const total = [...counted.values()].reduce((sum, share) => sum + share, 0);
   const shared = (color: RoleColor): ComposeColor => {

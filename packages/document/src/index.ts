@@ -83,6 +83,7 @@ export {
   type Page,
   type PageData,
   type PageOverrides,
+  MAX_EXTRA_COLORS,
 } from './schema.js';
 export {
   checkTargetedUndo,

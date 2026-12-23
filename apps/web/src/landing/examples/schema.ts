@@ -1,4 +1,5 @@
 import { ArchetypeSchema, BrandValueSchema, PairingIdSchema, ToneSchema } from '@app/contracts';
+import { MAX_EXTRA_COLORS } from '@app/document';
 import { z } from 'zod';
 
 const HexSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/u);
@@ -34,7 +35,7 @@ export const DemoExampleSchema = z
         accent: ColorSchema,
         neutralLight: ColorSchema,
         neutralDark: ColorSchema,
-        extra: z.array(ColorSchema).max(4),
+        extra: z.array(ColorSchema).max(MAX_EXTRA_COLORS),
       })
       .strict(),
     pairingId: PairingIdSchema,

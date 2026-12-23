@@ -59,6 +59,21 @@ describe('withShares, counted once and normalised', () => {
   });
 });
 
+describe('withShares, shades of a role colour', () => {
+  it('counts a gradient or compression shade with the colour it belongs to', () => {
+    const shared = withShares(
+      { ...roles, neutralDark: { hex: '#0D181E', source: 'derived' }, extra: [] },
+      [
+        { hex: '#1F4BFF', share: 0.5 },
+        { hex: '#1E47EE', share: 0.25 },
+        { hex: '#FFFFFF', share: 0.25 },
+      ],
+    );
+    expect(shared.primary.share).toBeCloseTo(0.75, 10);
+    expect(shared.neutralLight.share).toBeCloseTo(0.25, 10);
+  });
+});
+
 describe('rulesOf', () => {
   const minimum = { heightPx: 24, widthPx: 68, heightMm: 5, widthMm: 14 };
   it('keeps the minimum of each version and says what x is', () => {

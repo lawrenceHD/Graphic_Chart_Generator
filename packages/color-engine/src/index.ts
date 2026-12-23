@@ -19,6 +19,7 @@ export {
   DEFAULT_EXTRACT_OPTIONS,
   DEFAULT_ROLE_OPTIONS,
   extractPalette,
+  SHADE_DISTANCE,
   snapClustersToPaints,
   SVG_SNAP_DISTANCE,
   svgPaintHexes,

@@ -338,6 +338,16 @@
 **Conséquences** : un binaire v3 ne lit plus un document v4. Un document sans plan garde ses 11 pages MVP, sans cadre ni sorte, mais reçoit sa signature. Les rendus des sortes, des cadres, du rythme, des intercalaires et de la page objet avec son bloc de spécification relèvent de R4, qui dessine en attendant le type de base. Le plan de recherche (`packages/ai`, `buildChartPlan`) reste sur `DENSE_PAGES` et doit passer au socle. Le titre à un mot en italique (spec §4.3) relève des clés i18n du studio : `DocumentTextSchema` refuse les balises dans le titre.
 **Alternatives rejetées** : 12 `PageType` nouveaux (casserait toutes les tables `Record<PageType, …>` du studio, du copilote et du worker, possédées par d'autres lots) ; les champs dans `page.data` sans changer de version (champs structurels non validés, que les commandes et le studio ne pourraient pas typer) ; une signature calculée au rendu (deux rendus, toile et PDF, qui pourraient diverger, et aucune trace des défauts) ; `Math.random` ou une graine injectée par l'appelant (paquet impur, ou une charte différente à chaque appel).
 
+## ADR-050 — Aucune couleur du logo perdue : rôles donnés par la surface, six couleurs complémentaires
+**Contexte** : mesuré le 2026-12-23 sur 30 vrais logos. Un bleu ardoise couvrant 59 % d'un logo n'obtenait aucun rôle, et un résidu de 0,6 % devenait le neutre sombre ; un quasi-noir de 0,5 % devenait l'accent ; au-delà de quatre couleurs complémentaires, les suivantes étaient jetées sans le dire ; et celles qui étaient gardées n'apparaissaient sur aucune page.
+**Décision** (`docs/05_ENGINES.md` §2.5, révise ADR-021 sur le choix, pas sur l'exclusivité) :
+1. Parmi les couleurs aptes à un rôle, la plus présente dans le logo l'obtient ; sous 1 % de surface, une grappe est un résidu.
+2. L'accent se choisit par vivacité pondérée par la surface, puis parmi les couleurs sourdes du logo ; une couleur dérivée n'est proposée que si le logo n'a rien d'autre.
+3. `tokens.colors.extra` passe de 4 à 6 entrées (`MAX_EXTRA_COLORS`) : l'extraction donne 8 grappes au plus, dont toujours la principale et l'accent. Borne élargie, aucune migration.
+4. Une nuance (ΔE_OK < 0,06) n'est pas listée ; sa surface compte avec sa couleur.
+5. Les couleurs lues sur le rendu d'un SVG sont ramenées aux valeurs exactes déclarées dans le fichier (hex, `rgb()`, `rgba()` opaque, noms CSS).
+**Conséquences** : un document composé avant le 2026-12-23 garde ses couleurs. Les couleurs complémentaires sont affichées et exportées partout où les rôles le sont.
+
 ---
 
 ## Décisions ouvertes

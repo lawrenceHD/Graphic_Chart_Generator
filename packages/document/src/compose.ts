@@ -36,6 +36,7 @@ import {
   type ColorOrigin,
   type ColorToken,
   type MinimumSize,
+  MAX_EXTRA_COLORS,
 } from './schema.js';
 import type { Typography } from './typography.js';
 
@@ -117,7 +118,6 @@ export interface ComposeError {
 }
 
 const MAX_BRAND_NAME = 60; // BrandAnalysis.brandName
-const MAX_EXTRA_COLORS = 4;
 // The MVP pages of 01_PRODUCT_MVP.md §4, mockups excepted: they come with mockup-engine (T-026).
 const PAGES: readonly PageType[] = [
   'cover',

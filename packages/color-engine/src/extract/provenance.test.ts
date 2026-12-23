@@ -203,6 +203,29 @@ describe('SVG paints are reproduced exactly', () => {
     expect(svgPaintHexes(svg)).toEqual(['#AABBCC', '#010203', '#112233', '#FF8800']);
   });
 
+  it('reads named colours, percentages and opaque alpha, skips translucent paints', () => {
+    const svg =
+      '<svg><path fill="Teal"/><path fill="#ff8800ff"/><path fill="#abcf"/><path fill="rgba(1,2,3,1)"/>' +
+      '<path style="fill: rgb(100%, 0%, 0%)"/><path fill="rgb(4 5 6)"/><path fill="#11223380"/>' +
+      '<path fill="rgba(9,9,9,.5)"/><path fill="transparent"/><path fill="currentColor"/></svg>';
+    expect(svgPaintHexes(svg)).toEqual([
+      '#008080',
+      '#FF8800',
+      '#AABBCC',
+      '#010203',
+      '#FF0000',
+      '#040506',
+    ]);
+  });
+
+  it('adds up two clusters that render the same declared paint', () => {
+    const palette = extractPalette(bands(['#2E7D32', '#2E7D32', '#1B6A25']));
+    if (!palette.ok) throw new Error(palette.error);
+    const snapped = snapClustersToPaints(palette.value.clusters, ['#2E7D32'], 0.1);
+    expect(snapped.map((c) => c.hex)).toEqual(['#2E7D32']);
+    expect(snapped[0]?.share).toBeCloseTo(1, 9);
+  });
+
   it('snaps a drifted cluster onto its declared fill, leaves foreign colours alone', () => {
     const image = bands(['#2E7D33', '#F2A901']);
     const palette = extractPalette(image);

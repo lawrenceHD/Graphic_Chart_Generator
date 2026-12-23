@@ -298,6 +298,9 @@ const AssetsSchema = z
   })
   .strict();
 
+/** ADR-050: eight colours can be read in a logo, two of them always primary and accent. */
+export const MAX_EXTRA_COLORS = 6;
+
 export const BrandDocumentSchema = z
   .object({
     schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
@@ -322,7 +325,7 @@ export const BrandDocumentSchema = z
             accent: ColorTokenSchema,
             neutralLight: ColorTokenSchema,
             neutralDark: ColorTokenSchema,
-            extra: z.array(ColorTokenSchema).max(4),
+            extra: z.array(ColorTokenSchema).max(MAX_EXTRA_COLORS),
           })
           .strict(),
         typography: TypographySchema,
