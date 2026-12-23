@@ -6,6 +6,16 @@ Modifications notables du projet, par ticket. Format inspiré de
 
 ## [Unreleased]
 
+### Corrigé (2026-12-23, lot 1 « Remettre debout », `docs/team/PLAN-2026-12-23.md`)
+- **Application** : toutes les pages répondaient 500 et le build échouait (`name-from-file.ts` contenait deux versions du fichier).
+- **Comptes** : inscription, connexion et déconnexion répondaient 500, car l'adresse du client était posée en recopiant la requête.
+- **Base** : une connexion lente due à une boucle bloquée est retentée une fois au lieu d'échouer.
+- **IA** : 90 s par génération au lieu de 30, une seule relance après dépassement, cause réelle gardée dans l'avertissement (clé masquée).
+- **Studio** : le sommaire ne s'ouvre plus hors de l'écran ; le suivi de lecture ne confond plus une page et une mise en situation.
+
+### Supprimé (2026-12-23)
+- Prototype `prototypes/studio`, composants d'interface sans usage, variables d'environnement jamais lues, copies de travail d'agents. Anciens plans archivés dans `docs/_archives/plans/`.
+
 ### Corrigé (2026-11-22, mockups par univers de marque, `docs/research/2026-11-22-scene-universes.md`)
 - **Mockups** : les pages mockups prennent les scènes de l'univers de la marque (16 univers lus du secteur et du brief), plus jamais celles de la section seule ; une marque de voyage ne reçoit plus de menu de restaurant. Champs `universes` et `affinity` dans `scene.json` (27 scènes taguées), finition par humeur (luxe : dorure ou gaufrage, ludique : impression, textile : broderie), aucune scène répétée d'une page à l'autre, repli neutre signalé si aucun univers n'est détecté.
 
