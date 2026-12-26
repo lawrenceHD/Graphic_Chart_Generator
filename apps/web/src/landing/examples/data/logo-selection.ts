@@ -29,8 +29,14 @@ const pick = (
 export const LOGO_SELECTION: readonly LogoPick[] = [
   pick('people-power', 'People Power', 'people-power.svg', 'Facilitation', 'abstract', [
     '#E3405F',
+    '#000043',
+    '#05B89B',
+    '#DCB900',
     '#775DE2',
-    '#FFFFFF',
+    '#781B61',
+    '#079100',
+    '#DB2E03',
+    '#053243',
   ]),
   pick('snowpack', 'Snowpack', 'snowpack.svg', 'Outils de développement', 'pictorial', ['#000000']),
   pick('buck', 'Buck', 'buck.svg', 'Outils de développement', 'pictorial', ['#4A69A5']),

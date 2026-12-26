@@ -77,7 +77,6 @@ export function buildExample(example: DemoExample): BuiltExample {
     document: composed.value,
     view: {
       ...view,
-      written: true,
       logo: {
         color: example.logo,
         vector: null,

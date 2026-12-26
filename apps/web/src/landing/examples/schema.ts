@@ -65,8 +65,8 @@ export const LogoPickSchema = z
     markType: z.enum(['wordmark', 'lettermark', 'letterform', 'emblem', 'pictorial', 'abstract']),
     /** One-colour files derived from the SVG by logo-kit (tools/logo-library/derive-mono.mjs): never redrawn. */
     monoLogos: z.object({ black: LogoSchema, white: LogoSchema }).strict(),
-    /** Colours read from the SVG, one to three. */
-    palette: z.array(HexSchema).min(1).max(3),
+    /** Every colour read from the SVG: overlapping shapes make colours of their own. */
+    palette: z.array(HexSchema).min(1).max(12),
   })
   .strict();
 

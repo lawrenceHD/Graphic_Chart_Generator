@@ -4,10 +4,10 @@ import type { PageType } from '@app/contracts';
 import type { PageFormat } from '@app/document';
 import { HeadingScope } from '../../../studio/pages/heading';
 import { layoutAt } from '../../../studio/pages/layout';
-import { RENDERERS } from '../../../studio/pages/pages';
+import { rendererOf } from '../../../studio/pages/kinds';
 import { occurrencesOf } from '../../../studio/pages/variant';
 import { orderedPages } from '../../../studio/workspace/brand-view';
-import { printContext } from '../../../studio/workspace/print-context';
+import { sheetContext } from '../../../studio/workspace/sheet-context';
 import { demoFor } from '../../demo';
 
 // A real page of an example brand's guideline, drawn by the studio's own renderers (the same context as the
@@ -63,9 +63,9 @@ export function CharterSheet({
   if (page === undefined) return null;
   const occurrence = occurrencesOf(pages)[index] ?? { index: 0, count: 1 };
   const context = {
-    ...printContext({
-      document,
+    ...sheetContext({
       page,
+      format,
       view,
       number: index + 1,
       total: pages.length,
@@ -75,7 +75,7 @@ export function CharterSheet({
     format,
     portrait: format === 'portrait',
   };
-  const Renderer = RENDERERS[page.type];
+  const Renderer = rendererOf(page);
   return (
     <HeadingScope value="none">
       <Renderer context={context} />

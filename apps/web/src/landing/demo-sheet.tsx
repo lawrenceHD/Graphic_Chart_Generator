@@ -1,7 +1,7 @@
 'use client';
 
 import type { PageType } from '@app/contracts';
-import { RENDERERS } from '../studio/pages/pages';
+import { rendererOf } from '../studio/pages/kinds';
 import { SHEET_WORDS } from '../studio/pages/sheet-words';
 import { orderedPages } from '../studio/workspace/brand-view';
 import { demoFor } from './demo';
@@ -26,7 +26,7 @@ export function DemoSheet({
   const index = pages.findIndex((page) => page.type === type);
   const page = pages[index];
   if (page === undefined) return null;
-  const Renderer = RENDERERS[type];
+  const Renderer = rendererOf(page);
   return (
     <Renderer
       context={{

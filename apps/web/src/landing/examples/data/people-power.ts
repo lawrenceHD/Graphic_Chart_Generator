@@ -1,8 +1,8 @@
 import { monoLogosOf } from './logo-selection';
 import type { DemoExample } from '../schema';
 
-// Facilitation & team cohesion, from a project of the owner's local database, shown as a demonstration.
-// Vector mark in public/demo/logos/people-power.svg.
+// Facilitation & team cohesion, shown as a demonstration. The mark is the owner's file (a JPEG of 600 px),
+// drawn by the product itself: vectorizeRaster of logo-kit (ADR-052), its nine colours included.
 export const PEOPLE_POWER: DemoExample = {
   id: 'people-power',
   projectId: '00000000-0000-4000-8000-000000000002',
@@ -13,13 +13,17 @@ export const PEOPLE_POWER: DemoExample = {
     "Ateliers d'intelligence collective, facilitation et cohésion d'équipe. Faire émerger les solutions du groupe plutôt que les imposer de l'extérieur.",
   logo: '/demo/logos/people-power.svg',
   monoLogos: monoLogosOf('people-power'),
-  logoProvenance: "Logo d'un projet de la base locale du propriétaire, affiché en démonstration",
+  logoProvenance:
+    "Fichier fourni par le propriétaire (JPEG), redessiné par l'application, affiché en démonstration",
   colors: {
     primary: { hex: '#E3405F', source: 'extracted' },
     accent: { hex: '#775DE2', source: 'extracted' },
     neutralLight: { hex: '#FFF5F7', source: 'derived' },
-    neutralDark: { hex: '#1C1518', source: 'derived' },
-    extra: [{ hex: '#05B89B', source: 'derived' }],
+    neutralDark: { hex: '#000043', source: 'extracted' },
+    extra: [
+      { hex: '#05B89B', source: 'extracted' },
+      { hex: '#DCB900', source: 'extracted' },
+    ],
   },
   pairingId: 'friendly-soft',
   archetype: 'creator',

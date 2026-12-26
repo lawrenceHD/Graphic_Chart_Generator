@@ -61,10 +61,9 @@ describe('logo selection', () => {
         expect(example.monoLogos, example.id).toBeUndefined();
         continue;
       }
-      const id = example.logo.replace('/demo/logos/', '').replace('.svg', '');
       expect(example.monoLogos, example.id).toEqual({
-        white: `/demo/logos/mono/${id}-white.svg`,
-        black: `/demo/logos/mono/${id}-black.svg`,
+        white: `/demo/logos/mono/${example.id}-white.svg`,
+        black: `/demo/logos/mono/${example.id}-black.svg`,
       });
     }
   });

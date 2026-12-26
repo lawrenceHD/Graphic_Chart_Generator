@@ -21,7 +21,7 @@ export function MethodFragment({ step }: { readonly step: StepKey }) {
     case 'drop':
       return (
         <div className="pm-frag pm-frag-drop" aria-hidden="true">
-          <span className="pm-frag-logo" style={{ background: view.colors.primary }}>
+          <span className="pm-frag-logo" style={{ background: view.colors.neutralLight }}>
             <img src={view.logo.color} alt="" decoding="async" />
           </span>
           <span className="pm-frag-file">{`${stem}.svg`}</span>
@@ -96,7 +96,7 @@ function variantTiles(
   colors: Grounds,
 ): readonly Tile[] {
   return [
-    { key: 'color', src: logo.color, ground: colors.primary },
+    { key: 'color', src: logo.color, ground: colors.neutralLight },
     { key: 'black', src: logo['mono-black'], ground: colors.neutralLight },
     { key: 'white', src: logo['mono-white'], ground: colors.neutralDark },
   ];
