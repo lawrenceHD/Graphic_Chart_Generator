@@ -49,6 +49,7 @@ uniform vec3 uTint;      // linear tint of the photographed surface
 uniform int uFinish;     // 0 print, 1 emboss, 2 deboss, 3 foil, 4 embroidery, 5 engrave, 6 screen
 uniform float uDisplace; // pixels of displacement per unit of luminance slope (fabric folds)
 uniform float uWeave;    // how much the support's texture breaks the ink (0 paper, 1 coarse fabric)
+uniform float uSheen;    // light above the tint: 1 reflected as is, 0 taken by the dye (matt cloth)
 uniform float uLogoLod;  // mip level whose texels are ~2 scene pixels (relief height map)
 uniform vec3 uLight;     // x right, y down, z towards the viewer
 uniform vec3 uFoilDark;
@@ -85,7 +86,8 @@ void main() {
     vec3 stock = max(uPaint, vec3(0.02));
     vec3 painted = uFinish == 6
       ? uPaint + max(base - uTint, vec3(0.0)) * 0.9          // a screen: lit from within, glare kept
-      : stock * min(shade, 1.0) + vec3(max(shade - 1.0, 0.0)) * 0.55; // ink on stock, sheen kept
+      : stock * min(shade, 1.0)                               // ink on stock, then its lit parts
+        + max(shade - 1.0, 0.0) * mix(stock, vec3(0.55), uSheen);
     colour = mix(colour, painted, m);
   }
 

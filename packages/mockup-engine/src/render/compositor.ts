@@ -41,11 +41,21 @@ function compile(gl: GL, vertex: string, fragment: string): WebGLProgram | null 
   return program;
 }
 
-function texture(gl: GL, source: TexImageSource | null, mipmaps: boolean): WebGLTexture {
+/**
+ * `kind` logo: filtered at every size, so its colours are uploaded multiplied by their alpha, as the shader
+ * reads them (rgb / a). Uploaded straight, every soft edge was divided twice: a white outline around the
+ * mark, and thin letters washed out.
+ */
+function texture(
+  gl: GL,
+  source: TexImageSource | null,
+  kind: 'plain' | 'photo' | 'logo',
+): WebGLTexture {
+  const mipmaps = kind !== 'plain';
   const tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, kind === 'logo');
   if (source === null)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -92,9 +102,9 @@ export function createCompositor(canvas: HTMLCanvasElement | OffscreenCanvas): C
     render(base, layers) {
       const { width, height } = canvas;
       gl.viewport(0, 0, width, height);
-      const photo = texture(gl, base, true);
+      const photo = texture(gl, base, 'photo');
       const targets = [0, 1].map(() => {
-        const tex = texture(gl, null, false);
+        const tex = texture(gl, null, 'plain');
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
         const fbo = gl.createFramebuffer();
         gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -119,8 +129,8 @@ export function createCompositor(canvas: HTMLCanvasElement | OffscreenCanvas): C
         const source = targets[current];
         const target = targets[1 - current];
         if (source === undefined || target === undefined) break;
-        const mask = texture(gl, layer.mask, false);
-        const logo = texture(gl, layer.logo, true);
+        const mask = texture(gl, layer.mask, 'plain');
+        const logo = texture(gl, layer.logo, 'logo');
         transient.push(mask, logo);
         gl.bindFramebuffer(gl.FRAMEBUFFER, target.fbo);
         bind(surface, 'uPrev', 0, source.tex);
@@ -137,6 +147,7 @@ export function createCompositor(canvas: HTMLCanvasElement | OffscreenCanvas): C
         gl.uniform1i(at('uFinish'), uniforms.finish);
         gl.uniform1f(at('uDisplace'), uniforms.displace);
         gl.uniform1f(at('uWeave'), uniforms.weave);
+        gl.uniform1f(at('uSheen'), uniforms.sheen);
         gl.uniform1f(at('uLogoLod'), uniforms.logoLod);
         gl.uniform3fv(at('uLight'), uniforms.light);
         gl.uniform3fv(at('uFoilDark'), uniforms.foilDark);

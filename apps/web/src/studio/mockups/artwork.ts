@@ -1,6 +1,6 @@
 import { contrastRatio } from '../../brand/color';
 import { fallbackOn } from '../soft-failure';
-import type { BrandView } from '../workspace/brand-view';
+import { isLightMark, type BrandView } from '../workspace/brand-view';
 
 // The brand's artwork for each printed object of a mockup, drawn the way a designer lays out collateral:
 // a business card front on the primary colour with the reversed logo, a back with the contact block, a
@@ -49,8 +49,9 @@ export async function loadLogos(view: BrandView): Promise<Logos> {
 
 /** The logo version that reads on a background: colour on light stock, else white or black. */
 export function logoFor(view: BrandView, background: string): 'color' | 'white' | 'black' {
-  if (contrastRatio(background, '#FFFFFF') < 1.25) return 'color';
-  if (contrastRatio(background, view.colors.neutralLight) < 1.2) return 'color';
+  const onLight = isLightMark(view) ? 'black' : 'color';
+  if (contrastRatio(background, '#FFFFFF') < 1.25) return onLight;
+  if (contrastRatio(background, view.colors.neutralLight) < 1.2) return onLight;
   // On a large brand field a designer reverses the mark out in white as soon as it holds (2.2:1, a mark
   // read at size, not body text); black only on light or bright fields.
   return contrastRatio('#FFFFFF', background) >= REVERSED_MIN ? 'white' : 'black';

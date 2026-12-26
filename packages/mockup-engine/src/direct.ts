@@ -75,6 +75,12 @@ const toHex = (unit: readonly number[]): string =>
 const PAPER_LUMINANCE = 0.75;
 // Elsewhere the colour logo is kept only if every ink reads on the stock.
 const INK_CONTRAST = 3;
+/** Under this ratio an ink of the logo melts into its background. */
+const LOST_CONTRAST = 1.3;
+const VERSION_INK: Readonly<Record<Exclude<LogoVersion, 'color'>, string>> = {
+  black: '#000000',
+  white: '#FFFFFF',
+};
 const SHAPE_ONLY: ReadonlySet<MockupFinish> = new Set(['foil', 'emboss', 'deboss', 'engrave']);
 const FOIL_MAX_LUMINANCE = 0.45;
 const RELIEF_MIN_LUMINANCE = 0.5;
@@ -95,15 +101,34 @@ function logoOn(
   const bright = luminance(background) >= PAPER_LUMINANCE;
   const inkReading =
     inks.length === 0 ? 0 : Math.min(...inks.map((ink) => contrast(ink, background)));
-  const colourReads = bright || inkReading >= INK_CONTRAST;
+  // A logo drawn in white is lost on light stock, however bright.
+  const lost = inks.length > 0 && inks.every((ink) => contrast(ink, background) < LOST_CONTRAST);
+  const colourReads = !lost && (bright || inkReading >= INK_CONTRAST);
   if (colourReads && has('color')) return 'color';
   const score: Record<LogoVersion, number> = {
-    color: bright ? INK_CONTRAST : inkReading,
+    color: bright && !lost ? INK_CONTRAST : inkReading,
     black: contrast('#000000', background),
     white: contrast('#FFFFFF', background),
   };
   const ranked = ALL_LOGOS.filter(has).sort((x, y) => score[y] - score[x]);
   return ranked[0] ?? 'color';
+}
+
+/**
+ * The colour of an object: the one of its turn, unless the brand has its colour logo only and a part of it
+ * would be lost there; then the next colour of the object that keeps it whole, else a neutral.
+ */
+function roleFor(
+  own: SurfacePaint,
+  choices: readonly SurfacePaint[],
+  keeps: (role: SurfacePaint) => boolean,
+): SurfacePaint {
+  if (keeps(own)) return own;
+  const repaintable = choices.some((entry) => entry !== 'none');
+  const others: readonly SurfacePaint[] = repaintable
+    ? [...choices, 'neutralLight', 'neutralDark']
+    : choices;
+  return others.find(keeps) ?? own;
 }
 
 function finishOn(finishes: readonly MockupFinish[], background: string): MockupFinish {
@@ -133,7 +158,17 @@ export function directScene(
     const key = choices.join();
     const turn = seen.get(key) ?? 0;
     seen.set(key, turn + 1);
-    const own = choices[turn % choices.length] ?? 'none';
+    const groundOf = (entry: SurfacePaint): string =>
+      entry === 'none' ? toHex(surface.baseTint) : palette[entry];
+    const own = roleFor(choices[turn % choices.length] ?? 'none', choices, (entry) => {
+      const ground = groundOf(entry);
+      if (SHAPE_ONLY.has(finishOn(surface.finishes, ground))) return true;
+      const version = logoOn(ground, inks, logos);
+      if (version !== 'color') return contrast(VERSION_INK[version], ground) >= LOST_CONTRAST;
+      const reading = inks.filter((ink) => contrast(ink, ground) >= LOST_CONTRAST).length;
+      // With another version at hand, a partly pale colour logo was preferred to it for a reason.
+      return reading === inks.length || (reading > 0 && logos.some((other) => other !== 'color'));
+    });
     // A colour is taken only where the scene lets the object be repainted (or keep its stock).
     const wanted = picked.paint;
     const role =
@@ -141,7 +176,7 @@ export function directScene(
         ? wanted
         : own;
     const paint = role === 'none' ? null : palette[role];
-    const background = paint ?? toHex(surface.baseTint);
+    const background = groundOf(role);
     // A logo the person chose is meant to be seen: unless they pick the finish, shape-only ones are skipped.
     const readable =
       picked.logo !== undefined ? surface.finishes.filter((entry) => !SHAPE_ONLY.has(entry)) : [];

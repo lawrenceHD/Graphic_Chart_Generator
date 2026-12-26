@@ -50,6 +50,45 @@ describe('directScene — the art direction of a mockup', () => {
     expect(directions.map((d) => d.paint)).toEqual(['#D88F7A', '#FCF3F0', '#1D1D1B']);
   });
 
+  it('paints the object where the only logo of the brand keeps all of its parts', () => {
+    const dark = scene(surface('apron', { paint: ['neutralDark'], finishes: ['embroidery'] }));
+    const paintOf = (logos?: readonly ('color' | 'white')[], patch = {}) =>
+      directScene(dark, LA_MEZA, PASTEL_INKS, patch, logos)[0]?.paint;
+
+    // The black ink of the logo is lost on the dark stock, and there is no white version to replace it.
+    expect(paintOf(['color'])).toBe('#FCF3F0');
+    expect(paintOf(['color', 'white'])).toBe('#1D1D1B');
+    // What the person decided is kept.
+    expect(paintOf(['color'], { apron: { paint: 'neutralDark' } })).toBe('#1D1D1B');
+  });
+
+  it('sets a white logo in black on light stock, and paints the object when it has no black version', () => {
+    const card = scene(surface('card', { paint: ['neutralLight', 'primary'] }));
+    const [both] = directScene(card, LA_MEZA, ['#FFFFFF']);
+    expect(both).toMatchObject({ paint: '#FCF3F0', logo: 'black' });
+    const [alone] = directScene(card, LA_MEZA, ['#FFFFFF'], {}, ['color']);
+    expect(alone).toMatchObject({ paint: '#D88F7A', logo: 'color' });
+    const [paper] = directScene(
+      scene(surface('sheet', { paint: ['neutralLight'] })),
+      LA_MEZA,
+      ['#FFFFFF'],
+      {},
+      ['color', 'white'],
+    );
+    expect(paper?.paint).toBe('#1D1D1B');
+  });
+
+  it('keeps the colour of the object when the finish only needs the shape of the logo', () => {
+    const [sign] = directScene(
+      scene(surface('sign', { paint: ['neutralDark'], finishes: ['foil', 'print'] })),
+      LA_MEZA,
+      PASTEL_INKS,
+      {},
+      ['color'],
+    );
+    expect(sign).toMatchObject({ paint: '#1D1D1B', finish: 'foil' });
+  });
+
   it('prints the colour logo only where it reads, a one-colour logo elsewhere', () => {
     const [onWhite, onTerracotta, onBlack] = directScene(
       scene(

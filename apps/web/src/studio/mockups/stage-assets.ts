@@ -1,5 +1,5 @@
 import type { LogoVersion } from '@app/mockup-engine';
-import type { BrandView } from '../workspace/brand-view';
+import { isLightMark, type BrandView } from '../workspace/brand-view';
 
 // Files the compositor reads: the images, the logo versions and the key a render depends on.
 export function loadImage(src: string): Promise<HTMLImageElement> {
@@ -21,6 +21,8 @@ export function logoSource(view: BrandView, version: LogoVersion): string {
 
 /** Colours of the logo: the palette's main colours, its neutrals when they were read on the logo. */
 export function brandInks(view: BrandView): string[] {
+  // A logo drawn in white has no other ink, whatever colours the brand was given since.
+  if (isLightMark(view)) return ['#FFFFFF'];
   const neutrals = (['neutralLight', 'neutralDark'] as const)
     .filter((role) => view.sources[role] === 'extracted')
     .map((role) => view.colors[role]);

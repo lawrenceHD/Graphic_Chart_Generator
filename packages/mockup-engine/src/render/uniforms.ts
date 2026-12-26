@@ -15,6 +15,8 @@ export interface SurfaceUniforms {
   readonly finish: number;
   readonly displace: number;
   readonly weave: number;
+  /** Share of the light above the tint that is a reflection (1) and not brighter dye (0). */
+  readonly sheen: number;
   readonly logoLod: number;
   readonly light: Vec3;
   readonly foilDark: Vec3;
@@ -53,6 +55,9 @@ const WEAVE: Partial<Record<SurfaceMaterial, number>> = {
   stone: 0.6,
   wood: 0.5,
 };
+
+// Cloth is matt: its lit folds show brighter dye. The other supports keep a reflection of the light.
+const SHEEN: Partial<Record<SurfaceMaterial, number>> = { fabric: 0.12 };
 
 const linear = (value: number): number =>
   value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -99,6 +104,7 @@ export function surfaceUniforms(input: UniformInput): SurfaceUniforms | null {
     finish: FINISH_CODES[input.finish],
     displace: DISPLACE[input.material] ?? 0,
     weave: WEAVE[input.material] ?? 0,
+    sheen: SHEEN[input.material] ?? 1,
     // A relief ~2.5 scene pixels wide.
     logoLod: Math.max(0, Math.log2(texelsPerPixel * 2.5)),
     light: input.light,

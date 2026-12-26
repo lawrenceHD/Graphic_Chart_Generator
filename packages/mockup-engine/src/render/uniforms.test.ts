@@ -58,6 +58,11 @@ describe('surfaceUniforms — what the surface shader receives', () => {
     expect(surfaceUniforms(input({ paint: '#000000' }))?.paint).toEqual([0, 0, 0]);
   });
 
+  it('keeps cloth matt: a lit fold is brighter dye, a lit metal shines', () => {
+    expect(surfaceUniforms(input({ material: 'metal' }))?.sheen).toBe(1);
+    expect(surfaceUniforms(input({ material: 'fabric' }))?.sheen).toBeLessThan(0.2);
+  });
+
   it('moves the print with the folds of fabric only, and sizes the relief to the projection', () => {
     expect(surfaceUniforms(input({ material: 'fabric' }))?.displace).toBeGreaterThan(0);
     expect(surfaceUniforms(input({ material: 'card' }))?.displace).toBe(0);

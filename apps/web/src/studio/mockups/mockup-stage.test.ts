@@ -53,4 +53,19 @@ describe('brandInks — the colours the art direction checks the logo against', 
     expect(brandInks(black)).toContain('#000000');
     expect(brandInks(black)).not.toContain(black.colors.neutralLight);
   });
+
+  it('counts white only for a logo drawn in white, whatever the colours of the brand', () => {
+    const white: BrandView = {
+      ...view,
+      colors: { ...view.colors, primary: '#FFFFFF' },
+      sources: {
+        primary: 'extracted',
+        accent: 'derived',
+        neutralLight: 'derived',
+        neutralDark: 'derived',
+      },
+      extra: [],
+    };
+    expect(brandInks(white)).toEqual(['#FFFFFF']);
+  });
 });
