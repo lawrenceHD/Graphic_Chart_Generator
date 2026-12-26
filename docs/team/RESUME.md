@@ -9,6 +9,7 @@
   1. Étendre `FONT_FAMILIES` (46 noms) aux 1 203 familles du catalogue et servir leurs fichiers nous-mêmes ; `servedFace()` dans `apps/web/src/brand/pairings.ts` et `SERVED` dans `apps/worker/src/logo-typography.ts` disent lesquelles le sont.
   2. Montrer les trois issues (trouvée, proches, aucune) et trois couples, joindre les polices et leur licence au kit.
   3. Les icônes : un essai à la main sur People Power (bandes, bouts droits, points, superpositions) est montré au propriétaire, avis attendu.
+- Défaut connu : avec une police de titre large (Montserrat), le titre de la page « Zone de protection et tailles minimales » passe sur trois lignes et touche la valeur de x (`apps/web/src/studio/pages/clear-space.tsx`). Vérifier les autres pages avec chaque police servie.
 - Le nom écrit dans le logo peut différer du nom de la marque : le demander à l'analyse IA ou au client.
 - `pnpm verify` au 2026-12-26 : vert, 2 245 tests, build de production compris.
 - Le logo déposé en image est redessiné par `packages/logo-kit/src/vector/` (ADR-052) ; l'ancien traceur et ses dépendances ont disparu.
