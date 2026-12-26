@@ -7,7 +7,7 @@ import {
   svgPaintHexes,
   type PaletteRoles,
 } from '@app/color-engine';
-import type { ObjectStorage, ProjectEvent, VariantKind, Vectorizer } from '@app/contracts';
+import type { ObjectStorage, ProjectEvent, VariantKind } from '@app/contracts';
 import {
   analysisRuns,
   and,
@@ -30,13 +30,20 @@ import {
   monochromeVariant,
   toLogoMeasures,
   STRUCTURE_THRESHOLD,
+  naturalSize,
+  surfaceClusters,
   vectorizeRaster,
   type MonoTarget,
 } from '@app/logo-kit';
 import { z } from 'zod';
 import { loadBrandContext } from './brand-context.js';
 import { rulesOf, withShares } from './compose-inputs.js';
-import { LOGO_FOR_AI, researchStep, type ResearchStepDeps } from './research-step.js';
+import {
+  LOGO_FOR_AI,
+  researchStep,
+  type ResearchStepDeps,
+  type RunLogEntry,
+} from './research-step.js';
 import { loadSuppliedVariants } from './supplied-logos.js';
 
 // Job project.analyze (02_ARCHITECTURE.md §5.2, decision T-019 part 2): 1 palette (color-engine) stored in
@@ -52,9 +59,10 @@ type Asset = typeof assets.$inferSelect;
 export interface AnalyzeDeps extends ResearchStepDeps {
   readonly orm: Orm;
   readonly storage: ObjectStorage;
-  readonly vectorizer: Vectorizer;
   /** Gemini (07_AI_COPILOT.md §2); absent without AI_API_KEY. */
   readonly ai?: { readonly transport: GeminiTransport; readonly model: string };
+  /** Receives the reason why the AI wrote no texts for a brand, for the logs of the worker. */
+  readonly onBrandTextsMissing?: (entry: RunLogEntry) => void;
 }
 
 // Lock of a running analysis: refreshed every 20 s, stale after 90 s (a worker that died mid-run).
@@ -112,18 +120,21 @@ async function palette(
       ? await deps.rasterizer.rasterize(new TextDecoder().decode(bytes), PALETTE_WIDTH)
       : await deps.normalizeRaster(bytes);
   if (!image.ok) return err(image.error.code);
-  const { width, height, rgba } = image.value;
+  // An upload saved larger than it was is full of blurred, false colours: they are read at its true size.
+  const { width, height, rgba } = logo.mime === SVG ? image.value : naturalSize(image.value);
   const extracted = extractPalette({ width, height, data: new Uint8ClampedArray(rgba) });
   if (!extracted.ok) return err(extracted.error);
   const measured = brandClusters(extracted.value);
-  // An SVG declares its colours: the ones read on its render are brought back to the exact values.
+  const background = extracted.value.background?.hex ?? null;
+  // An SVG declares its colours: the ones read on its render are brought back to the exact values. A raster
+  // logo mixes them on its edges: only the ones that cover a surface are colours of the brand.
   const clusters =
     logo.mime === SVG
       ? snapClustersToPaints(measured, svgPaintHexes(new TextDecoder().decode(bytes)))
-      : measured;
+      : surfaceClusters({ width, height, rgba }, measured, background);
   const value: Palette = {
     clusters: clusters.map(({ hex, share }) => ({ hex, share })),
-    background: extracted.value.background?.hex ?? null,
+    background,
     roles: assignRoles(clusters),
   };
   return ok({
@@ -156,8 +167,13 @@ async function tracedLogo(
   const { clusters, background } = stored.data.palette;
   const traced = await vectorizeRaster(
     raster.value,
-    { colors: clusters.map(({ hex }) => hex), background, width: VECTOR_WIDTH },
-    deps.vectorizer,
+    {
+      colors: clusters.map(({ hex }) => hex),
+      background,
+      width: VECTOR_WIDTH,
+      // The margins of the picture are not the logo: its proportions and its size are read without them.
+      frame: 'ink',
+    },
     deps.rasterizer,
   );
   // A logo the tracer cannot read keeps its upload alone: the analysis goes on, the step says why.
@@ -247,6 +263,7 @@ async function brandAnalysis(
   deps: AnalyzeDeps,
   logo: Asset,
   bytes: Uint8Array,
+  analysisId: string,
 ): Promise<Result<StepDone, string>> {
   const fallback = (code: string): StepDone => ({
     code,
@@ -284,7 +301,11 @@ async function brandAnalysis(
     },
     deps.ai.model,
   );
-  if (!analysis.ok) return ok(fallback(analysis.error.code));
+  if (!analysis.ok) {
+    const { code, message } = analysis.error;
+    deps.onBrandTextsMissing?.({ analysisId, projectId: logo.projectId, code, detail: message });
+    return ok(fallback(code));
+  }
   const value = analysis.value;
   return ok({
     save: async (tx: Tx) => {

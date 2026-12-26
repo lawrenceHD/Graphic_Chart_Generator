@@ -85,6 +85,24 @@ describe('structure of monochrome variants', () => {
     expect(plain.value.svg).toBe(mono(PLAIN).svg);
   });
 
+  it('gives plain paths, never masks: a printer or a design tool opens them as they are', async () => {
+    // Nested masks made Chrome run out of memory on the PDF of a real charter (99 marks, 36 masks each).
+    const badge = sanitized(
+      '<circle cx="50" cy="50" r="45" fill="#1F5F4A"/><path d="M30 30H70V42H56V72H44V42H30Z" fill="#F2D7A0"/>',
+    );
+    for (const [logo, target] of [
+      [FACETS, '#000000'],
+      [badge, '#FFFFFF'],
+    ] as const) {
+      const choice = await monochromeVariant(logo, target, rasterizer);
+      if (!choice.ok) throw new Error(choice.error.code);
+      expect(choice.value.drawing).not.toBe('plain');
+      expect(choice.value.svg).not.toContain('mask');
+      expect(new Set(choice.value.svg.match(/#[\dA-F]{6}/gu))).toEqual(new Set([target]));
+      expect(await structure(logo, choice.value.svg)).toBeGreaterThanOrEqual(0.9);
+    }
+  });
+
   it('a badge with light-ish lettering on it keeps the lettering as knockouts (not a solid block)', async () => {
     // Cream lettering (luminance 0.88, just under the §5.1 light threshold) on a dark badge.
     const badge = sanitized(

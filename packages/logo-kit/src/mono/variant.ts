@@ -1,5 +1,6 @@
 import type { RasterError, Rasterizer } from '@app/contracts';
 import { ok, type Result } from '@app/kernel';
+import { vectorizeRaster } from '../vector/trace.js';
 import { withoutBackdrop } from './backdrop.js';
 import { exteriorLoss, structureScore } from './fidelity.js';
 import {
@@ -26,6 +27,31 @@ export interface MonoChoice extends MonoVariant {
   readonly separated: boolean;
   /** Structure score of the returned drawing; null on the raster path (scored after vectorisation). */
   readonly structure: number | null;
+}
+
+// Pixels across for the redrawing of a masked variant, and the share of it to keep: below, the masks stay.
+const FLAT_WIDTH = 1600;
+const FLAT_FIDELITY = 0.98;
+
+/**
+ * The same variant without its masks: rendered large, then traced into plain paths. Nested masks print as
+ * pictures or exhaust the printer, and design tools open them badly.
+ */
+async function flattened(
+  svg: string,
+  target: MonoTarget,
+  rasterizer: Rasterizer,
+): Promise<Result<string, RasterError>> {
+  if (!svg.includes('<mask')) return ok(svg);
+  const image = await rasterizer.rasterize(svg, FLAT_WIDTH);
+  if (!image.ok) return image;
+  const { width } = image.value;
+  const traced = await vectorizeRaster(
+    image.value,
+    { colors: [target], background: null, width },
+    rasterizer,
+  );
+  return ok(traced.ok && traced.value.fidelity >= FLAT_FIDELITY ? traced.value.svg : svg);
 }
 
 // Tried after the plain drawing, in this order.
@@ -77,14 +103,18 @@ export async function monochromeVariant(
     }
     const score = await structureScore(logo.value, variant.value.svg, rasterizer);
     if (!score.ok) return score;
+    if (score.value < STRUCTURE_THRESHOLD && score.value <= (best.structure ?? 0)) continue;
+    const drawn = await flattened(variant.value.svg, target, rasterizer);
+    if (!drawn.ok) return drawn;
     const choice: MonoChoice = {
       ...variant.value,
+      svg: drawn.value,
       drawing: candidate.drawing,
       separated: candidate.drawing === 'separated',
       structure: score.value,
     };
     if (score.value >= STRUCTURE_THRESHOLD) return ok(choice);
-    if (score.value > (best.structure ?? 0)) best = choice;
+    best = choice;
   }
   return ok({ ...best, warnings: [...best.warnings, 'MONO_STRUCTURE_LOST'] });
 }

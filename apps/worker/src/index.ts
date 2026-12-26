@@ -8,7 +8,6 @@ import { startJobQueue } from '@app/db/queue';
 import { createR2Storage } from '@app/storage';
 import { createNodeRasterizer, normalizeRaster } from '@app/svg-engine/raster';
 import { analyzeProject, failTimedOutAnalysis } from './analyze.js';
-import { createVtracer } from './vectorizer.js';
 import { z } from 'zod';
 import { createLogger, errorSummary } from './logger.js';
 import type { ResearchLogEntry } from './research-step.js';
@@ -210,7 +209,6 @@ const scanDeps = {
   rasterizer: createNodeRasterizer(),
   normalizeRaster,
   ...(vectors === undefined ? {} : { vectors }),
-  vectorizer: createVtracer(),
   research,
   onResearchWarning: (entry: ResearchLogEntry) => {
     logger.warn({ event: 'research_warning', ...entry });

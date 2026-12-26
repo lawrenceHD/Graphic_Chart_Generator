@@ -29,9 +29,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { analyzeProject, failTimedOutAnalysis, type AnalyzeDeps } from './analyze.js';
 import { memoryStorage } from './memory-storage.js';
 import { aiResearch, replayResearch } from './research.js';
-import type { ResearchLogEntry } from './research-step.js';
+import type { RunLogEntry } from './research-step.js';
 import { indexText, okTransport, quotaTransport } from './research-fixtures.js';
-import { createVtracer } from './vectorizer.js';
 
 const adminUrl = integrationDatabaseUrl();
 const id = (): string => uuidV7(Date.now(), randomBytes(10));
@@ -66,7 +65,6 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
         storage: memoryStorage(objects),
         rasterizer,
         normalizeRaster,
-        vectorizer: createVtracer(),
         ...(ai === undefined ? {} : { ai }),
         ...(research === undefined ? {} : { research }),
         ...extra,
@@ -347,7 +345,44 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
     });
   });
 
-  it('step 4 composes the standard plan (14 dense pages and the tokens) by default, without warning', async () => {
+  it('step 3 logs why Gemini wrote no texts, with the run and the cause, and goes on', async () => {
+    projectId = id();
+    await test.database.orm
+      .insert(projects)
+      .values({ id: projectId, guestSessionId: guestId, title: 'Sans textes' });
+    const cursor = await lastEventId();
+    const logged: RunLogEntry[] = [];
+    const analysisId = await start(LOGO, 'image/svg+xml');
+    await run(
+      analysisId,
+      {
+        transport: () =>
+          Promise.resolve({
+            ok: false,
+            error: { code: 'AI_QUOTA', message: 'daily quota reached for gemini-test' },
+          }),
+        model: 'gemini-test',
+      },
+      undefined,
+      { onBrandTextsMissing: (entry) => logged.push(entry) },
+    );
+    expect(logged).toEqual([
+      {
+        analysisId,
+        projectId,
+        code: 'AI_QUOTA',
+        detail: 'daily quota reached for gemini-test',
+      },
+    ]);
+    expect(await runRow(analysisId)).toMatchObject({ status: 'done', step: 4 });
+    expect(
+      (await eventsAfter(cursor)).some(
+        ({ event }) => event.type === 'analysis.step' && event.data.code === 'AI_QUOTA',
+      ),
+    ).toBe(true);
+  });
+
+  it('step 4 composes the standard plan of 32 pages by default, without warning', async () => {
     projectId = id();
     await test.database.orm
       .insert(projects)
@@ -412,7 +447,7 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
 
     it('logs each warning with its cause and the run, and the logo render failure', async () => {
       await fresh('Logs');
-      const logged: ResearchLogEntry[] = [];
+      const logged: RunLogEntry[] = [];
       const research: NonNullable<AnalyzeDeps['research']> = {
         plan: () => Promise.reject(new TypeError('boom')),
       };
@@ -482,6 +517,9 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
       expect(document.pages.some((page) => JSON.stringify(page.data).includes('menu-1'))).toBe(
         true,
       );
+      // The researched charter is the signature charter too, its kinds included (ADR-051).
+      expect(document.pages).toHaveLength(STANDARD_PAGE_COUNT);
+      expect(document.pages.filter((page) => page.kind === 'divider')).toHaveLength(6);
       expect(saved).toHaveLength(1);
       expect(await doneCodes(cursor)).toEqual([undefined]);
     });
