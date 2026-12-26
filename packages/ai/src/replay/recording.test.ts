@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadFontCatalogue } from '../fonts/catalogue.js';
 import type { GeminiTransport } from '../gemini/transport.js';
 import { direction as axis, reference } from '../references/fixtures.js';
-import { researchBrand } from '../research.js';
+import { RESEARCH_WARNINGS, researchBrand } from '../research.js';
 import {
   createRecording,
   fingerprintLogo,
@@ -51,6 +51,12 @@ describe('research recording', () => {
     const parsed = parseRecording(serializeRecording(recording));
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(parsed.value).toEqual(recording);
+  });
+
+  it('replays a recording whatever warnings its research raised', async () => {
+    const research = { ...(await liveResearch()), warnings: [...RESEARCH_WARNINGS] };
+    const recording = createRecording(research, image, '2026-11-07T10:00:00.000Z');
+    expect(parseRecording(serializeRecording(recording))).toEqual({ ok: true, value: recording });
   });
 
   it('rejects corrupt or tampered recordings instead of replaying them', async () => {

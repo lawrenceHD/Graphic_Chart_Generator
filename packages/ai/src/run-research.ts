@@ -1,10 +1,11 @@
 import { HexColor, type ChartPlan, type IndexedReference } from '@app/contracts';
+import { standardChartPlan } from '@app/document';
 import { err, ok, type Result } from '@app/kernel';
 import { z } from 'zod';
 import type { FontFamily } from './fonts/catalogue.js';
 import type { ImageInput } from './gemini/logo-reading.js';
 import type { AiError, GeminiTransport } from './gemini/transport.js';
-import { defaultChartPlan, planFromDirection, type PlanLanguage } from './plan/chart-plan.js';
+import { planFromDirection, type PlanLanguage } from './plan/chart-plan.js';
 import { parseReferenceIndex } from './references/library.js';
 import { createRecording, findRecording, type ResearchRecording } from './replay/recording.js';
 import { researchBrand, type BrandResearch } from './research.js';
@@ -97,7 +98,7 @@ function cleanDirection(research: BrandResearch, issues: ResearchIssue[]): Brand
   return { ...research, direction: { ...research.direction, insights } };
 }
 
-// The plan of a sourced direction; an empty or refused one falls back to the default plan, visibly.
+// The plan of a sourced direction; an empty one falls back to the standard plan, visibly.
 function sourcedPlan(
   research: BrandResearch,
   issues: ResearchIssue[],
@@ -154,7 +155,7 @@ function degraded(
 ): ResearchOutcome {
   return {
     source: 'default',
-    plan: defaultChartPlan(language),
+    plan: standardChartPlan(language),
     ...(research ? { research } : {}),
     issues,
     usage,

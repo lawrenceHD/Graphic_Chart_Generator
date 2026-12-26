@@ -53,7 +53,7 @@ export interface ResearchPort {
   plan(input: ResearchInput): Promise<Result<ResearchResult, ResearchError>>;
 }
 
-/** No research configured: the 16-page standard plan, in the language of the project. */
+/** No research configured: the standard plan, in the language of the project. */
 export const defaultResearch: ResearchPort = {
   plan: (input) => Promise.resolve(ok({ plan: standardChartPlan(input.language), warnings: [] })),
 };

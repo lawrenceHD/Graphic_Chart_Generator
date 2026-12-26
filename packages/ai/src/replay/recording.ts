@@ -3,7 +3,7 @@ import { err, ok, type Result } from '@app/kernel';
 import { z } from 'zod';
 import { LogoReadingSchema } from '../gemini/logo-reading.js';
 import type { ArtDirection } from '../references/direction.js';
-import type { BrandResearch } from '../research.js';
+import { RESEARCH_WARNINGS, type BrandResearch } from '../research.js';
 
 // A recorded research is a JSON file: it is read back from disk, so it is untrusted until Zod says otherwise.
 // It lets the demo run without any Gemini call (the free quota is not guaranteed).
@@ -67,9 +67,7 @@ const ResearchSchema = z
       .array(z.object({ heading: ChoiceSchema, body: ChoiceSchema, score: z.number() }).strict())
       .max(10),
     deepQueries: z.array(z.string().max(200)).max(8),
-    warnings: z.array(
-      z.enum(['visual-similarity-unavailable', 'library-embedding-mismatch', 'empty-library']),
-    ),
+    warnings: z.array(z.enum(RESEARCH_WARNINGS)),
     embeddingError: z
       .enum(['AI_QUOTA', 'AI_UNAVAILABLE', 'AI_REQUEST_REJECTED', 'AI_OUTPUT_INVALID'])
       .optional(),

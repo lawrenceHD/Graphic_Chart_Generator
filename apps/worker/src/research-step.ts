@@ -14,8 +14,8 @@ import {
 // Width of the render of the logo that Gemini reads.
 export const LOGO_FOR_AI = 1024;
 
-/** A warning of the research with the run it belongs to: no secret, no content of the brief. */
-export interface ResearchLogEntry extends ResearchWarning {
+/** A degradation with the run it belongs to: no secret, no content of the brief. */
+export interface RunLogEntry extends ResearchWarning {
   readonly analysisId: string;
   readonly projectId: string;
 }
@@ -26,7 +26,7 @@ export interface ResearchStepDeps {
   /** Research of the chart plan (injected by the composition root); absent means `defaultResearch`. */
   readonly research?: ResearchPort;
   /** Receives every degradation of the research, for the logs of the worker. */
-  readonly onResearchWarning?: (entry: ResearchLogEntry) => void;
+  readonly onResearchWarning?: (entry: RunLogEntry) => void;
 }
 
 export interface ResearchStepRun {

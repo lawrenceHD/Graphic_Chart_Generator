@@ -10,7 +10,7 @@ import { createNodeRasterizer, normalizeRaster } from '@app/svg-engine/raster';
 import { analyzeProject, failTimedOutAnalysis } from './analyze.js';
 import { z } from 'zod';
 import { createLogger, errorSummary } from './logger.js';
-import type { ResearchLogEntry } from './research-step.js';
+import type { RunLogEntry } from './research-step.js';
 import { fromRepoRoot, loadRecordings, readCorpusIndex, writeRecording } from './corpus.js';
 import {
   aiResearch,
@@ -210,8 +210,11 @@ const scanDeps = {
   normalizeRaster,
   ...(vectors === undefined ? {} : { vectors }),
   research,
-  onResearchWarning: (entry: ResearchLogEntry) => {
+  onResearchWarning: (entry: RunLogEntry) => {
     logger.warn({ event: 'research_warning', ...entry });
+  },
+  onBrandTextsMissing: (entry: RunLogEntry) => {
+    logger.warn({ event: 'brand_texts_missing', ...entry });
   },
   ...(geminiTransport !== undefined
     ? {

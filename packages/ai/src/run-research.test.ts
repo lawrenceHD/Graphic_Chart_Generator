@@ -58,7 +58,7 @@ describe('runResearch', () => {
     if (!result.ok) return;
     expect(result.value.source).toBe('live');
     expect(
-      result.value.plan.sections.find((entry) => entry.title === 'Menu and cards')?.evidence,
+      result.value.plan.sections.find((entry) => entry.section === 'menu')?.evidence,
     ).toContain('menu-1');
     expect(result.value.recording?.recordedAt).toBe('2026-11-07T10:00:00.000Z');
     expect(calls).toBe(2);

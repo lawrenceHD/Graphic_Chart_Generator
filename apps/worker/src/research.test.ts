@@ -138,7 +138,7 @@ describe('aiResearch with a simulated Gemini (no network, no spend)', () => {
     expect(outcome.ok).toBe(true);
     if (!outcome.ok) return;
     expect(outcome.value.plan.sections.some((section) => section.evidence.length > 0)).toBe(true);
-    expect(outcome.value.plan.sections).not.toEqual(standardChartPlan('fr').sections);
+    expect(outcome.value.plan.sections).toHaveLength(STANDARD_PAGE_COUNT);
     expect(saved).toHaveLength(1);
   });
 
@@ -157,11 +157,11 @@ describe('aiResearch with a simulated Gemini (no network, no spend)', () => {
   it('asks for page titles in the language of the project', async () => {
     const outcome = await port({}).plan({ ...input, language: 'fr' });
     expect(outcome.ok && outcome.value.plan.sections.map((section) => section.title)).toContain(
-      'Couleurs : valeurs et rôles',
+      'Palette et rôles',
     );
     const english = await port({}).plan({ ...input, language: 'en' });
     expect(english.ok && english.value.plan.sections.map((section) => section.title)).toContain(
-      'Colours: values and roles',
+      'Palette and roles',
     );
   });
 

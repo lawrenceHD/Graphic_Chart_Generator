@@ -29,12 +29,14 @@ export interface ResearchInput {
   purpose?: SearchPurpose;
 }
 
-export type ResearchWarning =
-  | 'visual-similarity-unavailable'
-  | 'library-embedding-mismatch'
-  | 'empty-library'
+export const RESEARCH_WARNINGS = [
+  'visual-similarity-unavailable',
+  'library-embedding-mismatch',
+  'empty-library',
   // The library holds no reference of the brand's sector: sector similarity then rests on related sectors only.
-  | 'sector-not-indexed';
+  'sector-not-indexed',
+] as const;
+export type ResearchWarning = (typeof RESEARCH_WARNINGS)[number];
 
 export interface BrandResearch {
   reading: LogoReading;
