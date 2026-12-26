@@ -10,6 +10,8 @@ import { createContext, useContext, type CSSProperties, type ReactNode } from 'r
  */
 export type HeadingScopeValue = 'h1' | 'none';
 
+const HEADINGS = { 1: 'h1', 2: 'h2', 3: 'h3' } as const;
+
 const Scope = createContext<HeadingScopeValue>('h1');
 
 export function HeadingScope({
@@ -28,13 +30,13 @@ export function PageHeading({
   style,
   children,
 }: {
-  readonly level: 1 | 2;
+  readonly level: 1 | 2 | 3;
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly children: ReactNode;
 }) {
   const scope = useContext(Scope);
-  const Tag = scope === 'none' ? 'p' : level === 1 ? 'h1' : 'h2';
+  const Tag = scope === 'none' ? 'p' : HEADINGS[level];
   return (
     <Tag className={className} style={style}>
       {children}

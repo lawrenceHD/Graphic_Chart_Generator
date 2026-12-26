@@ -9,14 +9,13 @@ const COLS = 6;
 const ROWS = 4;
 
 // Visual language (AGR p6, POR « A Malha », INS p75): the pattern drawn from the logo, what is fixed and
-// what is free. Photography and illustration have no data yet: the page says so instead of inventing them.
+// what is free.
 export function VisualLanguage({ context }: { readonly context: SheetContext }) {
   const words = SECTION_WORDS[context.view.language].pattern;
   const ink = inkOf(context);
   const rules = [
     { key: 'fixed', label: words.fixed, text: words.fixedText },
     { key: 'free', label: words.free, text: words.freeText },
-    { key: 'imagery', label: words.imagery, text: words.imageryText },
   ];
   return (
     <SheetFrame

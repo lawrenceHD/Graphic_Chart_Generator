@@ -21,7 +21,8 @@ const PER_PAGE = 3;
 /** The pages drawn without scenes: the visual language, and the vehicle the library has no photograph of. */
 const NO_SCENES: ReadonlySet<GuidelineSection> = new Set(['pattern', 'vehicle']);
 
-const SUBJECT: Partial<Record<GuidelineSection, readonly SceneCategory[]>> = {
+/** Families of scenes that show the subject of a section. */
+export const SUBJECT: Partial<Record<GuidelineSection, readonly SceneCategory[]>> = {
   stationery: ['stationery'],
   menu: ['hospitality', 'stationery'],
   packaging: ['packaging'],

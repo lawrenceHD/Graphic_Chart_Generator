@@ -3,6 +3,8 @@
 import { Check, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { inkOn, isDark } from '../../brand/color';
+import { isLightMark } from '../workspace/brand-view';
+import { groundFor, markOn } from './art/mark';
 import {
   LogoImage,
   PAPER,
@@ -32,7 +34,12 @@ interface Misuse {
 function logoPanels(context: SheetContext): readonly Misuse[] {
   const { view, words } = context;
   // A background close to the logo's own colour: the classic low-contrast misuse.
-  const clash = isDark(view.colors.primary) ? view.colors.neutralDark : view.colors.accent;
+  const { neutralLight, neutralDark, accent } = view.colors;
+  const clash = isLightMark(view)
+    ? neutralLight
+    : isDark(view.colors.primary)
+      ? neutralDark
+      : accent;
   return [
     { key: 'ok', label: words.dont.correct, ok: true },
     { key: 'stretch', label: words.dont.stretch, art: { transform: 'scaleX(1.45)' } },
@@ -58,7 +65,13 @@ function colourPanels(context: SheetContext): readonly Misuse[] {
   const { view, words } = context;
   const { primary, accent, neutralDark } = view.colors;
   return [
-    { key: 'white', label: words.logo.onLight, ok: true, background: PAPER },
+    {
+      key: 'white',
+      label: words.logo.onLight,
+      ok: true,
+      background: PAPER,
+      src: markOn(view, PAPER),
+    },
     {
       key: 'dark',
       label: words.logo.onDark,
@@ -94,16 +107,15 @@ function colourPanels(context: SheetContext): readonly Misuse[] {
 export function DoDont({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
   const ink = inkOf(context);
-  const light = view.colors.neutralLight;
+  const light = groundFor(view, view.colors.neutralLight);
   const shown = doDontView(occurrenceOf(context));
   const logo = logoPanels(context);
   const colours = colourPanels(context);
   const every = [...logo, ...colours];
   const single =
     shown.kind === 'single' ? every.find((panel) => panel.key === shown.panel) : undefined;
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
-  if (shown.kind === 'single' && single === undefined)
-    return <BeyondPage context={context} rank={occurrenceOf(context).index} />;
+  if (shown.kind === 'beyond') return <BeyondPage context={context} />;
+  if (shown.kind === 'single' && single === undefined) return <BeyondPage context={context} />;
   const panels = single !== undefined ? [single] : shown.kind === 'colours' ? colours : logo;
   return (
     <SheetFrame context={context} lead={words.lead.doDont} wide>
@@ -124,7 +136,9 @@ export function DoDont({ context }: { readonly context: SheetContext }) {
               }}
             >
               <LogoImage
-                src={panel.src ?? view.logo.color}
+                src={
+                  panel.src ?? (panel.key === 'contrast' ? view.logo.color : markOn(view, light))
+                }
                 className="h-[46%] w-[66%]"
                 style={panel.art}
               />

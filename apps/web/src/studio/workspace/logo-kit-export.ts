@@ -23,7 +23,11 @@ export function logoKitPlan(view: BrandView): KitEntry[] {
   const stem = fileStem(view.name);
   const root = `${stem}-logo`;
   const entries: KitEntry[] = [
-    { path: `${root}/original/${stem}-original`, source: view.logo.color, format: 'raw' },
+    {
+      path: `${root}/original/${stem}-original`,
+      source: view.logo.upload ?? view.logo.color,
+      format: 'raw',
+    },
   ];
   const version = (name: string, source: string | null, svg: boolean, tint?: string) => {
     if (source === null) return;

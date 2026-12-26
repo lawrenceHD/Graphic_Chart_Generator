@@ -22,6 +22,12 @@ describe('isLightLogo', () => {
     expect(isLightLogo(meza)).toBe(false);
   });
 
+  it('leaves a picture that brings its own white page on the light preview', () => {
+    // A JPEG of a dark logo is mostly white paper: on a black cover it was a white box.
+    const paper = [255, 255, 255, 255];
+    expect(isLightLogo(pixels(paper, paper, paper, paper, paper, [54, 60, 82, 255]))).toBe(false);
+  });
+
   it('ignores nearly transparent pixels and treats an empty image as dark-on-light', () => {
     expect(isLightLogo(pixels([255, 255, 255, 40], [0, 0, 0, 255]))).toBe(false);
     expect(isLightLogo(pixels(TRANSPARENT))).toBe(false);

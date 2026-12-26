@@ -5,6 +5,7 @@ import {
   LogoImage,
   PAPER,
   SheetFrame,
+  TEXT_FLOOR,
   inkOf,
   logoOn,
   occurrenceOf,
@@ -16,13 +17,20 @@ import {
   type SheetContext,
 } from './sheet';
 import { FullPage, M, T, caps } from './art/chrome';
-import { markOn } from './art/mark';
+import { isLightMark } from '../workspace/brand-view';
+import { groundFor, homeOf, markOn, readsOn } from './art/mark';
+import { LandmarkShape, LogoMask, signatureSource } from './signature';
+import { folioHolder } from './chapter-folio';
+import { SECTION_WORDS } from './section-words';
 import { moodOf, variantFor } from './art/mood';
 import { BeyondPage } from './beyond';
 import { PageHeading } from './heading';
 import { PlacedSlot } from './slot-grid';
 import { logoView, type LogoView } from './variant';
 import { logoBySection, sectionOf } from './section';
+
+const ratioIn = (language: 'fr' | 'en') =>
+  new Intl.NumberFormat(language === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: 2 });
 
 interface Version {
   readonly key: string;
@@ -34,11 +42,16 @@ interface Version {
 // R5: the official versions: colour, black, white, one brand colour, reversed out of the primary.
 function useVersions(context: SheetContext): readonly Version[] {
   const { view, words } = context;
-  const review = (kind: 'mono-black' | 'mono-white'): string =>
-    view.needsReview.includes(kind) ? ` · ${words.logo.review}` : '';
   const black = view.logo['mono-black'];
   const white = view.logo['mono-white'];
   const tint = useTintedLogo(black, view.colors.primary);
+  if ((black === null || white === null) && isLightMark(view))
+    return [
+      { key: 'reversed', background: view.colors.primary, label: words.logo.reversed },
+      { key: 'dark', background: view.colors.neutralDark, label: words.logo.onDark },
+    ]
+      .filter(({ background }) => readsOn(view, background))
+      .map((version) => ({ ...version, src: markOn(view, version.background) }));
   if (black === null || white === null)
     return [
       {
@@ -47,7 +60,7 @@ function useVersions(context: SheetContext): readonly Version[] {
         src: view.logo.color,
         label: words.logo.onLight,
       },
-      { key: 'white', background: PAPER, src: view.logo.color, label: words.logo.onColor },
+      { key: 'white', background: PAPER, src: view.logo.color, label: words.logo.onWhite },
     ];
   return [
     { key: 'reversed', background: view.colors.primary, src: white, label: words.logo.reversed },
@@ -55,13 +68,13 @@ function useVersions(context: SheetContext): readonly Version[] {
       key: 'white',
       background: view.colors.neutralDark,
       src: white,
-      label: `${words.logo.white}${review('mono-white')}`,
+      label: words.logo.white,
     },
     {
       key: 'black',
       background: PAPER,
       src: black,
-      label: `${words.logo.black}${review('mono-black')}`,
+      label: words.logo.black,
     },
     { key: 'tint', background: view.colors.neutralLight, src: tint, label: words.logo.tint },
   ];
@@ -110,13 +123,11 @@ function Flat({
 // side (5 columns), edge to edge.
 function Hero({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
+  const home = homeOf(view);
   const versions = useVersions(context);
   return (
     <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 44 }}>
-      <div
-        className="absolute inset-y-0 left-0"
-        style={{ width: '58.3%', background: view.colors.neutralLight }}
-      />
+      <div className="absolute inset-y-0 left-0" style={{ width: '58.3%', background: home }} />
       <PlacedSlot
         blocks={context.blocks}
         slot="logo"
@@ -126,7 +137,10 @@ function Hero({ context }: { readonly context: SheetContext }) {
       >
         <LogoImage src={view.logo.color} alt={view.name} className="size-full" />
       </PlacedSlot>
-      <p className="absolute m-0" style={{ ...caps(), left: u(M.side), top: u(8.4) }}>
+      <p
+        className="absolute m-0"
+        style={{ ...caps(), left: u(M.side), top: u(8.4), color: inkOn(home) }}
+      >
         {words.logo.primary}
       </p>
       <PlacedSlot
@@ -193,7 +207,7 @@ function VersionBands({ context }: { readonly context: SheetContext }) {
 // Crop: the mark alone, cropped by the edge of the page (the symbol and the favicon), beside its sizes.
 function Crop({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const field = view.colors.primary;
+  const field = groundFor(view, view.colors.primary);
   const icon = view.logo.favicon ?? view.logo.color;
   return (
     <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 46 }}>
@@ -252,7 +266,7 @@ function Crop({ context }: { readonly context: SheetContext }) {
         {[8, 5, 3].map((size) => (
           <div key={size} className="flex flex-col" style={{ gap: u(0.8) }}>
             <LogoImage src={icon} style={{ width: u(size), height: u(size) }} />
-            <span className="tabular" style={caps(T.folio)}>
+            <span className="tabular" style={caps()}>
               {String(size * 8)} px
             </span>
           </div>
@@ -262,24 +276,98 @@ function Crop({ context }: { readonly context: SheetContext }) {
   );
 }
 
-// The drawing's own proportions: its box, its axes and its width to height ratio (no redrawing, R1).
+// The primary logo alone, as large as its page allows, on a ground where its colours read: no guide, no rule.
+function Primary({ context: given }: { readonly context: SheetContext }) {
+  const { view, words } = given;
+  const names = SECTION_WORDS[view.language].logo;
+  const paper = paperOf(given);
+  const home = homeOf(view);
+  const context = contrastRatio(paper, home) < 1.3 ? given : { ...given, background: home };
+  const light = isLightMark(view);
+  const alone = view.logo['mono-black'] === null && view.logo['mono-white'] === null;
+  return (
+    <SheetFrame
+      context={context}
+      lead={names.primaryLead}
+      aside={
+        <div>
+          <Label>{words.logo.primary}</Label>
+          <p
+            className="m-0 text-pretty"
+            style={{ fontSize: u(TEXT_FLOOR.body), lineHeight: 1.45, marginTop: u(0.8) }}
+          >
+            {light
+              ? alone
+                ? names.useLightAlone
+                : names.useLight
+              : alone
+                ? names.useAlone
+                : names.use}
+          </p>
+        </div>
+      }
+    >
+      <div className="grid h-full place-items-center" data-home={home}>
+        <LogoImage src={view.logo.color} alt={view.name} className="h-[72%] w-[86%]" />
+      </div>
+    </SheetFrame>
+  );
+}
+
+/** The key shape: the primitive measured on the logo, else its own outline (never a default primitive). */
+function KeyShape({ context }: { readonly context: SheetContext }) {
+  const { view } = context;
+  const names = SECTION_WORDS[view.language].logo;
+  const signature = view.signature;
+  if (signature === undefined) return null;
+  const { landmark } = signature;
+  const ink = inkOf(context);
+  const color =
+    contrastRatio(view.colors.primary, paperOf(context)) >= 1.5 ? view.colors.primary : ink;
+  const outline = landmark.kind === 'silhouette' || signature.defaulted.includes('landmark');
+  return (
+    <div data-landmark={outline ? 'silhouette' : landmark.kind}>
+      <Label>{names.landmark}</Label>
+      <div style={{ height: u(9), width: u(outline ? 20 : 9), marginTop: u(1) }}>
+        {outline ? (
+          <LogoMask src={signatureSource(view)} color={color} className="block size-full" />
+        ) : (
+          <LandmarkShape landmark={landmark} color={color} className="size-full" />
+        )}
+      </div>
+      <p
+        className="m-0 text-pretty"
+        style={{ fontSize: u(TEXT_FLOOR.body), lineHeight: 1.45, marginTop: u(1) }}
+      >
+        {outline ? names.silhouette : folioHolder(view) === null ? names.shape : names.shapeFolio}
+      </p>
+    </div>
+  );
+}
+
+// The drawing's own proportions: its box, its axes and its width to height ratio (no redrawing, R1), and
+// the key shape the other pages take from it.
 function Construction({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
   const measured = useImageAspect(view.logo.color);
   const aspect = typeof measured === 'number' ? measured : 2;
   const ink = inkOf(context);
+  const mark = markOn(view, paperOf(context));
   const guide = `color-mix(in oklch, ${view.colors.accent} 70%, ${ink})`;
   const line = { background: guide, position: 'absolute' } as const;
   return (
     <SheetFrame
       context={context}
-      lead={words.lead.logo}
+      lead={SECTION_WORDS[view.language].logo.constructionLead}
       aside={
-        <div>
-          <Label>{words.logo.proportions}</Label>
-          <p className="tabular m-0" style={{ fontSize: u(2.2), marginTop: u(0.6) }}>
-            {aspect.toFixed(2)} : 1
-          </p>
+        <div className="grid" style={{ gap: u(3) }}>
+          <KeyShape context={context} />
+          <div>
+            <Label>{words.logo.proportions}</Label>
+            <p className="tabular m-0" style={{ fontSize: u(2.2), marginTop: u(0.6) }}>
+              {ratioIn(view.language).format(aspect)}&nbsp;:&nbsp;1
+            </p>
+          </div>
         </div>
       }
     >
@@ -291,7 +379,7 @@ function Construction({ context }: { readonly context: SheetContext }) {
           <div className="absolute inset-0 border border-dashed" style={{ borderColor: guide }} />
           <span style={{ ...line, left: '50%', top: 0, bottom: 0, width: 1 }} />
           <span style={{ ...line, top: '50%', left: 0, right: 0, height: 1 }} />
-          <LogoImage src={view.logo.color} alt={view.name} className="absolute inset-0 size-full" />
+          <LogoImage src={mark} alt={view.name} className="absolute inset-0 size-full" />
         </div>
       </div>
     </SheetFrame>
@@ -307,7 +395,7 @@ function Usages({ context }: { readonly context: SheetContext }) {
     { key: 'dark', background: neutralDark, label: words.logo.onDark, neutral: false },
     { key: 'primary', background: primary, label: words.logo.reversed, neutral: false },
     { key: 'accent', background: accent, label: words.logo.onAccent, neutral: false },
-  ];
+  ].filter((field) => readsOn(view, field.background));
   return (
     <FullPage context={context} field={paperOf(context)}>
       <PlacedSlot
@@ -338,7 +426,8 @@ export function LogoPage({ context }: { readonly context: SheetContext }) {
   const occurrence = occurrenceOf(context);
   const bySection = logoBySection(sectionOf(context, 'logo'));
   const shown: LogoView = bySection === null ? logoView(occurrence) : { kind: bySection };
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
+  if (shown.kind === 'beyond') return <BeyondPage context={context} />;
+  if (shown.kind === 'primary') return <Primary context={context} />;
   if (shown.kind === 'construction') return <Construction context={context} />;
   if (shown.kind === 'usages') return <Usages context={context} />;
   if (shown.kind === 'variants') return <VersionBands context={context} />;

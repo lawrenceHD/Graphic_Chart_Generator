@@ -1,7 +1,16 @@
 'use client';
 
 import { contrastRatio } from '../../brand/color';
-import { Measure, SheetFrame, inkOf, occurrenceOf, paperOf, u, type SheetContext } from './sheet';
+import {
+  TEXT_FLOOR,
+  Measure,
+  SheetFrame,
+  inkOf,
+  occurrenceOf,
+  paperOf,
+  u,
+  type SheetContext,
+} from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { typeView, type GlyphSet } from './variant';
@@ -128,7 +137,7 @@ function TypeSheet({
           className="m-0 border-t"
           style={{
             ...hairline(ink),
-            fontSize: u(1),
+            fontSize: u(TEXT_FLOOR.body),
             opacity: 0.7,
             paddingTop: u(1),
             letterSpacing: '0.04em',
@@ -202,7 +211,7 @@ export function Typography({ context }: { readonly context: SheetContext }) {
   if (bySection === 'families') return <Families context={context} />;
   if (bySection === 'hierarchy') return <Hierarchy context={context} />;
   const shown = typeView(occurrenceOf(context));
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
+  if (shown.kind === 'beyond') return <BeyondPage context={context} />;
   if (shown.kind === 'glyphs')
     return <Glyphs context={context} family={shown.family} set={shown.set} />;
   return <TypeSheet context={context} focus={shown.kind} />;

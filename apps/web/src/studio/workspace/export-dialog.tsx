@@ -84,7 +84,7 @@ export function ExportDialog({
     view === null
       ? []
       : ([
-          ['color', view.logo.color],
+          ['color', view.logo.upload ?? view.logo.color],
           ['vector', view.logo.vector],
           ['mono-black', view.logo['mono-black']],
           ['mono-white', view.logo['mono-white']],

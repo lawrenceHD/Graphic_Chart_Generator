@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import type { PageType } from '@app/contracts';
 import type { ColorRole } from '../workspace/brand-view';
 
@@ -129,7 +128,7 @@ export function manifestoView({ index, count }: Occurrence): ManifestoView {
 }
 
 export type LogoView =
-  { readonly kind: 'overview' | 'construction' | 'variants' | 'usages' } | Beyond;
+  { readonly kind: 'overview' | 'primary' | 'construction' | 'variants' | 'usages' } | Beyond;
 
 export function logoView({ index, count }: Occurrence): LogoView {
   if (count <= 1) return { kind: 'overview' };
@@ -153,25 +152,4 @@ export function contrastView({ index, count }: Occurrence): ContrastView {
   if (count <= 1) return { kind: 'matrix' };
   if (index === 0) return { kind: 'matrix' };
   return index === 1 ? { kind: 'pairs' } : beyond(index);
-}
-
-const EvidenceDataSchema = z.object({ evidence: z.array(z.string()) });
-
-/** References of proof (a file, a page of the site, a corpus entry) the plan attached to a page. */
-export function evidenceOf(data: unknown): readonly string[] {
-  const parsed = EvidenceDataSchema.safeParse(data);
-  if (!parsed.success) return [];
-  return parsed.data.evidence.map((entry) => entry.trim()).filter((entry) => entry !== '');
-}
-
-/**
- * One discreet line for the foot of a page, or null when the page carries no proof. The references are
- * counted, never listed: their identifiers mean nothing to the client reading the guideline.
- */
-export function evidenceLine(
-  label: (count: number) => string,
-  evidence: readonly string[],
-): string | null {
-  const count = new Set(evidence).size;
-  return count === 0 ? null : label(count);
 }

@@ -2,8 +2,11 @@
 
 import type { CSSProperties } from 'react';
 import { FullPage, M, T, caps } from './art/chrome';
+import { markOn } from './art/mark';
+import { percent } from './common';
 import { hexToOklch, inkOn, withLightness } from '../../brand/color';
 import {
+  TEXT_FLOOR,
   LogoImage,
   Measure,
   SheetFrame,
@@ -15,27 +18,28 @@ import {
   type SheetContext,
 } from './sheet';
 import { BeyondPage } from './beyond';
+import { isPortrait } from './kinds/shell';
 import { clearSpaceView } from './variant';
 import { SECTION_WORDS } from './section-words';
 import type { BrandView } from '../workspace/brand-view';
 
-// What x is, said on the page: measured on an element, the 0.25 × H convention, or Charta's defaults.
+// What x is, said on the page: measured on an element or the 0.25 × H convention; nothing for a default.
 function originOf(view: BrandView): string | null {
   const words = SECTION_WORDS[view.language].clearSpace;
-  if (view.rules.origin === 'default') return words.defaults;
+  if (view.rules.origin === 'default') return null;
   if (view.rules.clearSpaceSource === 'element') return words.element;
   return view.rules.clearSpaceSource === 'convention' ? words.convention : null;
 }
 
 // The minimum of each version (BBC p10, UNV p22, POR): the full logo, then its symbol alone.
-function Versions({ view }: { readonly view: BrandView }) {
+function Versions({ view, mark }: { readonly view: BrandView; readonly mark: string }) {
   const versions = view.rules.versions;
   if (versions === undefined) return null;
   const words = SECTION_WORDS[view.language].clearSpace;
   const mm = (value: number) =>
     `${new Intl.NumberFormat(view.language === 'fr' ? 'fr-FR' : 'en-GB').format(value)} mm`;
   const rows = [
-    { key: 'full', label: words.full, size: versions.full, src: view.logo.color },
+    { key: 'full', label: words.full, size: versions.full, src: mark },
     ...(versions.symbol === undefined
       ? []
       : [{ key: 'symbol', label: words.symbol, size: versions.symbol, src: view.logo.favicon }]),
@@ -61,7 +65,10 @@ function Versions({ view }: { readonly view: BrandView }) {
         </div>
       ))}
       {versions.symbol === undefined ? (
-        <p className="m-0" style={{ fontSize: u(0.85), opacity: 0.65, maxWidth: '40ch' }}>
+        <p
+          className="m-0"
+          style={{ fontSize: u(TEXT_FLOOR.caption), opacity: 0.65, maxWidth: '40ch' }}
+        >
           {words.symbolNone}
         </p>
       ) : null}
@@ -87,7 +94,10 @@ function Drawing({
   // The page's paper is the light neutral: the drawing's panel sits one step darker so it still reads.
   const paper = paperOf(context);
   const panel = withLightness(paper, hexToOklch(paper).L - 0.045);
+  const mark = markOn(view, panel);
   const guide = `color-mix(in oklch, ${view.colors.accent} 55%, ${inkOn(panel)})`;
+  // On a portrait page the drawing goes under its measure: a side panel would leave the title no room.
+  const stacked = isPortrait(context);
   const pctX = (ratio / totalWidth) * 100;
   const pctY = (ratio / totalHeight) * 100;
   const ghost = (style: CSSProperties) => (
@@ -108,10 +118,21 @@ function Drawing({
     </span>
   );
   return (
-    <FullPage context={context} field={paperOf(context)} box={{ left: M.side, right: 64 }}>
+    <FullPage
+      context={context}
+      field={paperOf(context)}
+      box={{ left: M.side, right: stacked ? M.side : 64 }}
+    >
       <div
-        className="absolute inset-y-0 right-0"
-        style={{ width: '62%', background: panel, containerType: 'size' }}
+        className="absolute right-0"
+        {...(stacked ? { 'data-stacked': true } : {})}
+        style={{
+          ...(stacked
+            ? { left: 0, top: u(33), bottom: u(25) }
+            : { top: 0, bottom: 0, width: '62%' }),
+          background: panel,
+          containerType: 'size',
+        }}
       >
         <div
           className="absolute"
@@ -145,7 +166,7 @@ function Drawing({
               outline: `1px dashed ${guide}`,
             }}
           >
-            <LogoImage src={view.logo.color} alt={view.name} className="size-full" />
+            <LogoImage src={mark} alt={view.name} className="size-full" />
           </div>
         </div>
       </div>
@@ -160,7 +181,7 @@ function Drawing({
             fontWeight: 700,
           }}
         >
-          x = {String(Math.round(ratio * 100))} %
+          x = {percent(Math.round(ratio * 100), view.language)}
         </p>
         <p
           className="m-0 text-pretty"
@@ -200,18 +221,18 @@ function Drawing({
               <MinSize
                 label={words.clearSpace.screen}
                 value={`${String(view.rules.minSizePx)} px`}
-                src={view.logo.color}
+                src={markOn(view, paper)}
                 height={2.8}
               />
               <MinSize
                 label={words.clearSpace.print}
                 value={`${String(view.rules.minSizeMm)} mm`}
-                src={view.logo.color}
+                src={markOn(view, paper)}
                 height={1.8}
               />
             </div>
           ) : (
-            <Versions view={view} />
+            <Versions view={view} mark={markOn(view, paper)} />
           )}
         </div>
       ) : null}
@@ -264,7 +285,7 @@ function Minimum({ context }: { readonly context: SheetContext }) {
                   key={factor}
                   label={factor === 1 ? words.clearSpace.minimum : `× ${String(factor)}`}
                   value={`${String(row.base * factor)} ${row.unit}`}
-                  src={view.logo.color}
+                  src={markOn(view, paperOf(context))}
                   height={row.height * factor}
                 />
               ))}
@@ -278,7 +299,7 @@ function Minimum({ context }: { readonly context: SheetContext }) {
 
 export function ClearSpace({ context }: { readonly context: SheetContext }) {
   const shown = clearSpaceView(occurrenceOf(context));
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
+  if (shown.kind === 'beyond') return <BeyondPage context={context} />;
   if (shown.kind === 'minimum') return <Minimum context={context} />;
   return <Drawing context={context} withMinimum={shown.kind === 'overview'} />;
 }

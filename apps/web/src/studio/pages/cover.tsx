@@ -3,9 +3,11 @@
 import { contrastRatio, inkOn } from '../../brand/color';
 import { LogoImage, logoOn, occurrenceOf, u, type SheetContext } from './sheet';
 import { FullPage, M, T, caps } from './art/chrome';
-import { MotifGrid, markOn } from './art/mark';
+import { isLightMark } from '../workspace/brand-view';
+import { MotifGrid, groundFor, homeOf, markOn } from './art/mark';
 import { moodOf, variantFor } from './art/mood';
 import { PageHeading } from './heading';
+import { isPortrait } from './kinds/shell';
 import { InlineSlot, PlacedSlot } from './slot-grid';
 
 type CoverKind = 'giant' | 'split' | 'mosaic';
@@ -17,9 +19,11 @@ const COVERS: readonly CoverKind[] = ['giant', 'split', 'mosaic'];
 // field turns to the light neutral and carries the upload itself, directly.
 export function Cover({ context }: { readonly context: SheetContext }) {
   const { view, blocks } = context;
+  const portrait = isPortrait(context);
   const reviewing = view.needsReview.length > 0 && context.background === undefined;
   const kind = variantFor(COVERS, moodOf(view.tone.axes), occurrenceOf(context));
-  const field = context.background ?? (reviewing ? view.colors.neutralLight : view.colors.primary);
+  const field =
+    context.background ?? (reviewing || isLightMark(view) ? homeOf(view) : view.colors.primary);
   const ink = inkOn(field);
   const accent = contrastRatio(view.colors.accent, field) >= 3 ? view.colors.accent : ink;
   const logo = reviewing ? view.logo.color : logoOn(view, field, true);
@@ -49,7 +53,7 @@ export function Cover({ context }: { readonly context: SheetContext }) {
   );
 
   if (kind === 'split') {
-    const paper = view.colors.neutralLight;
+    const paper = groundFor(view, view.colors.neutralLight);
     const split = reviewing ? view.colors.neutralDark : field;
     return (
       <FullPage context={context} field={paper} chrome={false}>
@@ -62,7 +66,13 @@ export function Cover({ context }: { readonly context: SheetContext }) {
           blocks={blocks}
           slot="title"
           defaults={{ column: 1, span: 5 }}
-          style={{ left: u(M.side + 1), top: u(15), color: inkOn(split), width: u(44) }}
+          style={{
+            left: u(M.side + 1),
+            top: u(15),
+            color: inkOn(split),
+            // The field is 58 % of the page: 41 u wide on a portrait page.
+            width: u(portrait ? 33 : 44),
+          }}
         >
           <InlineSlot blocks={blocks} slot="subtitle">
             <p className="m-0" style={{ ...caps(), opacity: 0.8 }}>
@@ -74,7 +84,7 @@ export function Cover({ context }: { readonly context: SheetContext }) {
             className="m-0"
             style={{
               fontFamily: view.pairing.display.css,
-              fontSize: u(7.4),
+              fontSize: u(portrait ? 6.4 : 7.4),
               lineHeight: 0.94,
               letterSpacing: '-0.035em',
               fontWeight: 700,
@@ -102,9 +112,9 @@ export function Cover({ context }: { readonly context: SheetContext }) {
           slot="logo"
           defaults={{ column: 8, span: 5 }}
           className="grid place-items-center"
-          style={{ left: '60.5%', right: u(M.side), top: u(9), bottom: u(9) }}
+          style={{ left: `calc(58.3% + ${u(5)})`, right: u(M.side), top: u(9), bottom: u(9) }}
         >
-          <LogoImage src={view.logo.color} alt={view.name} className="max-h-full max-w-full" />
+          <LogoImage src={markOn(view, paper)} alt={view.name} className="max-h-full max-w-full" />
         </PlacedSlot>
       </FullPage>
     );
@@ -113,12 +123,21 @@ export function Cover({ context }: { readonly context: SheetContext }) {
   if (kind === 'mosaic') {
     return (
       <FullPage context={context} field={field} chrome={false}>
-        <div className="absolute inset-y-0 right-0" style={{ width: '58.3%' }}>
-          <MotifGrid view={view} kind="repeat" cols={4} rows={5} />
+        {/* A portrait page is too narrow for two columns: the mosaic takes its upper half. */}
+        <div
+          className="absolute right-0 top-0"
+          style={portrait ? { left: 0, height: '52%' } : { bottom: 0, width: '58.3%' }}
+        >
+          <MotifGrid view={view} kind="repeat" cols={4} rows={portrait ? 4 : 5} />
         </div>
         <div
           className="absolute flex flex-col justify-between"
-          style={{ left: u(M.side), top: u(M.top), bottom: u(M.foot), width: u(46) }}
+          style={{
+            left: u(M.side),
+            top: portrait ? '56%' : u(M.top),
+            bottom: u(M.foot),
+            width: u(46),
+          }}
         >
           <InlineSlot
             blocks={blocks}
@@ -149,7 +168,7 @@ export function Cover({ context }: { readonly context: SheetContext }) {
 
   // giant: the mark large at the foot, its tone-on-tone echo cropped by the edge of the page.
   return (
-    <FullPage context={context} field={field}>
+    <FullPage context={context} field={field} chrome={false}>
       <LogoImage
         src={markOn(view, field)}
         className="absolute"

@@ -51,8 +51,9 @@ describe('views by section', () => {
     expect(manifestoBySection(null)).toBeNull();
   });
 
-  it('draws the logo anatomy and the versions on their own pages', () => {
-    expect(logoBySection('logo')).toBe('construction');
+  it('draws the primary logo, its construction and its versions on their own pages', () => {
+    expect(logoBySection('logo')).toBe('primary');
+    expect(logoBySection('logo-construction')).toBe('construction');
     expect(logoBySection('logo-variants')).toBe('variants');
     expect(logoBySection('palette')).toBeNull();
   });

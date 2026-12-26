@@ -1,8 +1,8 @@
-import type { BrandDocument, Page } from '@app/document';
+import { pageFormat, type BrandDocument, type Page } from '@app/document';
 import { describe, expect, it } from 'vitest';
 import { demoFor } from '../../landing/demo';
 import { orderedPages } from './brand-view';
-import { printContext } from './print-context';
+import { sheetContext } from './sheet-context';
 
 const { document: DOC } = demoFor('la-meza');
 const view = demoFor('la-meza').view;
@@ -11,9 +11,9 @@ const first = pages[0];
 const occurrence = { index: 0, count: 1 };
 
 function context(document: BrandDocument, page: Page) {
-  return printContext({
-    document,
+  return sheetContext({
     page,
+    format: pageFormat(document, page),
     view,
     number: 1,
     total: pages.length,
@@ -22,7 +22,7 @@ function context(document: BrandDocument, page: Page) {
   });
 }
 
-describe('print context of a page', () => {
+describe('context of a page, on the canvas and in print', () => {
   it('carries the type, the block overrides and the document format, not only a portrait flag', () => {
     if (first === undefined) throw new Error('no page');
     const blocks = { main: { hidden: true } };

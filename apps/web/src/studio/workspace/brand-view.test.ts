@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { demoFor } from '../../landing/demo';
 
 const { document: DEMO_DOCUMENT, view: DEMO_VIEW } = demoFor('la-meza');
-import { briefLead, briefStatement, orderedPages } from './brand-view';
+import { assetUrl } from './document-client';
+import { brandView, briefLead, briefStatement, orderedPages } from './brand-view';
 
 const BRIEF = [
   "# LA MEZA — Brief d'identité visuelle",
@@ -33,6 +34,41 @@ describe('what the pages read from the brief (quoted, never invented)', () => {
       'organiser et animer des rencontres conviviales.',
     );
     expect(briefStatement(BRIEF, ['vision'])).toBeNull();
+  });
+});
+
+describe('the logo an image upload is shown with', () => {
+  const UPLOAD = DEMO_DOCUMENT.assets.logoSanitizedId;
+  const DRAWING = '01a1fa13-3b85-706e-a1e8-26ff8466d4b1';
+  const shown = (needsReview: boolean) =>
+    brandView(
+      {
+        ...DEMO_DOCUMENT,
+        assets: {
+          ...DEMO_DOCUMENT.assets,
+          variants: [
+            { assetId: UPLOAD, kind: 'color', needsReview: false },
+            { assetId: DRAWING, kind: 'vector', needsReview },
+          ],
+        },
+      },
+      {
+        id: UPLOAD,
+        title: 'La Mèza',
+        language: 'fr',
+        industryLabel: null,
+        briefText: null,
+        status: 'ready',
+      },
+    ).logo;
+
+  it('is the drawing made from it, sharp at every size, and the upload stays at hand', () => {
+    expect(shown(false).color).toBe(assetUrl(DRAWING));
+    expect(shown(false).upload).toBe(assetUrl(UPLOAD));
+  });
+
+  it('is the upload when the drawing lost something of it', () => {
+    expect(shown(true).color).toBe(assetUrl(UPLOAD));
   });
 });
 

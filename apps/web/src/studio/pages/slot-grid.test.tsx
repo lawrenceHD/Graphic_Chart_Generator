@@ -34,26 +34,26 @@ const slotTag = (html: string, slot: string): string | undefined =>
 
 describe('slots of the sheet frame', () => {
   it('places the lead, the content and the aside where the archetype puts them without override', () => {
-    const html = render('palette');
+    const html = render('contrast');
     expect(slotTag(html, 'lead')).toContain('grid-column:1 / span 3');
     expect(slotTag(html, 'aside')).toContain('grid-column:1 / span 3');
-    expect(slotTag(html, 'swatches')).toContain('grid-column:4 / span 9');
+    expect(slotTag(html, 'pairs')).toContain('grid-column:4 / span 9');
     expect(html).not.toContain('--u-page) *');
-    expect(render('palette', { blocks: {} })).toBe(html);
+    expect(render('contrast', { blocks: {} })).toBe(html);
   });
 
   it('gives the content the whole width when the side blocks are hidden', () => {
-    const html = render('palette', {
+    const html = render('contrast', {
       blocks: { lead: { hidden: true }, aside: { hidden: true } },
     });
     expect(slotTag(html, 'lead')).toBeUndefined();
     expect(slotTag(html, 'aside')).toBeUndefined();
-    expect(slotTag(html, 'swatches')).toContain('grid-column:1 / span 12');
+    expect(slotTag(html, 'pairs')).toContain('grid-column:1 / span 12');
   });
 
   it('moves, orders and scales a block from its override', () => {
-    const blocks: BlockOverrides = { swatches: { column: 2, span: 8, order: 3, scale: 1.5 } };
-    const tag = slotTag(render('palette', { blocks }), 'swatches') ?? '';
+    const blocks: BlockOverrides = { pairs: { column: 2, span: 8, order: 3, scale: 1.5 } };
+    const tag = slotTag(render('contrast', { blocks }), 'pairs') ?? '';
     expect(tag).toContain('grid-column:2 / span 8');
     expect(tag).toContain('order:3');
     expect(tag).toContain('--u:calc(var(--u-page) * 1.5)');
@@ -69,8 +69,8 @@ describe('slots of the sheet frame', () => {
   });
 
   it('stacks the blocks in portrait, in the order of the overrides', () => {
-    const html = render('palette', { format: 'portrait', blocks: { swatches: { order: 0 } } });
-    expect(slotTag(html, 'swatches')).toContain('grid-row:1');
+    const html = render('contrast', { format: 'portrait', blocks: { pairs: { order: 0 } } });
+    expect(slotTag(html, 'pairs')).toContain('grid-row:1');
     expect(slotTag(html, 'lead')).toContain('grid-row:2');
     expect(slotTag(html, 'lead')).toContain('grid-column:1 / span 12');
     expect(html).toContain('grid-template-rows:minmax(0,1fr) auto auto');

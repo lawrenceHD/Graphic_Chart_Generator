@@ -1,24 +1,22 @@
 'use client';
 
-import { SheetFrame, u, type SheetContext } from './sheet';
+import { groundFor, markOn } from './art/mark';
+import { LogoImage, SheetFrame, paperOf, type SheetContext } from './sheet';
 
-// A page of a type the guideline has no further content for: it says so rather than repeat another page.
-export function BeyondPage({
-  context,
-  rank,
-}: {
-  readonly context: SheetContext;
-  readonly rank: number;
-}) {
+// A page of a type the guideline has no further content for. It is a client's document: the page carries the
+// logo, never a message about the plan.
+export function BeyondPage({ context: given }: { readonly context: SheetContext }) {
+  const paper = paperOf(given);
+  const ground = groundFor(given.view, paper);
+  const context = ground === paper ? given : { ...given, background: ground };
   return (
     <SheetFrame context={context}>
       <div className="grid h-full place-items-center">
-        <p
-          className="m-0 text-balance"
-          style={{ fontSize: u(1.4), opacity: 0.6, maxWidth: '48ch' }}
-        >
-          {context.words.beyond(rank)}
-        </p>
+        <LogoImage
+          src={markOn(context.view, ground)}
+          alt={context.view.name}
+          className="h-[36%] w-[48%]"
+        />
       </div>
     </SheetFrame>
   );

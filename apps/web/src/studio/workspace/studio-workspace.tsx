@@ -1,6 +1,6 @@
 'use client';
 
-import type { Command } from '@app/document';
+import { pageFormat, type Command } from '@app/document';
 import { Layers, MessageSquare, SlidersHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { MAIN_ID } from '../../components/skip-link-id';
 import { renderEveryStage } from '../mockups/mockup-stage';
 import { useDirecting } from '../mockups/use-directing';
-import { RENDERERS } from '../pages/pages';
+import { rendererOf } from '../pages/kinds';
 import { occurrencesOf } from '../pages/variant';
 import { brandView, orderedPages } from './brand-view';
 import { CopilotPanel } from './copilot-panel';
@@ -18,7 +18,7 @@ import { LeftRail } from './left-rail/left-rail';
 import { PagesPanel } from './left-rail/pages-panel';
 import { jumpToSheet } from './left-rail/sheet-jump';
 import { PageCanvas, type Selection } from './page-canvas';
-import { printContext } from './print-context';
+import { sheetContext } from './sheet-context';
 import { TopBar } from './top-bar';
 import { useStudio, type StudioFailure } from './use-studio';
 
@@ -299,10 +299,10 @@ export function StudioWorkspace({ projectId }: { readonly projectId: string }) {
       {view === null || document === null ? null : (
         <div className="print-only" aria-hidden="true">
           {pages.map((page, index) => {
-            const Renderer = RENDERERS[page.type];
-            const context = printContext({
-              document,
+            const Renderer = rendererOf(page);
+            const context = sheetContext({
               page,
+              format: pageFormat(document, page),
               view,
               number: index + 1,
               total: pages.length,

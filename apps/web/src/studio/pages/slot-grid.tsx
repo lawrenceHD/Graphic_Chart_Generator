@@ -12,7 +12,7 @@ import {
   type Placement,
   type ResolvedBlock,
 } from './slot-layout';
-import { u } from './units';
+import { TEXT_FLOOR, u } from './units';
 
 // The slot of each type that the content of a sheet (what SheetFrame receives as children) stands for;
 // the sheet's `lead` and `aside` are the slots of those names. A page with several content blocks names
@@ -55,7 +55,7 @@ export function SlotBlock({
   readonly slot: string;
   readonly block: ResolvedBlock;
   /** Grid row: 1 in a single-row grid, the stacking rank in portrait. */
-  readonly row: number;
+  readonly row: number | string;
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly children: ReactNode;
@@ -163,7 +163,7 @@ function Lead({ children }: { readonly children: ReactNode }) {
   return (
     <p
       className="m-0 text-pretty"
-      style={{ fontSize: u(1.05), lineHeight: 1.55, opacity: 0.78, maxWidth: '30ch' }}
+      style={{ fontSize: u(TEXT_FLOOR.body), lineHeight: 1.55, opacity: 0.78, maxWidth: '30ch' }}
     >
       {children}
     </p>

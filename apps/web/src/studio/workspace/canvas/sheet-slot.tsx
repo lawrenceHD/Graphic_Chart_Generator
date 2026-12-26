@@ -3,11 +3,11 @@
 import type { Page, PageFormat } from '@app/document';
 import type { CSSProperties } from 'react';
 import { isPortraitFormat } from '../../pages/page-format';
-import { RENDERERS } from '../../pages/pages';
-import { sectionOfData } from '../../pages/section';
-import { SHEET_WORDS } from '../../pages/sheet-words';
-import { evidenceOf, type Occurrence } from '../../pages/variant';
+import { rendererOf } from '../../pages/kinds';
+import { pageTitle } from '../../pages/kinds/kind-scenes';
+import type { Occurrence } from '../../pages/variant';
 import type { BrandView } from '../brand-view';
+import { sheetContext } from '../sheet-context';
 import { SheetLabel } from './sheet-label';
 
 export function SheetSlot({
@@ -32,16 +32,14 @@ export function SheetSlot({
   readonly selected: boolean;
   readonly onSelect: () => void;
 }) {
-  const type = page.type;
   const portrait = isPortraitFormat(format);
-  const words = SHEET_WORDS[view.language];
   const style: CSSProperties & Record<'--d', string> = { '--d': `${String(index * 0.07)}s` };
-  const Renderer = RENDERERS[type];
+  const Renderer = rendererOf(page);
   return (
     <div className="sheet-in min-w-0 scroll-mt-14" style={style} data-sheet={page.id}>
       <SheetLabel
         number={index + 1}
-        title={page.title}
+        title={pageTitle(view, index + 1, page.title)}
         selected={selected}
         portrait={portrait}
         onSelect={onSelect}
@@ -53,22 +51,7 @@ export function SheetSlot({
         className={`rounded-[16px] shadow-[0_1px_2px_oklch(0.2_0.01_60/0.06),0_18px_40px_-18px_oklch(0.2_0.01_60/0.32)] outline-2 outline-offset-[6px] transition-[outline-color] ${selected ? 'outline-ink' : 'outline-transparent'} ${portrait ? 'mx-auto w-[56%]' : ''}`}
       >
         <Renderer
-          context={{
-            view,
-            words,
-            number: index + 1,
-            total,
-            portrait,
-            format,
-            type,
-            blocks: page.overrides.blocks,
-            title: page.title,
-            background: page.overrides.background,
-            year,
-            occurrence,
-            evidence: evidenceOf(page.data),
-            section: sectionOfData(page.data),
-          }}
+          context={sheetContext({ page, format, view, number: index + 1, total, year, occurrence })}
         />
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { hairline } from './common';
-import { Label, Measure, SheetFrame, inkOf, u, type SheetContext } from './sheet';
+import { TEXT_FLOOR, Label, Measure, SheetFrame, inkOf, u, type SheetContext } from './sheet';
 import { fallbackOf, typeScale } from './section';
 import { SECTION_WORDS } from './section-words';
 
@@ -30,19 +30,25 @@ export function Families({ context }: { readonly context: SheetContext }) {
               <p
                 className="m-0"
                 aria-hidden="true"
-                style={{ fontFamily: face.css, fontSize: u(8.5), lineHeight: 0.9, fontWeight: 600 }}
+                style={{
+                  fontFamily: face.css,
+                  fontSize: u(17),
+                  lineHeight: 0.9,
+                  fontWeight: 600,
+                  letterSpacing: '-0.03em',
+                }}
               >
                 Aa
               </p>
               <p
                 className="m-0"
-                style={{ fontFamily: face.css, fontSize: u(2.2), fontWeight: 600 }}
+                style={{ fontFamily: face.css, fontSize: u(2.6), fontWeight: 600 }}
               >
                 {face.name}
               </p>
               <p
                 className="m-0 break-words"
-                style={{ fontFamily: face.css, fontSize: u(1.15), lineHeight: 1.4, opacity: 0.8 }}
+                style={{ fontFamily: face.css, fontSize: u(1.7), lineHeight: 1.35, opacity: 0.85 }}
               >
                 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 àâçéèêëîïôûù
               </p>
@@ -53,11 +59,11 @@ export function Families({ context }: { readonly context: SheetContext }) {
                 style={{ ...hairline(ink), paddingTop: u(0.9), display: 'grid', gap: u(0.4) }}
               >
                 <Label>{words.fallback}</Label>
-                <p className="m-0" style={{ fontSize: u(1.05) }}>
+                <p className="m-0" style={{ fontSize: u(TEXT_FLOOR.body) }}>
                   <span style={{ opacity: 0.6 }}>{words.office} · </span>
                   <span style={{ fontFamily: fallback.web }}>{fallback.office}</span>
                 </p>
-                <p className="m-0" style={{ fontSize: u(1.05) }}>
+                <p className="m-0" style={{ fontSize: u(TEXT_FLOOR.body) }}>
                   <span style={{ opacity: 0.6 }}>{words.web} · </span>
                   {`'${face.name}', ${fallback.web}`}
                 </p>

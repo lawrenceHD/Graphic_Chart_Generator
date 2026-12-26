@@ -6,10 +6,6 @@ export type SheetLanguage = 'fr' | 'en';
 
 export interface SheetWords {
   readonly guideline: string;
-  /** Foot line of a page resting on reference guidelines: how many, never their identifiers. */
-  readonly evidence: (count: number) => string;
-  /** A page of a type the guideline has no further content for (the plan should group those sections). */
-  readonly beyond: (rank: number) => string;
   readonly edition: (year: number) => string;
   readonly roles: Readonly<Record<ColorRole, string>>;
   readonly usage: Readonly<Record<ColorRole, string>>;
@@ -31,13 +27,10 @@ export interface SheetWords {
     readonly mission: string;
     readonly vision: string;
     readonly values: string;
-    readonly pending: string;
-    readonly pendingNote: string;
-    readonly fromBrief: string;
   };
   readonly logo: {
     readonly primary: string;
-    readonly onColor: string;
+    readonly onWhite: string;
     readonly black: string;
     readonly white: string;
     readonly onLight: string;
@@ -48,7 +41,6 @@ export interface SheetWords {
     readonly construction: string;
     readonly proportions: string;
     readonly favicon: string;
-    readonly review: string;
   };
   readonly clearSpace: {
     readonly zone: (percent: number) => string;
@@ -102,19 +94,12 @@ export interface SheetWords {
       >
     >;
     readonly examples: string;
-    readonly pending: string;
   };
   readonly tokens: { readonly formats: string };
 }
 
 const FR: SheetWords = {
   guideline: 'Charte graphique',
-  evidence: (count) =>
-    count === 1
-      ? 'Fondé sur 1 charte de référence'
-      : `Fondé sur ${String(count)} chartes de référence`,
-  beyond: (rank) =>
-    `Page ${String(rank + 1)} de ce type : la charte n’a pas d’autre contenu à y montrer. Regroupez ces pages dans le plan.`,
   edition: (year) => `Édition ${String(year)}`,
   roles: {
     primary: 'Principale',
@@ -133,23 +118,19 @@ const FR: SheetWords = {
     logo: 'Le logo et ses versions officielles. Il n’est jamais redessiné.',
     clearSpace: 'L’espace minimal autour du logo, mesuré sur le logo lui-même.',
     doDont: 'Le logo s’utilise tel quel. Ces usages l’abîment.',
-    palette: 'Quatre rôles, dans leurs proportions d’usage.',
+    palette: 'Les couleurs du logo et leur rôle. La plus grande surface est la plus présente.',
     contrast: 'Chaque paire texte sur fond, vérifiée selon WCAG 2.2.',
     typography: 'Deux familles, une hiérarchie.',
     tone: 'Comment la marque parle.',
     tokens: 'Les valeurs de la charte, prêtes pour le code et Figma.',
     mockup: 'La marque en situation.',
     applications:
-      'La marque sur ses supports : papeterie, affichage, objets. Les visuels suivent la charte.',
+      'La marque sur ses supports : papeterie, affichage, objets. Les visuels suivent la charte.',
   },
   manifesto: {
     mission: 'Mission',
     vision: 'Vision',
     values: 'Valeurs',
-    pending: 'Manifeste à rédiger',
-    pendingNote:
-      'Le copilote le rédige à partir de votre brief ; vous pouvez aussi l’écrire dans l’inspecteur.',
-    fromBrief: 'Votre brief',
   },
   applications: {
     alt: 'la marque sur ses supports',
@@ -158,7 +139,7 @@ const FR: SheetWords = {
   },
   logo: {
     primary: 'Version principale',
-    onColor: 'Sur la couleur principale',
+    onWhite: 'Sur fond blanc',
     black: 'Noir',
     white: 'Blanc',
     onLight: 'Sur fond clair',
@@ -169,10 +150,9 @@ const FR: SheetWords = {
     construction: 'Construction',
     proportions: 'Proportions',
     favicon: 'Favicon',
-    review: 'à vérifier',
   },
   clearSpace: {
-    zone: (percent) => `Zone de protection : x = ${String(percent)} % de la hauteur du logo`,
+    zone: (percent) => `Zone de protection : x = ${String(percent)} % de la hauteur du logo`,
     minimum: 'Taille minimale',
     screen: 'Écran',
     print: 'Impression',
@@ -193,7 +173,7 @@ const FR: SheetWords = {
   },
   palette: {
     scale: 'Échelle de la principale',
-    scaleOf: (name) => `Échelle : ${name}`,
+    scaleOf: (name) => `Échelle : ${name}`,
     cmykNote: 'CMJN indicatif, à valider avec l’imprimeur.',
   },
   contrast: {
@@ -219,7 +199,7 @@ const FR: SheetWords = {
     body: 'Texte courant',
     caption: 'Légende',
     sample:
-      'Une identité tient dans les détails : un espace respecté, une couleur juste, une lettre bien choisie.',
+      'Une identité tient dans les détails : un espace respecté, une couleur juste, une lettre bien choisie.',
   },
   tone: {
     axes: {
@@ -229,19 +209,12 @@ const FR: SheetWords = {
       'sober-expressive': ['Sobre', 'Expressif'],
     },
     examples: 'Exemples',
-    pending: 'Ton à calibrer avec le copilote à partir de votre brief.',
   },
   tokens: { formats: 'CSS · Tailwind · JSON · variables Figma' },
 };
 
 const EN: SheetWords = {
   guideline: 'Brand guidelines',
-  evidence: (count) =>
-    count === 1
-      ? 'Based on 1 reference guideline'
-      : `Based on ${String(count)} reference guidelines`,
-  beyond: (rank) =>
-    `Page ${String(rank + 1)} of this type: the guideline has no further content to show here. Group these pages in the plan.`,
   edition: (year) => `${String(year)} edition`,
   roles: {
     primary: 'Primary',
@@ -260,7 +233,7 @@ const EN: SheetWords = {
     logo: 'The logo and its official versions. It is never redrawn.',
     clearSpace: 'The minimum space around the logo, measured on the logo itself.',
     doDont: 'The logo is used as it is. These uses damage it.',
-    palette: 'Four roles, in their proportions of use.',
+    palette: 'The colours of the logo and their role. The largest area is the most present.',
     contrast: 'Every text-on-background pair, checked against WCAG 2.2.',
     typography: 'Two families, one hierarchy.',
     tone: 'How the brand speaks.',
@@ -273,9 +246,6 @@ const EN: SheetWords = {
     mission: 'Mission',
     vision: 'Vision',
     values: 'Values',
-    pending: 'Manifesto to write',
-    pendingNote: 'The copilot writes it from your brief; you can also write it in the inspector.',
-    fromBrief: 'Your brief',
   },
   applications: {
     alt: 'the brand on its collateral',
@@ -284,7 +254,7 @@ const EN: SheetWords = {
   },
   logo: {
     primary: 'Primary version',
-    onColor: 'On the primary colour',
+    onWhite: 'On a white background',
     black: 'Black',
     white: 'White',
     onLight: 'On a light background',
@@ -295,7 +265,6 @@ const EN: SheetWords = {
     construction: 'Construction',
     proportions: 'Proportions',
     favicon: 'Favicon',
-    review: 'to check',
   },
   clearSpace: {
     zone: (percent) => `Clear space: x = ${String(percent)}% of the logo height`,
@@ -355,7 +324,6 @@ const EN: SheetWords = {
       'sober-expressive': ['Sober', 'Expressive'],
     },
     examples: 'Examples',
-    pending: 'Tone to calibrate with the copilot from your brief.',
   },
   tokens: { formats: 'CSS · Tailwind · JSON · Figma variables' },
 };

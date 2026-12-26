@@ -7,6 +7,12 @@ import { buildScale } from '../../brand/color';
 const slug = (role: ColorRole): string =>
   role.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
 
+/** Every colour of the brand by the name the files give it: the four roles, then the logo's other colours. */
+export const namedColors = (view: BrandView): readonly (readonly [name: string, hex: string])[] => [
+  ...COLOR_ROLES.map((role) => [slug(role), view.colors[role]] as const),
+  ...view.extra.map((hex, index) => [`extra-${String(index + 1)}`, hex] as const),
+];
+
 /** A measured ratio as a designer writes it: two decimals, no floating-point tail. */
 export const ratio = (value: number): number => Math.round(value * 100) / 100;
 
@@ -27,7 +33,7 @@ export function cssTokens(view: BrandView): string {
   return [
     `/* ${view.name} — design tokens (Charta) */`,
     ':root {',
-    ...COLOR_ROLES.map((role) => `  --color-${slug(role)}: ${view.colors[role]};`),
+    ...namedColors(view).map(([name, hex]) => `  --color-${name}: ${hex};`),
     scale,
     `  --font-display: ${view.pairing.display.css};`,
     `  --font-text: ${view.pairing.text.css};`,
@@ -42,7 +48,7 @@ export function tailwindTheme(view: BrandView): string {
   return [
     `/* ${view.name} — Tailwind CSS v4 theme (Charta) */`,
     '@theme {',
-    ...COLOR_ROLES.map((role) => `  --color-${slug(role)}: ${view.colors[role]};`),
+    ...namedColors(view).map(([name, hex]) => `  --color-${name}: ${hex};`),
     `  --font-display: ${view.pairing.display.css};`,
     `  --font-sans: ${view.pairing.text.css};`,
     '}',
@@ -52,7 +58,7 @@ export function tailwindTheme(view: BrandView): string {
 
 export function dtcgTokens(view: BrandView): string {
   const color = Object.fromEntries(
-    COLOR_ROLES.map((role) => [slug(role), { $type: 'color', $value: view.colors[role] }]),
+    namedColors(view).map(([name, hex]) => [name, { $type: 'color', $value: hex }]),
   );
   const scale = Object.fromEntries(
     buildScale(view.colors.primary).map((step) => [

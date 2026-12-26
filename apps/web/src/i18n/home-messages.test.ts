@@ -1,4 +1,3 @@
-import { DENSE_PAGES, SECTOR_SECTIONS } from '@app/contracts';
 import { describe, expect, it } from 'vitest';
 import productEn from '../../messages/product.en.json' with { type: 'json' };
 import productFr from '../../messages/product.fr.json' with { type: 'json' };
@@ -64,13 +63,6 @@ describe.each([
     for (let index = 1; index <= 7; index += 1)
       expect(keys.has(`faq.items.q${String(index)}.a`), String(index)).toBe(true);
     for (const key of keys.keys()) if (isNew(key)) expect(key).not.toMatch(/\.\d+$/u);
-  });
-
-  it('labels every page a charter can hold', () => {
-    for (const { section } of DENSE_PAGES)
-      expect(keys.has(`inside.blocks.${section}.label`), section).toBe(true);
-    for (const section of [...SECTOR_SECTIONS, 'tokens'])
-      expect(keys.has(`inside.blocks.${section}.label`), section).toBe(true);
   });
 
   it('never writes a count: pages, scenes and projects come from the code', () => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { MockupStage } from '../mockups/mockup-stage';
-import { SheetFrame, occurrenceOf, u, type SheetContext } from './sheet';
+import { SheetFrame, TEXT_FLOOR, occurrenceOf, u, type SheetContext } from './sheet';
 import { mockupPageScenes, type PageScene } from './mockup-plan';
 import { mockupBySection, sectionOf } from './section';
 import { SECTION_WORDS } from './section-words';
@@ -37,18 +37,9 @@ export function Applications({ context }: { readonly context: SheetContext }) {
         })
       : null;
   const [lead, top, bottom] = scenes ?? [];
-  // No scene fits the subject, or the brand's scenes are all shown on earlier pages: the page says so.
+  // No scene fits the subject, or the brand's scenes are all on earlier pages: the brand's pattern instead.
   if (lead === undefined || top === undefined || bottom === undefined)
-    return (
-      <SheetFrame context={context} lead={words.lead.applications}>
-        <p
-          className="m-0 grid h-full place-items-center text-balance"
-          style={{ fontSize: u(1.4), opacity: 0.6 }}
-        >
-          {sectionWords.missing}
-        </p>
-      </SheetFrame>
-    );
+    return <VisualLanguage context={context} />;
   return (
     <SheetFrame
       context={context}
@@ -57,7 +48,10 @@ export function Applications({ context }: { readonly context: SheetContext }) {
       {...(section === 'stationery'
         ? {
             aside: (
-              <p className="m-0" style={{ fontSize: u(0.85), lineHeight: 1.4, opacity: 0.7 }}>
+              <p
+                className="m-0"
+                style={{ fontSize: u(TEXT_FLOOR.caption), lineHeight: 1.4, opacity: 0.7 }}
+              >
                 {sectionWords.formats}
               </p>
             ),

@@ -62,8 +62,9 @@ export function manifestoBySection(
 
 export function logoBySection(
   section: GuidelineSection | null,
-): 'construction' | 'variants' | null {
-  if (section === 'logo' || section === 'logo-construction') return 'construction';
+): 'primary' | 'construction' | 'variants' | null {
+  if (section === 'logo') return 'primary';
+  if (section === 'logo-construction') return 'construction';
   return section === 'logo-variants' ? 'variants' : null;
 }
 
@@ -75,7 +76,7 @@ export function typeBySection(section: GuidelineSection | null): 'families' | 'h
 export type MockupSectionView = { readonly kind: 'pattern' } | { readonly kind: 'missing' };
 
 // The pages of a section drawn without scenes; every other mockup page takes the brand's own scenes
-// (mockup-plan.ts). The library has no vehicle: that page says so instead of showing a sign in its place.
+// (mockup-plan.ts). The library has no vehicle: that page shows the pattern instead of a sign in its place.
 export function mockupBySection(section: GuidelineSection | null): MockupSectionView | null {
   if (section === 'pattern') return { kind: 'pattern' };
   return section === 'vehicle' ? { kind: 'missing' } : null;

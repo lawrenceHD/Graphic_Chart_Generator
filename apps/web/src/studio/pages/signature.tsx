@@ -8,15 +8,19 @@ import type { BrandView } from '../workspace/brand-view';
 import type { FramePaint } from './frames';
 import { chapterRank, watermarkCorner, type Corner } from './layout';
 import { patternCells } from './pattern-cells';
+import { useInkedLogo } from './sheet-hooks';
 
 // ADR-049, spec §3: the signature drawn on the pages, from tokens.signature. The logo is never redrawn:
-// it is used as a mask, so its own silhouette takes any colour of the palette, tone on tone.
+// its own silhouette takes any colour of the palette, tone on tone.
 
 /** A CSS url() of a logo file: our API path or a data: URL, quotes and backslashes escaped. */
 const cssUrl = (src: string): string =>
   `url("${src.replace(/["\\\n\r]/gu, (char) => encodeURIComponent(char))}")`;
 
-/** Logo silhouette of the brand in a colour (the silhouette of the file's alpha, never a new drawing). */
+/**
+ * Logo silhouette of the brand in a colour, never a new drawing. The drawing itself is set in that colour:
+ * printed, a mask becomes a picture with a line at its edge. The mask stays for a logo that is a picture.
+ */
 export function LogoMask({
   src,
   color,
@@ -28,6 +32,19 @@ export function LogoMask({
   readonly className?: string;
   readonly style?: CSSProperties;
 }) {
+  const inked = useInkedLogo(src, color);
+  if (inked !== null)
+    return (
+      // A data: URL drawn here, not a remote picture: next/image has nothing to optimise.
+      <img
+        src={inked}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className={`block object-contain ${className}`}
+        style={style}
+      />
+    );
   const url = cssUrl(src);
   return (
     <span
@@ -49,11 +66,14 @@ export function LogoMask({
   );
 }
 
-/** The logo file the signature repeats: the symbol (favicon variant) when there is one, else the logo. */
-export const signatureSource = (view: BrandView): string =>
-  view.signature?.watermark.source === 'symbol'
-    ? (view.logo.favicon ?? view.logo.color)
-    : view.logo.color;
+/**
+ * The logo file the signature repeats: the symbol (favicon variant) when there is one, else the logo in one
+ * colour, whose cut-outs are transparent: the silhouette of a logo on a plain tile would be the tile.
+ */
+export const signatureSource = (view: BrandView): string => {
+  const logo = view.logo['mono-black'] ?? view.logo.color;
+  return view.signature?.watermark.source === 'symbol' ? (view.logo.favicon ?? logo) : logo;
+};
 
 const CORNER_STYLE: Readonly<Record<Corner, CSSProperties>> = {
   'bottom-right': { right: 0, bottom: 0 },
@@ -180,6 +200,7 @@ export const rankOf = (chapter: (typeof CHAPTER_IDS)[number] | undefined): numbe
 export function PatternField({
   view,
   variant,
+  tones,
   cols,
   aspect,
   className = '',
@@ -187,6 +208,8 @@ export function PatternField({
 }: {
   readonly view: BrandView;
   readonly variant: PatternVariant;
+  /** Colours drawn instead of the variant's: a tone-on-tone field of a divider or a back cover. */
+  readonly tones?: { readonly ink: string; readonly ground: string };
   readonly cols: number;
   /** Width / height of the field, so the cells stay square. */
   readonly aspect: number;
@@ -202,7 +225,7 @@ export function PatternField({
     cols,
     rows: Math.max(1, Math.ceil(cols / aspect)),
   });
-  const ink = view.colors[variant.ink];
+  const ink = tones?.ink ?? view.colors[variant.ink];
   const src = signatureSource(view);
   const size = 100 / cols;
   return (
@@ -211,7 +234,7 @@ export function PatternField({
       className={`overflow-hidden ${className}`}
       style={{
         position: 'relative',
-        background: view.colors[variant.ground],
+        background: tones?.ground ?? view.colors[variant.ground],
         containerType: 'size',
         ...style,
       }}

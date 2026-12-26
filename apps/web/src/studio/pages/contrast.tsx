@@ -3,7 +3,15 @@
 import { Check, Minus, X } from 'lucide-react';
 import { contrastRatio, contrastVerdict } from '../../brand/color';
 import { COLOR_ROLES } from '../workspace/brand-view';
-import { Measure, SheetFrame, inkOf, occurrenceOf, u, type SheetContext } from './sheet';
+import {
+  TEXT_FLOOR,
+  Measure,
+  SheetFrame,
+  inkOf,
+  occurrenceOf,
+  u,
+  type SheetContext,
+} from './sheet';
 import { hairline } from './common';
 import { BeyondPage } from './beyond';
 import { contrastView } from './variant';
@@ -67,7 +75,7 @@ function Pairs({ context }: { readonly context: SheetContext }) {
                 Aa
               </p>
               <div>
-                <p className="m-0" style={{ fontSize: u(1) }}>
+                <p className="m-0" style={{ fontSize: u(TEXT_FLOOR.body) }}>
                   {words.contrast.textOn(pair.text.name, pair.background.name)}
                 </p>
                 <p className="tabular m-0" style={{ fontSize: u(1.3), fontWeight: 600 }}>
@@ -104,7 +112,7 @@ function Matrix({ context }: { readonly context: SheetContext }) {
               <li
                 key={`${pair.text.hex}${pair.background.hex}`}
                 className="flex items-center justify-between border-t"
-                style={{ ...hairline(ink), fontSize: u(1), paddingBlock: u(0.5) }}
+                style={{ ...hairline(ink), fontSize: u(TEXT_FLOOR.body), paddingBlock: u(0.5) }}
               >
                 <span className="flex items-center" style={{ gap: u(0.6) }}>
                   <span
@@ -131,7 +139,7 @@ function Matrix({ context }: { readonly context: SheetContext }) {
       }
     >
       <div className="flex h-full flex-col" style={{ gap: u(0.8) }}>
-        <p className="m-0" style={{ fontSize: u(1), opacity: 0.7 }}>
+        <p className="m-0" style={{ fontSize: u(TEXT_FLOOR.body), opacity: 0.7 }}>
           {words.contrast.legend}
         </p>
         <div
@@ -146,7 +154,7 @@ function Matrix({ context }: { readonly context: SheetContext }) {
             <span
               key={background.hex}
               className="truncate"
-              style={{ fontSize: u(0.85), opacity: 0.7, alignSelf: 'end' }}
+              style={{ fontSize: u(TEXT_FLOOR.caption), opacity: 0.7, alignSelf: 'end' }}
             >
               {background.hex}
             </span>
@@ -202,7 +210,10 @@ function ContrastRow({
             <span className="tabular" style={{ fontSize: u(1.25), fontWeight: 600 }}>
               {ratio.toFixed(1)}
             </span>
-            <span className="flex items-center" style={{ fontSize: u(0.78), gap: u(0.3) }}>
+            <span
+              className="flex items-center"
+              style={{ fontSize: u(TEXT_FLOOR.caption), gap: u(0.3) }}
+            >
               <VerdictIcon tone={verdict.tone} />
               {words.contrast.levels[verdict.level]}
             </span>
@@ -215,6 +226,6 @@ function ContrastRow({
 
 export function Contrast({ context }: { readonly context: SheetContext }) {
   const shown = contrastView(occurrenceOf(context));
-  if (shown.kind === 'beyond') return <BeyondPage context={context} rank={shown.rank} />;
+  if (shown.kind === 'beyond') return <BeyondPage context={context} />;
   return shown.kind === 'pairs' ? <Pairs context={context} /> : <Matrix context={context} />;
 }

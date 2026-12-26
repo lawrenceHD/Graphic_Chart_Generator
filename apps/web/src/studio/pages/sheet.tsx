@@ -4,7 +4,7 @@ import type { GuidelineSection, PageType } from '@app/contracts';
 import type { BlockOverrides, PageFormat } from '@app/document';
 import type { CSSProperties, ReactNode } from 'react';
 import { contrastRatio, inkOn, isDark } from '../../brand/color';
-import type { BrandView } from '../workspace/brand-view';
+import { isLightMark, type BrandView } from '../workspace/brand-view';
 import { framePaint, type FramePaint } from './frames';
 import { PageHeading } from './heading';
 import { ChapterFolio } from './chapter-folio';
@@ -12,14 +12,14 @@ import { chapterFolio, layoutAt, type PageLayout } from './layout';
 import { TabBand, rankOf } from './signature';
 import { formatAspect, formatUnit, isPortraitFormat } from './page-format';
 import { MAIN_SLOT, SlotGrid } from './slot-grid';
-import { u } from './units';
+import { TEXT_FLOOR, u } from './units';
 import type { SheetWords } from './sheet-words';
-import { SINGLE, evidenceLine, type Occurrence } from './variant';
+import { SINGLE, type Occurrence } from './variant';
 
 // Frame of a guideline page (DESIGN.md "Guideline Sheet"): an A4 landscape sheet by default, A4 portrait on
 // request. Every size is a multiple of --u, one hundredth of the sheet width in landscape and a larger step in
 // portrait, so the same page reads at any zoom of the canvas, in print and in the PDF.
-export { u } from './units';
+export { TEXT_FLOOR, u } from './units';
 export { useImageAspect, useTintedLogo } from './sheet-hooks';
 
 /** Pure white: the field of a logo version shown "on white", never the paper of a page (frames.ts). */
@@ -42,8 +42,6 @@ export interface SheetContext {
   readonly year: number;
   /** Place among the pages of the same type (absent: the only one). */
   readonly occurrence?: Occurrence;
-  /** Proof references the plan attached to the page. */
-  readonly evidence?: readonly string[];
   /** Guideline section of the page (`page.data.section`, ADR-035); null for an older page. */
   readonly section?: GuidelineSection | null;
 }
@@ -86,10 +84,13 @@ export function SheetFrame({
   bleed = false,
   wide = false,
   slot,
+  own = false,
   className = '',
 }: {
   readonly context: SheetContext;
   readonly children: ReactNode;
+  /** The page lays out its own blocks under the title (kinds/shell.tsx) instead of lead, content and aside. */
+  readonly own?: boolean;
   /** One sentence beside the content: what the page is for. */
   readonly lead?: string;
   readonly aside?: ReactNode;
@@ -130,17 +131,21 @@ export function SheetFrame({
           className="absolute inset-0 flex flex-col"
           style={{ padding: `${u(4.2)} ${u(portrait ? 5.5 : 5)} ${u(3)}` }}
         >
-          <SectionHead context={context} ink={paint.ink} />
-          <SlotGrid
-            context={context}
-            portrait={portrait}
-            lead={lead}
-            aside={aside}
-            wide={wide}
-            slot={slot ?? (context.type === undefined ? 'content' : MAIN_SLOT[context.type])}
-          >
-            {children}
-          </SlotGrid>
+          <SheetTitle context={context} />
+          {own ? (
+            children
+          ) : (
+            <SlotGrid
+              context={context}
+              portrait={portrait}
+              lead={lead}
+              aside={aside}
+              wide={wide}
+              slot={slot ?? (context.type === undefined ? 'content' : MAIN_SLOT[context.type])}
+            >
+              {children}
+            </SlotGrid>
+          )}
           <Folio context={context} paint={paint} />
         </div>
       )}
@@ -151,48 +156,91 @@ export function SheetFrame({
 }
 
 const SMALL_CAPS: CSSProperties = {
-  fontSize: u(0.82),
-  letterSpacing: '0.12em',
+  fontSize: u(0.9),
+  letterSpacing: '0.08em',
   textTransform: 'uppercase',
 };
 
-function SectionHead({ context, ink }: { readonly context: SheetContext; readonly ink: string }) {
+/** Size of a page title, in sheet units: about three times the running text (spec §4.2). */
+export const TITLE_SIZE = 3.4;
+
+/**
+ * Title of the page, in the heading face of the brand. The first page of a chapter without a divider (the
+ * compact edition) carries the number of its chapter beside it.
+ */
+export function SheetTitle({
+  context,
+  size = TITLE_SIZE,
+  style,
+}: {
+  readonly context: SheetContext;
+  readonly size?: number;
+  readonly style?: CSSProperties;
+}) {
+  const { chapter, opener } = layoutOf(context);
+  const { display } = context.view.pairing;
   return (
-    <header style={{ borderTop: `1px solid color-mix(in oklch, ${ink} 30%, transparent)` }}>
+    <header className="flex items-start justify-between" style={{ gap: u(3), ...style }}>
       <PageHeading
         level={2}
-        className="m-0"
+        className="m-0 min-w-0 text-balance"
         style={{
-          ...SMALL_CAPS,
-          fontSize: u(0.95),
-          fontWeight: 700,
-          paddingTop: u(1.1),
-          fontFamily: context.view.pairing.text.css,
+          fontFamily: display.css,
+          fontSize: u(size),
+          fontWeight: 600,
+          letterSpacing: '-0.02em',
+          lineHeight: 1.05,
         }}
       >
         {context.title}
       </PageHeading>
+      {opener === true && chapter !== undefined ? (
+        <span
+          aria-hidden="true"
+          className="tabular shrink-0"
+          style={{
+            fontFamily: display.css,
+            fontSize: u(size * 2),
+            fontWeight: 700,
+            letterSpacing: '-0.04em',
+            lineHeight: 0.8,
+            color: paintOf(context).tab,
+          }}
+        >
+          {String(rankOf(chapter)).padStart(2, '0')}
+        </span>
+      ) : null}
     </header>
   );
 }
 
-function Folio({ context, paint }: { readonly context: SheetContext; readonly paint: FramePaint }) {
-  const pad = (value: number): string => String(value).padStart(2, '0');
-  const proof = evidenceLine(context.words.evidence, context.evidence ?? []);
+/** Foot of the page: the brand on the left, the folio on the right. */
+export function Folio({
+  context,
+  paint,
+  style,
+  nameInk,
+}: {
+  readonly context: SheetContext;
+  readonly paint: FramePaint;
+  readonly style?: CSSProperties;
+  /** Ink of the name when it stands on another colour than the folio. */
+  readonly nameInk?: string;
+}) {
   const folio = chapterFolio(context.view.outline, context.number);
   return (
     <footer
-      className="flex items-baseline justify-between"
-      style={{ ...SMALL_CAPS, fontSize: u(0.72), opacity: 0.55, paddingTop: u(1.4), gap: u(2) }}
+      className="flex items-center justify-between"
+      style={{ fontSize: u(TEXT_FLOOR.caption), paddingTop: u(1.4), gap: u(2), ...style }}
     >
-      <span className="truncate">
+      <span
+        className="truncate"
+        style={nameInk === undefined ? { opacity: 0.75 } : { color: nameInk }}
+      >
         {context.view.name} · {context.words.guideline}
       </span>
-      {proof === null ? null : (
-        <span className="min-w-0 flex-1 truncate text-right normal-case">{proof}</span>
-      )}
       {folio === null ? (
-        <span className="tabular shrink-0">{pad(context.number)}</span>
+        <span className="tabular shrink-0">{String(context.number).padStart(2, '0')}</span>
       ) : (
         <ChapterFolio view={context.view} paint={paint} folio={folio} />
       )}
@@ -201,7 +249,7 @@ function Folio({ context, paint }: { readonly context: SheetContext; readonly pa
 }
 
 /** The tab of the chapter on the outer edge (spec §3.4); nothing outside the chapters. */
-function ChapterTab({
+export function ChapterTab({
   context,
   paint,
 }: {
@@ -264,11 +312,14 @@ export function LogoImage({
   );
 }
 
-/** Logo version that reads on a background: white on dark, black on light colour, colour otherwise. */
+/**
+ * Logo version that reads on a background: white on dark, black on light colour, colour otherwise. A logo
+ * drawn in white takes its black version on any light ground.
+ */
 export function logoOn(view: BrandView, background: string, neutral = false): string {
   // A brand field takes the mark reversed in white as soon as it holds at 2.2:1 (a mark, not body text).
   if (isDark(background) || contrastRatio('#FFFFFF', background) >= 2.2)
     return view.logo['mono-white'] ?? view.logo.color;
-  if (!neutral) return view.logo['mono-black'] ?? view.logo.color;
+  if (!neutral || isLightMark(view)) return view.logo['mono-black'] ?? view.logo.color;
   return view.logo.color;
 }

@@ -9,16 +9,12 @@ import type { SheetContext } from './sheet';
 import type { BrandView } from '../workspace/brand-view';
 import type { OutlineEntry } from './section';
 import { SECTION_WORDS } from './section-words';
+import { othersIn } from './palette-overview';
 
 type Rendered = Exclude<PageType, 'mockup'>;
 
 // Same title and number for every page: only the rank can make two renderings differ.
-function render(
-  type: Rendered,
-  index: number,
-  count: number,
-  evidence: readonly string[] = [],
-): string {
+function render(type: Rendered, index: number, count: number): string {
   const Renderer = RENDERERS[type];
   const context: SheetContext = {
     view: DEMO_VIEW,
@@ -30,7 +26,6 @@ function render(
     background: undefined,
     year: 2026,
     occurrence: { index, count },
-    evidence,
   };
   return renderToStaticMarkup(<Renderer context={context} />);
 }
@@ -56,7 +51,6 @@ describe('heading scope', () => {
         background: undefined,
         year: 2026,
         occurrence: { index, count: 3 },
-        evidence: [],
       };
       const html = renderToStaticMarkup(
         <HeadingScope value="none">
@@ -101,11 +95,12 @@ describe('pages of one type never repeat', () => {
   });
 
   it.each(['manifesto', 'logo', 'clear-space', 'contrast'] as const)(
-    '%s says so past its content instead of repeating a page',
+    '%s carries the logo past its content: no repeated page, no message about the plan',
     (type) => {
       const html = render(type, 9, 11);
-      expect(html).toContain(SHEET_WORDS.fr.beyond(9));
+      expect(html).toContain(`alt="${DEMO_VIEW.name}"`);
       expect(html).not.toBe(render(type, 0, 11));
+      expect(html).not.toMatch(/\bplan\b|charte n’a pas/iu);
     },
   );
 
@@ -119,18 +114,6 @@ describe('palette pages', () => {
     const accent = render('palette', 1, 3);
     expect(accent).toContain(DEMO_VIEW.colors.accent);
     expect(accent).not.toContain(`>${SHEET_WORDS.fr.roles.primary}<`);
-  });
-});
-
-describe('evidence', () => {
-  it('shows the references at the foot of the page', () => {
-    const html = render('palette', 0, 1, ['logo.svg', 'site: couleurs']);
-    expect(html).toContain(SHEET_WORDS.fr.evidence(2));
-    expect(html).not.toContain('logo.svg');
-  });
-
-  it('shows nothing without evidence', () => {
-    expect(render('palette', 0, 1)).not.toContain(SHEET_WORDS.fr.evidence(1).slice(0, 8));
   });
 });
 
@@ -171,17 +154,18 @@ function renderSection(
 describe('pages drawn by their section', () => {
   const words = SECTION_WORDS[DEMO_VIEW.language];
 
-  it('the contents lists every page with its number, and says what is required', () => {
+  it('the contents of an older charter lists every page with its number, and who it is for', () => {
     const html = renderSection('manifesto', 'contents');
-    expect(html).toContain(words.contents.list);
-    expect(html).toContain('Couverture');
-    expect(html).toContain('Couleurs');
-    expect(html).toContain(words.contents.requiredText(words.contents.pages([3])));
-    expect(html).not.toContain(SHEET_WORDS.fr.manifesto.mission);
+    expect(html).toContain(words.contents.audience(DEMO_VIEW.name));
+    expect(html).toContain(words.contents.filesText);
+    expect(html).toMatch(/>01<\/span><span[^>]*>Couverture</u);
+    expect(html).toMatch(/>03<\/span><span[^>]*>Couleurs</u);
   });
 
   it('the brand platform keeps the manifesto, not the contents', () => {
-    expect(renderSection('manifesto', 'brand-story')).not.toContain(words.contents.list);
+    const html = renderSection('manifesto', 'brand-story');
+    expect(html).not.toContain(words.contents.filesText);
+    expect(html).toContain(DEMO_VIEW.mission.slice(0, 20));
   });
 
   it('the hierarchy gives every level in pt and px, with leading and tracking', () => {
@@ -204,13 +188,14 @@ describe('pages drawn by their section', () => {
     expect(renderSection('logo', 'logo')).not.toBe(renderSection('logo', 'logo-variants'));
   });
 
-  it('the visual language shows the pattern and says photography is not defined', () => {
+  it('the visual language shows the pattern with what is fixed and what is free', () => {
     const html = renderSection('mockup', 'pattern');
-    expect(html).toContain(words.pattern.imageryText);
+    expect(html).toContain(words.pattern.fixedText);
+    expect(html).toContain(words.pattern.freeText);
   });
 
-  it('a page with no scene for its subject says so', () => {
-    expect(renderSection('mockup', 'vehicle')).toContain(words.applications.missing);
+  it('a page with no scene for its subject shows the pattern of the brand, never a notice', () => {
+    expect(renderSection('mockup', 'vehicle')).toBe(renderSection('mockup', 'pattern'));
   });
 });
 
@@ -242,9 +227,42 @@ describe('measured values', () => {
     expect(html).toContain(words.clearSpace.symbolNone);
   });
 
-  it('says when the rules are defaults, not measures', () => {
+  it('draws the logo in the version that reads on the paper of the page, dark paper included', () => {
+    const white = DEMO_VIEW.logo['mono-white'];
+    if (white === null) throw new Error('the demo has no white logo');
+    const { neutralDark, neutralLight } = DEMO_VIEW.colors;
+    const ClearSpacePage = RENDERERS['clear-space'];
+    const page = (background: string, index: number): string =>
+      renderToStaticMarkup(
+        <ClearSpacePage
+          context={{
+            view: DEMO_VIEW,
+            words: SHEET_WORDS.fr,
+            number: 1,
+            total: 16,
+            portrait: false,
+            title: 'Page',
+            background,
+            year: 2026,
+            occurrence: { index, count: 3 },
+          }}
+        />,
+      );
+    const sources = (html: string) =>
+      new Set([...html.matchAll(/<img src="([^"]+)"/gu)].map((match) => match[1]));
+    const escaped = white.replaceAll('&', '&amp;').replaceAll("'", '&#x27;');
+    for (const index of [0, 1, 2]) {
+      expect([...sources(page(neutralDark, index))], String(index)).toEqual([escaped]);
+      expect([...sources(page(neutralLight, index))], String(index)).not.toContain(escaped);
+    }
+  });
+
+  it('claims no measure for default rules, and leaves the doubt out of the client’s page', () => {
     const view: BrandView = { ...DEMO_VIEW, rules: { ...DEMO_VIEW.rules, origin: 'default' } };
-    expect(renderSection('clear-space', 'clear-space', view)).toContain(words.clearSpace.defaults);
+    const html = renderSection('clear-space', 'clear-space', view);
+    expect(html).not.toContain(words.clearSpace.element);
+    expect(html).not.toContain(words.clearSpace.convention);
+    expect(html).not.toMatch(/par défaut|à confirmer/iu);
   });
 });
 
@@ -263,7 +281,7 @@ describe('section passed with the page', () => {
       section: 'contents',
     };
     const html = renderToStaticMarkup(<RENDERERS.manifesto context={context} />);
-    expect(html).toContain(SECTION_WORDS.fr.contents.list);
+    expect(html).toContain(SECTION_WORDS.fr.contents.filesText);
   });
 });
 
@@ -277,7 +295,7 @@ describe('the logo is never turned, flipped or distorted', () => {
 
 describe('content stays inside the A4 sheet', () => {
   it('bounds the content row to the space between head and folio, in landscape', () => {
-    expect(render('palette', 0, 1)).toContain('grid-template-rows:minmax(0,1fr)');
+    expect(render('typography', 0, 1)).toContain('grid-template-rows:minmax(0,1fr)');
   });
 
   it('sets the tone examples right under the axes, under their label', () => {
@@ -291,14 +309,62 @@ describe('content stays inside the A4 sheet', () => {
   });
 });
 
-describe('palette fields stay legible', () => {
-  it('gives every colour field a floor width, whatever its share of the logo', () => {
-    const view: BrandView = {
-      ...DEMO_VIEW,
-      shares: { primary: 0.62, accent: 0.3, neutralLight: 0.04, neutralDark: 0.04 },
-    };
+describe('palette of the whole logo (ADR-050)', () => {
+  const extra = ['#B23A48', '#2F6690', '#F4A259', '#5B8E7D', '#8CB369', '#BC4B51'];
+  const view: BrandView = {
+    ...DEMO_VIEW,
+    extra,
+    shares: { primary: 0.62, accent: 0.3, neutralLight: 0.04, neutralDark: 0.04 },
+  };
+
+  it('prints the values of every colour, those without a role included', () => {
     const html = renderSection('palette', 'palette', view);
-    expect(html.match(/min-width:calc\(var\(--u\) \* 13\)/gu)).toHaveLength(4);
+    for (const hex of [...Object.values(view.colors), ...extra])
+      expect(html, hex).toContain(`>${hex}</dd>`);
+    expect(html).toContain(SECTION_WORDS.fr.palette.others);
     expect(html).toContain(SECTION_WORDS.fr.palette.share(4));
+  });
+
+  it('gives the values of each other colour a line they fit on, whatever their number', () => {
+    // HEX, RGB and CMYK need 9 units of width, 12 with the colour beside them.
+    for (const room of [46, 60, 90])
+      for (const count of [1, 3, 4, 6, 8, 9, 12]) {
+        const { across, beside, height } = othersIn(count, room);
+        const cell = (room - (across - 1) * 1.2) / across;
+        expect(cell, `${String(count)} in ${String(room)}`).toBeGreaterThanOrEqual(beside ? 12 : 9);
+        expect(Math.ceil(count / across) * 4.6).toBeLessThan(height);
+      }
+  });
+
+  it('keeps the strip of other colours out of a palette that has none', () => {
+    expect(renderSection('palette', 'palette', { ...view, extra: [] })).not.toContain(
+      SECTION_WORDS.fr.palette.others,
+    );
+  });
+
+  it('names the colour spaces in the language of the document', () => {
+    for (const index of [0, 1, 6]) {
+      const html = (language: 'fr' | 'en'): string => {
+        const Renderer = RENDERERS.palette;
+        return renderToStaticMarkup(
+          <Renderer
+            context={{
+              view: { ...view, language },
+              words: SHEET_WORDS[language],
+              number: 1,
+              total: 16,
+              portrait: false,
+              title: 'Page',
+              background: undefined,
+              year: 2026,
+              occurrence: { index, count: 11 },
+            }}
+          />,
+        );
+      };
+      expect(html('fr'), String(index)).toMatch(/>RVB</u);
+      expect(html('en'), String(index)).toMatch(/>RGB</u);
+      expect(html('en'), String(index)).not.toMatch(/>RVB<|>CMJN</u);
+    }
   });
 });

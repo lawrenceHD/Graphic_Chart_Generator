@@ -3,8 +3,6 @@ import {
   clearSpaceView,
   contrastView,
   doDontView,
-  evidenceLine,
-  evidenceOf,
   logoView,
   manifestoView,
   occurrencesOf,
@@ -107,33 +105,5 @@ describe('non-repetition up to 11 pages of a type', () => {
     expect(paletteView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
     expect(typeView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
     expect(doDontView({ index: 40, count: 41 })).toEqual({ kind: 'beyond', rank: 40 });
-  });
-});
-
-describe('evidenceOf', () => {
-  it('reads the evidence references of a page', () => {
-    expect(evidenceOf({ evidence: ['logo.svg', 'site: couleurs'] })).toEqual([
-      'logo.svg',
-      'site: couleurs',
-    ]);
-  });
-
-  it('ignores absent, malformed and empty evidence', () => {
-    expect(evidenceOf({})).toEqual([]);
-    expect(evidenceOf({ evidence: 'x' })).toEqual([]);
-    expect(evidenceOf({ evidence: [1] })).toEqual([]);
-    expect(evidenceOf(undefined)).toEqual([]);
-    expect(evidenceOf({ evidence: ['  ', 'a'] })).toEqual(['a']);
-  });
-});
-
-describe('evidenceLine', () => {
-  const words = (count: number) => `Fondé sur ${String(count)} chartes`;
-  it('is null without evidence', () => {
-    expect(evidenceLine(words, [])).toBeNull();
-  });
-
-  it('counts the references, never prints their opaque identifiers', () => {
-    expect(evidenceLine(words, ['e1_AfqPShw0bW7auWG', 'e1_b', 'e1_b'])).toBe('Fondé sur 2 chartes');
   });
 });

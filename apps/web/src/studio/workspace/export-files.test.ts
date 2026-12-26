@@ -40,6 +40,23 @@ describe.each(EXAMPLES)('export files of $id', (example) => {
   });
 });
 
+describe('colours of the logo without a role (ADR-050)', () => {
+  const view = {
+    ...builtExample(EXAMPLES[0]?.id ?? '').view,
+    extra: ['#B23A48', '#2F6690'],
+  };
+
+  it('are exported in every format, numbered in the order of the palette page', () => {
+    for (const file of [cssTokens(view), tailwindTheme(view)]) {
+      expect(file).toContain('--color-extra-1: #B23A48;');
+      expect(file).toContain('--color-extra-2: #2F6690;');
+    }
+    expect(JSON.parse(dtcgTokens(view))).toMatchObject({
+      color: { 'extra-1': { $value: '#B23A48' }, 'extra-2': { $value: '#2F6690' } },
+    });
+  });
+});
+
 describe('measured ratios in the exported files', () => {
   it('are rounded to two decimals, never a floating-point tail', () => {
     const view = {

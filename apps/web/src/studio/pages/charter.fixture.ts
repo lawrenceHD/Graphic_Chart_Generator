@@ -28,33 +28,45 @@ export interface Charter {
 }
 
 export function composeCharter(
-  options: { readonly compact?: boolean; readonly palette?: Palette; readonly name?: string } = {},
+  options: {
+    readonly compact?: boolean;
+    readonly palette?: Palette;
+    readonly name?: string;
+    readonly language?: 'fr' | 'en';
+    readonly sector?: string;
+    readonly extra?: readonly string[];
+    readonly objects?: number;
+  } = {},
 ): Charter {
   const palette = options.palette ?? KORA;
   const name = options.name ?? 'Kora';
+  const language = options.language ?? 'fr';
   const color = (hex: string, source: 'extracted' | 'derived') => ({ hex, source });
   const composed = composeInitialDocument(
     {
       brandName: name,
-      language: 'fr',
+      language,
       logoSanitizedId: 'logo',
       colors: {
         primary: color(palette.primary, 'extracted'),
         accent: color(palette.accent, 'derived'),
         neutralLight: color(palette.neutralLight, 'derived'),
         neutralDark: color(palette.neutralDark, 'derived'),
-        extra: [],
+        extra: (options.extra ?? []).map((hex) => color(hex, 'extracted')),
       },
       variants: [{ assetId: 'logo', kind: 'color', needsReview: false }],
     },
-    standardChartPlan('fr', { compact: options.compact === true }),
+    standardChartPlan(language, {
+      compact: options.compact === true,
+      ...(options.objects === undefined ? {} : { objects: options.objects }),
+    }),
   );
   if (!composed.ok) throw new Error(`the test charter does not compose: ${composed.error.code}`);
   const project: ProjectSummary = {
     id: 'project',
     title: name,
-    industryLabel: 'Voyage',
-    language: 'fr',
+    industryLabel: options.sector ?? 'Voyage',
+    language,
     briefText: null,
     status: 'ready',
   };

@@ -1,17 +1,14 @@
 'use client';
 
 import { inkOn } from '../../brand/color';
-import { COLOR_ROLES, type ColorRole } from '../workspace/brand-view';
-import { ratio } from '../workspace/export-files';
+import { namedColors, ratio } from '../workspace/export-files';
 import { Measure, SheetFrame, u, type SheetContext } from './sheet';
 
 export function Tokens({ context }: { readonly context: SheetContext }) {
   const { view, words } = context;
-  const slug = (role: ColorRole): string =>
-    role.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
   const lines = [
     ':root {',
-    ...COLOR_ROLES.map((role) => `  --color-${slug(role)}: ${view.colors[role]};`),
+    ...namedColors(view).map(([name, hex]) => `  --color-${name}: ${hex};`),
     `  --font-display: '${view.pairing.display.name}';`,
     `  --font-text: '${view.pairing.text.name}';`,
     `  --logo-clear-space: ${String(ratio(view.rules.clearSpaceRatio))};`,

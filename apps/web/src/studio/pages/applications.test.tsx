@@ -54,7 +54,7 @@ describe('mockup pages drawn with the brand universe', () => {
     expect(scenesOf(renderPage(builtExample('la-meza').view, sections, 1))).toContain('menu-table');
   });
 
-  it('says so when the brand has no fresh scene left for a page', () => {
+  it('shows the pattern of the brand when no fresh scene is left, never a notice', () => {
     const many: readonly GuidelineSection[] = [
       'stationery',
       'menu',
@@ -68,6 +68,6 @@ describe('mockup pages drawn with the brand universe', () => {
     const view = builtExample('getyourguide').view;
     const last = renderPage(view, many, many.length - 1);
     expect(scenesOf(last)).toHaveLength(0);
-    expect(last).toContain(SECTION_WORDS[view.language].applications.missing);
+    expect(last).toContain(SECTION_WORDS[view.language].pattern.fixedText);
   });
 });
