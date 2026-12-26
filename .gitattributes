@@ -8,3 +8,4 @@
 *.pdf binary
 *.glb binary
 *.blend binary
+*.gz binary
