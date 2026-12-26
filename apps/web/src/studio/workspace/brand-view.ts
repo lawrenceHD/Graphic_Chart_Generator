@@ -1,7 +1,7 @@
 import type { PageType, VariantKind } from '@app/contracts';
 import type { BrandDocument, Page, Signature } from '@app/document';
 import { contrastRatio } from '../../brand/color';
-import { PAIRINGS, type Pairing } from '../../brand/pairings';
+import { facesOf, type Pairing } from '../../brand/pairings';
 import { outlineOf, type OutlineEntry } from '../pages/section';
 import { assetUrl, type ProjectSummary } from './document-client';
 
@@ -80,7 +80,7 @@ export function brandView(document: BrandDocument, project: ProjectSummary): Bra
       neutralLight: colors.neutralLight.source,
       neutralDark: colors.neutralDark.source,
     },
-    pairing: PAIRINGS[document.tokens.typography.pairingId],
+    pairing: facesOf(document.tokens.typography),
     logo: {
       color: (faithful ? variant('vector') : null) ?? variant('color') ?? upload,
       upload,

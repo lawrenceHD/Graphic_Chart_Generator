@@ -37,6 +37,34 @@ describe('what the pages read from the brief (quoted, never invented)', () => {
   });
 });
 
+describe('the typefaces the pages are set in', () => {
+  const setIn = (typography: unknown) => {
+    const { display, text } = brandView(
+      BrandDocumentSchema.parse({
+        ...DEMO_DOCUMENT,
+        tokens: { ...DEMO_DOCUMENT.tokens, typography },
+      }),
+      { id: '', title: '', status: 'ready', language: 'fr', industryLabel: null, briefText: null },
+    ).pairing;
+    return [display.name, text.name];
+  };
+  const role = (family: string) => ({ family, weights: [700], origin: 'catalogue' });
+
+  it('are the families chosen in the studio, not those of the pairing kept beside them', () => {
+    const typography = { heading: role('Montserrat'), body: role('Work Sans') };
+    expect(setIn({ pairingId: 'tech-grotesk', ...typography })).toEqual([
+      'Montserrat',
+      'Work Sans',
+    ]);
+    expect(setIn({ pairingId: 'tech-grotesk' })).toEqual(['Space Grotesk', 'Inter']);
+  });
+
+  it('are those of the pairing when a family is not served yet: never named without being shown', () => {
+    const typography = { heading: role('Oswald'), body: role('Lato') };
+    expect(setIn({ pairingId: 'tech-grotesk', ...typography })).toEqual(['Space Grotesk', 'Lato']);
+  });
+});
+
 describe('the logo an image upload is shown with', () => {
   const UPLOAD = DEMO_DOCUMENT.assets.logoSanitizedId;
   const DRAWING = '01a1fa13-3b85-706e-a1e8-26ff8466d4b1';
