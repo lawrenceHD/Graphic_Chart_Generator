@@ -216,6 +216,9 @@ const scanDeps = {
   onBrandTextsMissing: (entry: RunLogEntry) => {
     logger.warn({ event: 'brand_texts_missing', ...entry });
   },
+  onTypefacesMissing: (entry: RunLogEntry) => {
+    logger.warn({ event: 'typefaces_missing', ...entry });
+  },
   ...(geminiTransport !== undefined
     ? {
         ai: {

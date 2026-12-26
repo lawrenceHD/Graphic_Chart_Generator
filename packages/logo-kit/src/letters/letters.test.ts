@@ -191,6 +191,13 @@ describe('letteringOf', () => {
     ]);
   });
 
+  it('does not look for a name in a drawing of hundreds of pieces: it would take minutes', () => {
+    const { width, height, alpha } = logo(['HELL', bold, 96]);
+    for (let y = 200; y < height; y += 4)
+      for (let x = 300; x < width; x += 4) alpha[y * width + x] = 255;
+    expect(letteringOf({ width, height, alpha }, 'Hell', faces)).toEqual([]);
+  });
+
   it('says nothing when the letters of the name are not in the logo', () => {
     expect(letteringOf(logo(), 'Hell', faces)).toEqual([]);
     expect(letteringOf(logo(['HE', bold, 96]), 'Hell', faces)).toEqual([]);

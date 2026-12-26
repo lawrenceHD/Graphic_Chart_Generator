@@ -30,7 +30,7 @@ export interface Coverage {
 export interface Lettering {
   /** What was read, one entry per word. */
   readonly words: readonly string[];
-  /** Closest typefaces, the best first. */
+  /** Every family that has the letters, the closest first. */
   readonly matches: readonly FaceMatch[];
 }
 
@@ -52,7 +52,8 @@ const LEAST_LETTERS = 3;
 const SAMPLE = 20;
 /** Words are of one size when the larger is at most this many times the smaller. */
 const SAME_SIZE = 1.25;
-const KEPT = 5;
+/** More pieces than this is a texture, not a name: every one would be tried as a first letter. */
+const MOST_PIECES = 300;
 
 const heightOf = ({ top, bottom }: Glyph): number => bottom - top;
 
@@ -146,6 +147,7 @@ export function letteringOf(
     width,
     height,
   );
+  if (labelled.pieces.length > MOST_PIECES) return [];
   const lines = linesOf(glyphsOf(labelled.pieces));
   const sample = faces.filter((_, rank) => rank % SAMPLE === 0);
 
@@ -184,7 +186,7 @@ export function letteringOf(
     const words = found.filter((reading) => group.includes(reading)).map(({ shapes }) => shapes);
     return {
       words: words.map((shapes) => shapes.map(({ letter }) => letter).join('')),
-      matches: closestFaces(words, faces, KEPT),
+      matches: closestFaces(words, faces),
     };
   });
 }

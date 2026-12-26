@@ -122,7 +122,6 @@ function likeness(words: readonly (readonly LetterShape[])[], face: Face): numbe
 export function closestFaces(
   words: readonly (readonly LetterShape[])[],
   faces: readonly Face[],
-  limit: number,
 ): readonly FaceMatch[] {
   const best = new Map<string, FaceMatch>();
   for (const face of faces) {
@@ -130,5 +129,5 @@ export function closestFaces(
     if (score > (best.get(face.family)?.score ?? 0))
       best.set(face.family, { family: face.family, weight: face.weight, score });
   }
-  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit);
+  return [...best.values()].sort((a, b) => b.score - a.score);
 }

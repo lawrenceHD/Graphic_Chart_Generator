@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import {
   analysisRuns,
   and,
@@ -390,6 +391,21 @@ describe.runIf(adminUrl !== '')('project.analyze, steps 1–4 (02_ARCHITECTURE.m
     await run(await start(LOGO, 'image/svg+xml'));
     const document = BrandDocumentSchema.parse((await documentRow())?.body);
     expect(document.pages).toHaveLength(STANDARD_PAGE_COUNT);
+  });
+
+  it('sets the titles in the typeface of the logo, found from its letters (ADR-053)', async () => {
+    projectId = id();
+    await test.database.orm
+      .insert(projects)
+      .values({ id: projectId, guestSessionId: guestId, title: 'People Power' });
+    const logo = new URL('../../web/public/demo/logos/people-power.svg', import.meta.url);
+    await run(await start(await readFile(logo), 'image/svg+xml'));
+    const document = BrandDocumentSchema.parse((await documentRow())?.body);
+    expect(document.tokens.typography).toMatchObject({
+      pairingId: 'modern-geometric',
+      heading: { family: 'Montserrat', origin: 'logo-detected' },
+      body: { family: 'Inter' },
+    });
   });
 
   it('degrades to the standard plan and reports RESEARCH_FAILED when research fails', async () => {

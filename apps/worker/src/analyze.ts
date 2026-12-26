@@ -7,7 +7,7 @@ import {
   svgPaintHexes,
   type PaletteRoles,
 } from '@app/color-engine';
-import type { ObjectStorage, ProjectEvent, VariantKind } from '@app/contracts';
+import type { ObjectStorage, PairingId, ProjectEvent, VariantKind } from '@app/contracts';
 import {
   analysisRuns,
   and,
@@ -22,7 +22,7 @@ import {
   type createDatabase,
 } from '@app/db';
 import { analyzeBrand, BrandAnalysisSchema, type GeminiTransport } from '@app/ai';
-import { composeInitialDocument, CURRENT_SCHEMA_VERSION } from '@app/document';
+import { composeInitialDocument, CURRENT_SCHEMA_VERSION, type Typography } from '@app/document';
 import { err, ok, uuidV7, type Result } from '@app/kernel';
 import {
   measureLogo,
@@ -44,7 +44,9 @@ import {
   type ResearchStepDeps,
   type RunLogEntry,
 } from './research-step.js';
+import { logoTypography } from './logo-typography.js';
 import { loadSuppliedVariants } from './supplied-logos.js';
+import { loadTypefaces } from './typefaces.js';
 
 // Job project.analyze (02_ARCHITECTURE.md §5.2, decision T-019 part 2): 1 palette (color-engine) stored in
 // the meta of the logo_sanitized asset, 2 black and white variants (logo-kit) stored as logo_variant assets,
@@ -63,6 +65,8 @@ export interface AnalyzeDeps extends ResearchStepDeps {
   readonly ai?: { readonly transport: GeminiTransport; readonly model: string };
   /** Receives the reason why the AI wrote no texts for a brand, for the logs of the worker. */
   readonly onBrandTextsMissing?: (entry: RunLogEntry) => void;
+  /** Called when the letters of the free typefaces cannot be read: the charter keeps its pairing. */
+  readonly onTypefacesMissing?: (entry: RunLogEntry) => void;
 }
 
 // Lock of a running analysis: refreshed every 20 s, stale after 90 s (a worker that died mid-run).
@@ -432,9 +436,26 @@ async function logoRules(deps: AnalyzeDeps, logo: Asset, bytes: Uint8Array) {
     ? toLogoMeasures(shape.value, bbox, clearSpace.source === 'element' ? clearSpace.x : undefined)
     : undefined;
   return {
+    svg: text,
     rules: rulesOf(measured.value),
     ...(measures?.ok === true ? { measures: measures.value } : {}),
   };
+}
+
+async function typographyOf(
+  deps: AnalyzeDeps,
+  logo: Asset,
+  analysisId: string,
+  svg: string,
+  name: string,
+  pairingId: PairingId = 'modern-geometric',
+): Promise<Typography | undefined> {
+  const faces = await loadTypefaces();
+  if (!faces.ok) {
+    deps.onTypefacesMissing?.({ analysisId, projectId: logo.projectId, code: faces.error });
+    return undefined;
+  }
+  return logoTypography(svg, name, pairingId, deps.rasterizer, faces.value);
 }
 
 async function composeDocument(
@@ -475,6 +496,17 @@ async function composeDocument(
         pairingId: written.data.brandAnalysis.typographyPairingId,
       }
     : undefined;
+  const typography =
+    measuredLogo === undefined
+      ? undefined
+      : await typographyOf(
+          deps,
+          logo,
+          analysisId,
+          measuredLogo.svg,
+          project.title,
+          brand?.pairingId,
+        );
   // Research comes after the variants and before the composition: it never fails the run, a failure
   // degrades to the standard plan and its typed warning is the code of this step.
   const { roles } = palette.data.palette;
@@ -502,6 +534,7 @@ async function composeDocument(
       ...(measuredLogo === undefined ? {} : { logoRules: measuredLogo.rules }),
       ...(measuredLogo?.measures === undefined ? {} : { logoMeasures: measuredLogo.measures }),
       ...(brand === undefined ? {} : { brand }),
+      ...(typography === undefined ? {} : { typography }),
       brandName: project.title,
       language: language.data,
       logoSanitizedId: logo.id,
