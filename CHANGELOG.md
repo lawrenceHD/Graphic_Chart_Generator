@@ -6,6 +6,9 @@ Modifications notables du projet, par ticket. Format inspiré de
 
 ## [Unreleased]
 
+### Ajouté (2026-12-26, lot 3 « Police et icônes », en cours)
+- **Police du logo** : les lettres du logo sont comparées à celles de 1 203 familles libres (ADR-053, `logo-kit/src/letters`, `apps/worker/src/typefaces.ts`). Pas encore branché à l'analyse ni à la charte.
+
 ### Corrigé (2026-12-26, lot 2 « Charte juste », `docs/team/PLAN-2026-12-26.md`)
 - **Logo** : un logo déposé en image est redessiné entre les pixels au lieu d'être calqué sur eux : droites, angles, cercles et arcs, dégradés droits, superpositions et couleurs hors palette (ADR-052). Ses marges ne comptent plus dans ses proportions ni dans sa zone de protection.
 - **Couleurs** : aucune couleur du logo n'est perdue (ADR-050) et aucune couleur de bord flou n'entre dans la palette. Au-delà de quatre à huit couleurs secondaires selon le format, leurs valeurs passent sur plusieurs lignes au lieu de se chevaucher.

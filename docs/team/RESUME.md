@@ -1,11 +1,12 @@
 # RESUME : où reprendre
 
 > À lire en premier, avec `AGENTS.md` et `WORK-RULES.md`. Mis à jour à chaque lot clos ; l'historique est dans Git.
-> Dernière mise à jour : 2026-12-26 (lot 2 clos).
+> Dernière mise à jour : 2026-12-26 (lot 2 clos, lot 3 ouvert).
 
 ## Où on en est
-- Branche `comp/j3-studio`, poussée. Seul plan actif : `PLAN-2026-12-26.md`. Prochain lot : **3, Police et icônes propres à la marque**.
-- `pnpm verify` au 2026-12-26 : vert, 2 221 tests, build de production compris.
+- Branche `comp/j3-studio`, poussée. Seul plan actif : `PLAN-2026-12-26.md`. Lot ouvert : **3, Police et icônes propres à la marque**.
+- Lot 3, fait : la recherche de la police du logo (ADR-053, `loadTypefaces` et `letteringOf`), testée sur un vrai logo. Reste : la brancher dans `apps/worker/src/analyze.ts`, garder le résultat, montrer les trois issues et trois couples, héberger les polices et les joindre au kit ; puis toutes les icônes. Le nom écrit dans le logo peut différer du nom de la marque : le demander à l'analyse IA ou au client.
+- `pnpm verify` au 2026-12-26 : vert, 2 238 tests, build de production compris.
 - Le logo déposé en image est redessiné par `packages/logo-kit/src/vector/` (ADR-052) ; l'ancien traceur et ses dépendances ont disparu.
 - Aucune copie de travail (`.claude/worktrees/` vide).
 
