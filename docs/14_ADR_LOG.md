@@ -382,6 +382,8 @@
 2. `packages/logo-kit/src/letters/` cherche dans le logo des formes alignées, aussi nombreuses que les lettres du nom ou d'un de ses mots, et les pose sur chaque police à la taille qui convient au mot entier. La note est la part d'encre commune.
 3. Les textes de tailles différentes sont jugés à part : le nom d'abord, puis la ligne qui l'accompagne.
 4. Rien n'est affirmé au-delà de la mesure : le résultat est « la police libre la plus proche », avec sa note. Une police absente du catalogue y trouve couramment une voisine à 0,83.
+5. À l'analyse (`apps/worker/src/logo-typography.ts`), une police servie par l'application et notée au moins 0,85 devient celle des titres, d'origine `logo-detected` ; les textes gardent la police du couple. Sinon, rien ne change.
+
 **Mesures** : 40 polices réparties dans le catalogue, un mot écrit en 40 px puis compressé en JPEG : la bonne est première 28 fois et dans les cinq premières 36 fois. Des cases d'un seizième (6,3 Mo) ne font pas mieux (29 et 36). Vrais logos : Montserrat Bold à 0,92 ; Lexend Bold à 0,91. Environ une seconde par logo.
 **Limites** : lettres liées, coupées ou dessinées à la main : aucun résultat, ou une note sous 0,75. Le nom cherché doit être celui qui est écrit dans le logo.
 **Alternatives rejetées** : un service de reconnaissance en ligne (payant, envoie le logo dehors) ; une IA de vision (elle nomme des polices sans les mesurer) ; relire les fichiers de police à chaque logo (44 Mo, 37 s).

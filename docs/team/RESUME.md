@@ -5,8 +5,12 @@
 
 ## Où on en est
 - Branche `comp/j3-studio`, poussée. Seul plan actif : `PLAN-2026-12-26.md`. Lot ouvert : **3, Police et icônes propres à la marque**.
-- Lot 3, fait : la recherche de la police du logo (ADR-053, `loadTypefaces` et `letteringOf`), testée sur un vrai logo. Reste : la brancher dans `apps/worker/src/analyze.ts`, garder le résultat, montrer les trois issues et trois couples, héberger les polices et les joindre au kit ; puis toutes les icônes. Le nom écrit dans le logo peut différer du nom de la marque : le demander à l'analyse IA ou au client.
-- `pnpm verify` au 2026-12-26 : vert, 2 238 tests, build de production compris.
+- Lot 3, fait : la police du logo est cherchée (ADR-053), et celle des titres quand l'application la sert (14 familles). Reste, dans cet ordre :
+  1. Étendre `FONT_FAMILIES` (46 noms) aux 1 203 familles du catalogue et servir leurs fichiers nous-mêmes ; `servedFace()` dans `apps/web/src/brand/pairings.ts` et `SERVED` dans `apps/worker/src/logo-typography.ts` disent lesquelles le sont.
+  2. Montrer les trois issues (trouvée, proches, aucune) et trois couples, joindre les polices et leur licence au kit.
+  3. Les icônes : un essai à la main sur People Power (bandes, bouts droits, points, superpositions) est montré au propriétaire, avis attendu.
+- Le nom écrit dans le logo peut différer du nom de la marque : le demander à l'analyse IA ou au client.
+- `pnpm verify` au 2026-12-26 : vert, 2 245 tests, build de production compris.
 - Le logo déposé en image est redessiné par `packages/logo-kit/src/vector/` (ADR-052) ; l'ancien traceur et ses dépendances ont disparu.
 - Aucune copie de travail (`.claude/worktrees/` vide).
 
