@@ -348,6 +348,31 @@
 5. Les couleurs lues sur le rendu d'un SVG sont ramenées aux valeurs exactes déclarées dans le fichier (hex, `rgb()`, `rgba()` opaque, noms CSS).
 **Conséquences** : un document composé avant le 2026-12-23 garde ses couleurs. Les couleurs complémentaires sont affichées et exportées partout où les rôles le sont.
 
+## ADR-051 — Le plan de recherche suit le socle de 32 pages, la recherche choisit les objets
+**Contexte** : ADR-049 laissait le plan de recherche (`packages/ai`) sur les 14 pages denses d'ADR-035. Une charte faite avec Gemini avait donc moins de pages, et aucune des douze sortes, qu'une charte faite sans lui.
+**Décision** (révise ADR-035 §1, clôt la conséquence ouverte d'ADR-049) :
+1. `planFromDirection` part toujours de `standardChartPlan` : mêmes pages, même ordre, mêmes titres. La recherche ajoute à chaque page les références qui la justifient (`evidence`). Une section sans page à elle rejoint celle qui la montre (valeurs avec le manifeste, taille minimale avec la protection, grille avec la hiérarchie, illustration avec le motif).
+2. La première page objet reste l'objet d'identité (`stationery`). Les trois autres prennent les sections de secteur (`SECTOR_SECTIONS`) les mieux soutenues par les références. Les suivantes sont laissées de côté et comptées (`plan-capped`) : la charte reste à 32 pages.
+3. Le studio lit la section d'une page objet pour choisir sa scène (`SUBJECT`), sans jamais montrer deux fois de suite la même famille. Une page objet porte le nom de son objet tant que l'utilisateur ne l'a pas renommée.
+4. Une direction vide donne le plan standard, signalé `plan-invalid`. `DENSE_PAGES`, `homeOf`, `defaultChartPlan` et le plan de dernier recours disparaissent.
+**Conséquences** : les documents déjà composés gardent leurs pages. Un enregistrement de recherche se rejoue sur le nouveau socle, puisqu'il contient la direction et non le plan.
+**Alternatives rejetées** : ajouter les pages de secteur après le socle (jusqu'à 40 pages, hors des 24 à 32 décidées par le propriétaire, et une page « Véhicules » sans aucune photographie de véhicule) ; nommer la page objet d'après la section (le titre annoncerait un objet que la bibliothèque ne montre pas toujours).
+
+## ADR-052 — Le logo image est redessiné entre les pixels, par zones et non pixel par pixel
+**Contexte** : le 2026-12-26, le propriétaire juge les logos « dégradés » dans les chartes. Mesuré sur un logo AC (PNG de 2000 px) : 619 morceaux et 6 teintes pour 33 formes, liserés gris autour des lettres, trous dedans. Deux causes. Chaque pixel choisissait son encre seul : le bord flou d'une lettre bleue, à mi-chemin du blanc, ressemble à un gris du logo et devenait gris. Et vtracer suivait un masque noir ou blanc, donc l'escalier des pixels. Règle donnée par le propriétaire : un logo de mauvaise qualité doit sortir amélioré, jamais dégradé.
+**Décision** (`docs/05_ENGINES.md` §4 et §5, clôt O-3, remplace le choix de vtracer du spike T-011) :
+1. **Zones d'abord** (`areas.ts`, `coverage.ts`) : les aplats sont lus en premier, une encre chacun. Un pixel de bord ne peut être qu'un mélange des encres qu'il sépare, trouvées en suivant le dessin sans jamais traverser le fond. Une tache de compression prend l'encre de l'aplat voisin ; deux encres proches qui ne se touchent pas restent deux encres.
+2. **Taille réelle** (`natural.ts`) : une image agrandie est ramenée à la taille que vaut sa netteté, avant la lecture des couleurs et des formes.
+3. **Contour sous le pixel** (`outline.ts`) : la ligne de demi-couverture, interpolée, situe le bord à environ un dixième de pixel.
+4. **Dessin** (`straight.ts`, `fit.ts`) : les parties droites sont reconnues d'abord et remises à l'horizontale ou à la verticale quand elles en sont à moins de 2° ; les angles, même très ouverts, sont reposés à l'intersection de leurs côtés ; puis cercles et arcs de cercle, et courbes de Bézier (Schneider, 1990) pour le reste. Un trait trop fin pour avoir des angles lisibles est suivi de près.
+5. **Couleurs hors palette** (`areas.ts`, `ink.ts`) : la palette a huit couleurs au plus, un logo peut en contenir davantage. Un aplat loin de toutes les encres garde sa propre couleur (superpositions) ; une couleur qui change le long d'une ligne devient un seul dégradé, pas des bandes. À l'inverse, une couleur de la palette qui ne couvre aucune surface n'est qu'un bord flou : elle en sort (`shares.ts`).
+6. Deux encres qui se touchent se recouvrent d'un pixel : aucun filet de papier entre elles.
+7. **Note de fidélité** : la plus basse de deux, la forme et les couleurs (l'ancienne ne voyait que la forme et donnait plus de 0,97 au logo rongé).
+8. **Cadre** (`frame: 'ink'`) : le dessin est cadré sur ce qu'il peint. Les marges de l'image déposée ne font pas partie du logo ; elles faussaient ses proportions, sa taille minimale et sa zone de protection.
+9. **Studio** : un dessin fidèle (≥ 0,97) remplace partout l'image déposée, qui reste livrée dans `original/`.
+**Conséquences** : `@neplex/vectorizer` et le port `Vectorizer` disparaissent. Le logo AC donne 27 formes, 48 Ko, fidélité 0,997. Dix logos récupérés du web en basse définition (400 à 560 px) : huit entre 0,977 et 0,987 ; deux restent sous 0,97 (traits fins ondulés, lettres dessinées à la main) et gardent leur image. Limites connues : dégradés radiaux (rendus en bandes), petit texte pâle d'un ou deux pixels, très petites formes ovales (moins de 15 px) qui prennent des angles. Un SVG déposé qui est lui-même un mauvais traçage n'est pas réparé : la forme perdue ne se devine pas.
+**Alternatives rejetées** : régler vtracer (il ne reçoit qu'un masque : la position du bord dans le pixel est déjà perdue) ; potrace (licence GPL) ; une IA d'agrandissement (elle invente des formes, interdit pour un logo).
+
 ---
 
 ## Décisions ouvertes
@@ -356,7 +381,6 @@
 |---|---|---|
 | O-1 | Nom du produit (`13_NAMING.md`) | Fin de P0 |
 | O-2 | Bibliothèque CMJN (spike T-010) | Début de P1 |
-| O-3 | Outil de vectorisation (spike T-011) | Début de P1 |
 | O-4 | Bibliothèque d'authentification (spike T-013) | Début de P2 |
 | O-5 | Modèle de tarification et fournisseur de paiement (dépend du pays d'établissement) | P5 |
 | O-6 | Auto-hébergement d'un PaaS (Coolify/Dokploy) ou script de déploiement | Fin de P2 |

@@ -30,7 +30,7 @@ Les versions sont celles des dernières versions stables **au moment de T-001**,
 | File de tâches | pg-boss (dans PostgreSQL) | Pas de Redis |
 | Stockage | Cloudflare R2 (API S3) | URL présignées |
 | Image serveur | sharp (raster), resvg (rasterisation SVG, processus isolé) | Dans `svg-engine/src/raster/`, exporté sous `@app/svg-engine/raster` (ADR-016) |
-| Vectorisation | vtracer (candidat, spike T-011) | |
+| Vectorisation | `logo-kit/src/vector` (ADR-052) | Aucune bibliothèque |
 | CMJN | LittleCMS (WASM ou binaire, spike T-010) | |
 | PDF | Playwright + Chromium, dans le worker | Mêmes composants que l'éditeur |
 | IA | Gemini via SDK officiel, port `AiPort` | `docs/07_AI_COPILOT.md` |

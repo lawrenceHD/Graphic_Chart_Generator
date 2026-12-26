@@ -6,7 +6,18 @@ Modifications notables du projet, par ticket. Format inspiré de
 
 ## [Unreleased]
 
-### Corrigé (2026-12-23, lot 1 « Remettre debout », `docs/team/PLAN-2026-12-23.md`)
+### Corrigé (2026-12-26, lot 2 « Charte juste », `docs/team/PLAN-2026-12-26.md`)
+- **Logo** : un logo déposé en image est redessiné entre les pixels au lieu d'être calqué sur eux : droites, angles, cercles et arcs, dégradés droits, superpositions et couleurs hors palette (ADR-052). Ses marges ne comptent plus dans ses proportions ni dans sa zone de protection.
+- **Couleurs** : aucune couleur du logo n'est perdue (ADR-050) et aucune couleur de bord flou n'entre dans la palette. Au-delà de quatre à huit couleurs secondaires selon le format, leurs valeurs passent sur plusieurs lignes au lieu de se chevaucher.
+- **Versions une couleur** : vrai vectoriel, sans masque ; les superpositions restent lisibles.
+- **Charte** : 32 pages (ADR-049), chacune avec son propre dessin ; ton de voix, photographie, motif, icône d'application et combinaisons de couleurs mesurées.
+- **PDF** : plus de traits parasites ni d'export qui plante ; charte People Power de 30,8 à 17 Mo.
+- **Exemple People Power** : logo refait depuis le fichier d'origine, neuf couleurs.
+
+### Supprimé (2026-12-26)
+- `@neplex/vectorizer` et le port `Vectorizer`, messages `charter.fr.json` et `charter.en.json`, `charter-words.tsx`.
+
+### Corrigé (2026-12-23, lot 1 « Remettre debout », `docs/_archives/plans/PLAN-2026-12-23.md`)
 - **Application** : toutes les pages répondaient 500 et le build échouait (`name-from-file.ts` contenait deux versions du fichier).
 - **Comptes** : inscription, connexion et déconnexion répondaient 500, car l'adresse du client était posée en recopiant la requête.
 - **Base** : une connexion lente due à une boucle bloquée est retentée une fois au lieu d'échouer.

@@ -250,13 +250,13 @@ Analysé avec un parseur CSS ; seuls les sélecteurs simples (élément, `.class
 
 ### Vectorisation (raster → SVG)
 
-Utilisée pour les variantes d'un logo raster. Candidat : vtracer ; **choix tranché par le spike T-011** (critère : IoU ≥ 0,97 sur le corpus de 20 logos, voir ci-dessous). Chaîne : fond retiré → alpha ou luminance → binarisation → vectorisation → `svgo` → assainissement (§3).
+Utilisée pour montrer un logo raster et pour dessiner ses variantes (ADR-052, `packages/logo-kit/src/vector/`). Chaîne : taille réelle → aplats, couleurs hors palette et dégradés droits → mélanges de bord → contour à demi-couverture → droites, cercles et courbes → assainissement (§3). Critère : fidélité ≥ 0,97, la plus basse de la forme (IoU) et des couleurs ; en dessous, l'image déposée reste affichée et le dessin est à vérifier.
 
 ---
 
 ## 5. `logo-kit`
 
-Package **pur** (ADR-016). Toute fonction qui a besoin de pixels (chemin raster, score de fidélité, boîte englobante) reçoit un `Rasterizer` injecté (§3.7) et, pour la vectorisation, un `Vectorizer` injecté (choisi par le spike T-011).
+Package **pur** (ADR-016). Toute fonction qui a besoin de pixels (chemin raster, score de fidélité, boîte englobante) reçoit un `Rasterizer` injecté (§3.7) ; la vectorisation est faite dans le package (ADR-052).
 
 ### 5.1 Encre et fond d'un logo
 
@@ -276,7 +276,7 @@ Cette règle est une heuristique : elle est documentée dans l'interface et soum
 4. Dégradés → remplacés par la cible ; `fill-opacity`/`opacity` conservés.
 5. Supprimer les définitions devenues inutilisées.
 
-**Chemin raster** (SVG complexe ou logo raster) : rasterisation à 2048 px sur fond transparent (`Rasterizer` injecté) → surface encre binarisée (seuil 0,5) → vectorisation (`Vectorizer` injecté) → assainissement.
+**Chemin raster** (SVG complexe ou logo raster) : rasterisation à 2048 px sur fond transparent (`Rasterizer` injecté) → surface encre binarisée (seuil 0,5) → vectorisation (§4) → assainissement.
 
 Cible : `#000000` ou `#FFFFFF`.
 

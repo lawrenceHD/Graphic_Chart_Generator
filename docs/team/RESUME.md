@@ -1,11 +1,12 @@
 # RESUME : où reprendre
 
 > À lire en premier, avec `AGENTS.md` et `WORK-RULES.md`. Mis à jour à chaque lot clos ; l'historique est dans Git.
-> Dernière mise à jour : 2026-12-23 (lot 1 clos).
+> Dernière mise à jour : 2026-12-26 (lot 2 clos).
 
 ## Où on en est
-- Branche `comp/j3-studio`, poussée. Seul plan actif : `PLAN-2026-12-23.md`. Prochain lot : **2, Charte juste**.
-- `pnpm verify` vert au 2026-12-23 : 2 145 tests, build de production compris.
+- Branche `comp/j3-studio`, poussée. Seul plan actif : `PLAN-2026-12-26.md`. Prochain lot : **3, Police et icônes propres à la marque**.
+- `pnpm verify` au 2026-12-26 : vert, 2 221 tests, build de production compris.
+- Le logo déposé en image est redessiné par `packages/logo-kit/src/vector/` (ADR-052) ; l'ancien traceur et ses dépendances ont disparu.
 - Aucune copie de travail (`.claude/worktrees/` vide).
 
 ## Lancer l'application
@@ -17,10 +18,12 @@
 - Lancer le worker avec `RESEARCH_CORPUS_DIR` en chemin absolu, sinon la recherche de références se replie.
 - Ne jamais lier `node_modules` d'une copie de travail à celui du dépôt : cela avait cassé l'analyse de tout logo.
 - Développement : 5 sessions invitées par heure (vider `rate_limit` de la base locale seulement).
-- Gemini gratuit répond en 5 à 68 s, 20 requêtes par jour et par modèle.
+- Gemini gratuit répond en 5 à 68 s, 20 requêtes par jour et par modèle. Quota épuisé (429) : la charte sort quand même, sans textes ni ton proposés par l'IA.
+- Regarder une charte réelle : parcours invité, « Exporter », « Imprimer en PDF ». Un WebP est décompressé dans le PDF : une grande photo passe par un JPEG (`photo-library.ts`, champ `file`).
+- `apps/web` : arrêter `next dev` avant les tests, sinon `startup.test.ts` échoue.
 - `tools/psd-mockups/bake.py` et `tools/scenes/package.py` réécrivent `scene.json` sans `universes` ni `affinity` : le test du catalogue le signale.
 - Tests de `apps/web` : ils échouent si la machine est très chargée ; ne pas les lancer pendant un build.
 
 ## Attendu du propriétaire
 - `prototypes/studio/.env.local` (autre clé Gemini) et `prototypes/studio/src/data` : restés sur le disque, hors de Git. À garder ou supprimer.
-- Avant le lot 7 : identifiant OAuth Google, choix de Gemini payant, hébergeur, clé pour les visuels IA.
+- Avant le lot 9 : identifiant OAuth Google, choix de Gemini payant, hébergeur, clé pour les visuels IA.
